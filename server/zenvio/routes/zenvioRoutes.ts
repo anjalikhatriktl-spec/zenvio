@@ -30,14 +30,17 @@ import {
 import {
   addSocialAccountHandler,
   connectFirebaseHandler,
+  connectRenderHandler,
   createAgencyHandler,
   disconnectFirebaseHandler,
+  disconnectRenderHandler,
   getClientAnalyticsHandler,
   getFirebasePublicConfigHandler,
   getInfrastructureStatusHandler,
   getOAuthReadinessList,
   getWorkspaceBootstrap,
   initiateOAuthConnectHandler,
+  listRenderDeploysHandler,
   mongoMigrateHandler,
   oauthCallbackHandler,
   refreshSocialAccountHandler,
@@ -46,7 +49,9 @@ import {
   saveClientHandler,
   submitSupportTicketHandler,
   testFirebaseHandler,
+  testRenderHandler,
   toggleArchiveClientHandler,
+  triggerRenderDeployHandler,
   updateAgencyPlanHandler,
   updateAgencyStatusHandler,
 } from '../controllers/clientController.ts';
@@ -237,5 +242,39 @@ router.post(
   requireZenvioPermission('manageTeamMembers'),
   disconnectFirebaseHandler
 );
+router.post(
+  '/integrations/render/connect',
+  forbidClientRole,
+  requireZenvioPermission('manageTeamMembers'),
+  connectRenderHandler
+);
+router.post(
+  '/integrations/render/test',
+  forbidClientRole,
+  requireZenvioPermission('manageTeamMembers'),
+  testRenderHandler
+);
+router.get(
+  '/integrations/render/services/:serviceId/deploys',
+  forbidClientRole,
+  requireZenvioPermission('manageTeamMembers'),
+  listRenderDeploysHandler
+);
+router.post(
+  '/integrations/render/deploy',
+  forbidClientRole,
+  requireZenvioPermission('manageTeamMembers'),
+  triggerRenderDeployHandler
+);
+router.post(
+  '/integrations/render/disconnect',
+  forbidClientRole,
+  requireZenvioPermission('manageTeamMembers'),
+  disconnectRenderHandler
+);
+
+router.use((_req, res) => {
+  res.status(404).json({ error: 'API route not found.' });
+});
 
 export default router;

@@ -629,4 +629,61 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
       }
     }
   });
+
+  it('enforces honest Render API integration checks and returns JSON 404 for unknown API routes', async () => {
+    const savedRenderEnv = process.env.RENDER_API_KEY;
+    const savedRenderRow = db
+      .prepare(`SELECT * FROM z_integrations WHERE provider = 'render'`)
+      .get() as Record<string, unknown> | undefined;
+
+    delete process.env.RENDER_API_KEY;
+    db.prepare(`DELETE FROM z_integrations WHERE provider = 'render'`).run();
+
+    try {
+      const ownerAgent = request.agent(app);
+      await ownerAgent.post('/api/zenvio/auth/login').send({
+        portalType: 'agency',
+        email: 'anjalikhatri@gmail.com',
+        password: 'DemoPass2026!',
+      });
+
+      const unknownZenvioApi = await ownerAgent.get('/api/zenvio/does-not-exist');
+      expect(unknownZenvioApi.status).toBe(404);
+      expect(unknownZenvioApi.body.error).toBe('API route not found.');
+
+      const statusRes = await ownerAgent.get('/api/zenvio/integrations/status');
+      expect(statusRes.status).toBe(200);
+      expect(statusRes.body.render.connected).toBe(false);
+
+      const emptyKey = await ownerAgent.post('/api/zenvio/integrations/render/connect').send({ apiKey: '' });
+      expect(emptyKey.status).toBe(400);
+
+      const testUnconfigured = await ownerAgent.post('/api/zenvio/integrations/render/test').send({});
+      expect(testUnconfigured.status).toBe(400);
+
+      const deployUnconfigured = await ownerAgent
+        .post('/api/zenvio/integrations/render/deploy')
+        .send({ serviceId: 'srv-test' });
+      expect(deployUnconfigured.status).toBe(400);
+    } finally {
+      if (savedRenderEnv === undefined) delete process.env.RENDER_API_KEY;
+      else process.env.RENDER_API_KEY = savedRenderEnv;
+      db.prepare(`DELETE FROM z_integrations WHERE provider = 'render'`).run();
+      if (savedRenderRow) {
+        db.prepare(
+          `INSERT INTO z_integrations (provider, enabled, status, config_json, secrets_enc, last_verified_at, last_error, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+        ).run(
+          savedRenderRow.provider,
+          savedRenderRow.enabled,
+          savedRenderRow.status,
+          savedRenderRow.config_json,
+          savedRenderRow.secrets_enc,
+          savedRenderRow.last_verified_at,
+          savedRenderRow.last_error,
+          savedRenderRow.updated_at
+        );
+      }
+    }
+  });
 });

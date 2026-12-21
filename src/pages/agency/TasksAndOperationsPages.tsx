@@ -1990,6 +1990,26 @@ export function AgencySettingsPage({
       lastVerifiedAt: string;
       lastError: string;
     };
+    render?: {
+      connected: boolean;
+      status: string;
+      source: string;
+      hasApiKey: boolean;
+      apiKeyMasked: string;
+      ownerName: string;
+      ownerEmail: string;
+      services: Array<{
+        id: string;
+        name: string;
+        type: string;
+        url: string;
+        suspended: string;
+        repo: string;
+        updatedAt: string;
+      }>;
+      lastVerifiedAt: string;
+      lastError: string;
+    };
   } | null>(null);
   const [fbProjectId, setFbProjectId] = useState('');
   const [fbBucket, setFbBucket] = useState('');
@@ -1998,6 +2018,13 @@ export function AgencySettingsPage({
   const [fbAppId, setFbAppId] = useState('');
   const [fbServiceAccountJson, setFbServiceAccountJson] = useState('');
   const [fbBusy, setFbBusy] = useState(false);
+
+  const [renderApiKey, setRenderApiKey] = useState('');
+  const [renderBusy, setRenderBusy] = useState(false);
+  const [selectedRenderServiceId, setSelectedRenderServiceId] = useState('');
+  const [renderDeploys, setRenderDeploys] = useState<
+    Array<{ id: string; status: string; trigger: string; createdAt: string; finishedAt: string; commitMessage: string }>
+  >([]);
 
   async function loadInfraStatus() {
     try {
@@ -2084,6 +2111,100 @@ export function AgencySettingsPage({
       notify('error', err instanceof Error ? err.message : 'Failed to disconnect Firebase.');
     } finally {
       setFbBusy(false);
+    }
+  }
+
+  async function handleConnectRender(e: React.FormEvent) {
+    e.preventDefault();
+    if (!renderApiKey.trim()) {
+      notify('error', 'Enter your Render API key (rnd_...) to verify your account.');
+      return;
+    }
+    setRenderBusy(true);
+    try {
+      const res = await zenvioApi<{ ok: boolean; render: NonNullable<typeof infraStatus>['render'] }>(
+        '/integrations/render/connect',
+        {
+          method: 'POST',
+          body: JSON.stringify({ apiKey: renderApiKey.trim() }),
+        }
+      );
+      setRenderApiKey('');
+      setInfraStatus((prev) => (prev ? { ...prev, render: res.render } : prev));
+      notify('success', `Verified Render account "${res.render?.ownerName || 'Workspace'}".`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Render verification failed.');
+      await loadInfraStatus();
+    } finally {
+      setRenderBusy(false);
+    }
+  }
+
+  async function handleTestRender() {
+    setRenderBusy(true);
+    try {
+      const res = await zenvioApi<{ ok: boolean; message: string; status: NonNullable<typeof infraStatus>['render'] }>(
+        '/integrations/render/test',
+        { method: 'POST' }
+      );
+      setInfraStatus((prev) => (prev ? { ...prev, render: res.status } : prev));
+      notify(res.ok ? 'success' : 'error', res.message);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Render connection test failed.');
+      await loadInfraStatus();
+    } finally {
+      setRenderBusy(false);
+    }
+  }
+
+  async function handleLoadRenderDeploys(serviceId: string) {
+    setSelectedRenderServiceId(serviceId);
+    setRenderBusy(true);
+    try {
+      const res = await zenvioApi<{
+        ok: boolean;
+        deploys: Array<{ id: string; status: string; trigger: string; createdAt: string; finishedAt: string; commitMessage: string }>;
+      }>(`/integrations/render/services/${encodeURIComponent(serviceId)}/deploys`);
+      setRenderDeploys(res.deploys || []);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Failed to load Render deployments.');
+    } finally {
+      setRenderBusy(false);
+    }
+  }
+
+  async function handleTriggerRenderDeploy(serviceId: string) {
+    setRenderBusy(true);
+    try {
+      const res = await zenvioApi<{ ok: boolean; deploy: { id: string; status: string } }>(
+        '/integrations/render/deploy',
+        {
+          method: 'POST',
+          body: JSON.stringify({ serviceId }),
+        }
+      );
+      notify('success', `Render deployment triggered (${res.deploy.id} • ${res.deploy.status}).`);
+      await handleLoadRenderDeploys(serviceId);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Failed to trigger Render deployment.');
+    } finally {
+      setRenderBusy(false);
+    }
+  }
+
+  async function handleDisconnectRender() {
+    setRenderBusy(true);
+    try {
+      await zenvioApi('/integrations/render/disconnect', { method: 'POST' });
+      setRenderApiKey('');
+      setRenderDeploys([]);
+      setSelectedRenderServiceId('');
+      await loadInfraStatus();
+      notify('info', 'Render integration disconnected and encrypted API key cleared.');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Failed to disconnect Render.');
+    } finally {
+      setRenderBusy(false);
     }
   }
 
@@ -2197,6 +2318,13 @@ export function AgencySettingsPage({
                     ? `Connected (${infraStatus.firebase.projectId})`
                     : 'Disconnected',
                   ok: Boolean(infraStatus?.firebase?.connected),
+                },
+                {
+                  name: 'Render Cloud Hosting',
+                  status: infraStatus?.render?.connected
+                    ? `Connected (${infraStatus.render.services.length} services)`
+                    : 'Blueprint Ready (render.yaml)',
+                  ok: Boolean(infraStatus?.render?.connected),
                 },
                 {
                   name: 'Media Storage Adapter',
@@ -2408,8 +2536,177 @@ export function AgencySettingsPage({
                   Model: {infraStatus?.ai?.model || 'gemini-3.5-flash-lite'}
                 </div>
               </div>
+
+              <div className="rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="flex items-center justify-between font-semibold text-[#0F172A]">
+                  <span>Render Cloud</span>
+                  <StatusBadge
+                    label={infraStatus?.render?.connected ? 'Connected' : 'Disconnected'}
+                    tone={infraStatus?.render?.connected ? 'success' : 'neutral'}
+                  />
+                </div>
+                <div className="mt-1 space-y-0.5 text-[11px] text-[#64748B]">
+                  <div>Owner: {infraStatus?.render?.ownerName || 'Not connected'}</div>
+                  <div>Services: {infraStatus?.render?.services?.length ?? 0}</div>
+                  <div>Blueprint: render.yaml (Node 22 + Express + Vite)</div>
+                </div>
+              </div>
             </div>
           </div>
+
+          <form onSubmit={(e) => void handleConnectRender(e)} className="lux-card space-y-4 p-5 lg:col-span-12">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+              <div>
+                <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                  Render Cloud Hosting &amp; Deployments (api.render.com/v1)
+                </h3>
+                <p className="mt-0.5 text-xs text-[#64748B]">
+                  Connect your Render API key to inspect services, check live backend URLs, and trigger deployments. API keys are AES-256-GCM encrypted server-side.
+                </p>
+              </div>
+              <StatusBadge
+                label={
+                  infraStatus?.render?.connected
+                    ? 'Connected (Verified)'
+                    : infraStatus?.render?.status === 'error'
+                      ? 'Verification Failed'
+                      : 'Disconnected'
+                }
+                tone={
+                  infraStatus?.render?.connected
+                    ? 'success'
+                    : infraStatus?.render?.status === 'error'
+                      ? 'error'
+                      : 'neutral'
+                }
+              />
+            </div>
+
+            {infraStatus?.render?.lastError && !infraStatus.render.connected && (
+              <div className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+                {infraStatus.render.lastError}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+              <div className="sm:col-span-7">
+                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                  Render API Key (Server-Side Only)
+                </label>
+                <input
+                  type="password"
+                  value={renderApiKey}
+                  onChange={(e) => setRenderApiKey(e.target.value)}
+                  placeholder={
+                    infraStatus?.render?.hasApiKey
+                      ? `Encrypted key stored (${infraStatus.render.apiKeyMasked}). Enter new key only to replace.`
+                      : 'rnd_...'
+                  }
+                  className="lux-input font-mono text-xs"
+                />
+              </div>
+              <div className="flex flex-wrap items-end gap-2 sm:col-span-5">
+                <button type="submit" disabled={renderBusy} className="lux-btn-primary text-xs">
+                  {renderBusy ? 'Verifying...' : 'Connect & Verify Render'}
+                </button>
+                <button
+                  type="button"
+                  disabled={renderBusy}
+                  onClick={() => void handleTestRender()}
+                  className="lux-btn-secondary text-xs"
+                >
+                  Test Connection
+                </button>
+                {infraStatus?.render?.connected && (
+                  <button
+                    type="button"
+                    disabled={renderBusy}
+                    onClick={() => void handleDisconnectRender()}
+                    className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2]"
+                  >
+                    Disconnect
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {infraStatus?.render?.connected && (
+              <div className="space-y-3 border-t border-[#E2E8F0] pt-3">
+                <div className="text-xs font-semibold text-[#0F172A]">
+                  Render Services ({infraStatus.render.services.length})
+                </div>
+                {infraStatus.render.services.length === 0 ? (
+                  <div className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs text-[#64748B]">
+                    No services found on this Render account yet. Deploy `anjalikhatriktl-spec/zenvio` using `render.yaml` in your Render Dashboard, then click Test Connection.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                    {infraStatus.render.services.map((svc) => (
+                      <div key={svc.id} className="flex flex-col justify-between gap-2 rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
+                        <div>
+                          <div className="flex items-center justify-between gap-2 font-semibold text-[#0F172A]">
+                            <span>{svc.name}</span>
+                            <StatusBadge
+                              label={svc.suspended === 'suspended' ? 'Suspended' : svc.type}
+                              tone={svc.suspended === 'suspended' ? 'warning' : 'success'}
+                            />
+                          </div>
+                          {svc.url && (
+                            <a
+                              href={svc.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mt-1 block truncate text-[11px] font-medium text-[#3730A3] hover:underline"
+                            >
+                              {svc.url}
+                            </a>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            disabled={renderBusy}
+                            onClick={() => void handleTriggerRenderDeploy(svc.id)}
+                            className="lux-btn-primary px-2.5 py-1 text-[11px]"
+                          >
+                            Deploy Service
+                          </button>
+                          <button
+                            type="button"
+                            disabled={renderBusy}
+                            onClick={() => void handleLoadRenderDeploys(svc.id)}
+                            className="lux-btn-secondary px-2.5 py-1 text-[11px]"
+                          >
+                            View Deploys
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {selectedRenderServiceId && renderDeploys.length > 0 && (
+                  <div className="rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                    <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                      Recent Deploys ({selectedRenderServiceId})
+                    </div>
+                    <div className="space-y-1.5 text-xs">
+                      {renderDeploys.map((dep) => (
+                        <div key={dep.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5">
+                          <span className="font-mono text-[11px] text-[#0F172A]">{dep.id}</span>
+                          <span className="text-[11px] text-[#64748B]">{dep.commitMessage || dep.trigger}</span>
+                          <StatusBadge
+                            label={dep.status}
+                            tone={dep.status === 'live' ? 'success' : dep.status.includes('fail') ? 'error' : 'neutral'}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </form>
         </div>
       )}
 

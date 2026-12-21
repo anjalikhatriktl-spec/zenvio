@@ -28,6 +28,13 @@ import {
   getPublicFirebaseClientConfig,
   testExistingFirebaseConnection,
 } from '../services/firebaseService.ts';
+import {
+  connectAndVerifyRender,
+  disconnectRenderIntegration,
+  listRenderServiceDeploys,
+  testExistingRenderConnection,
+  triggerRenderServiceDeploy,
+} from '../services/renderService.ts';
 
 function nowMinute(): string {
   return new Date().toISOString().slice(0, 16).replace('T', ' ');
@@ -794,6 +801,69 @@ export async function testFirebaseHandler(_req: ZenvioAuthedRequest, res: Respon
 export async function disconnectFirebaseHandler(req: ZenvioAuthedRequest, res: Response): Promise<void> {
   const auth = req.zAuth!;
   await disconnectFirebaseIntegration(auth.user.email, auth.user.role);
+  res.json({ ok: true, status: 'disconnected' });
+}
+
+export async function connectRenderHandler(req: ZenvioAuthedRequest, res: Response): Promise<void> {
+  const body = req.body as { apiKey?: string };
+  if (!body?.apiKey?.trim()) {
+    res.status(400).json({ ok: false, error: 'Render API key is required.' });
+    return;
+  }
+  const auth = req.zAuth!;
+  const resConnect = await connectAndVerifyRender({
+    apiKey: body.apiKey,
+    actorEmail: auth.user.email,
+    actorRole: auth.user.role,
+  });
+  if (!resConnect.ok) {
+    res.status(400).json({ ok: false, error: resConnect.error });
+    return;
+  }
+  res.json({ ok: true, render: resConnect.status });
+}
+
+export async function testRenderHandler(_req: ZenvioAuthedRequest, res: Response): Promise<void> {
+  const result = await testExistingRenderConnection();
+  res.status(result.ok ? 200 : 400).json(result);
+}
+
+export async function listRenderDeploysHandler(req: ZenvioAuthedRequest, res: Response): Promise<void> {
+  const serviceId = String(req.params.serviceId || '').trim();
+  if (!serviceId) {
+    res.status(400).json({ ok: false, error: 'Render serviceId is required.' });
+    return;
+  }
+  const result = await listRenderServiceDeploys(serviceId);
+  if (!result.ok) {
+    res.status(400).json({ ok: false, error: result.error });
+    return;
+  }
+  res.json({ ok: true, deploys: result.deploys || [] });
+}
+
+export async function triggerRenderDeployHandler(req: ZenvioAuthedRequest, res: Response): Promise<void> {
+  const { serviceId } = req.body as { serviceId?: string };
+  if (!serviceId?.trim()) {
+    res.status(400).json({ ok: false, error: 'Render serviceId is required.' });
+    return;
+  }
+  const auth = req.zAuth!;
+  const result = await triggerRenderServiceDeploy({
+    serviceId: serviceId.trim(),
+    actorEmail: auth.user.email,
+    actorRole: auth.user.role,
+  });
+  if (!result.ok) {
+    res.status(400).json({ ok: false, error: result.error });
+    return;
+  }
+  res.json({ ok: true, deploy: result.deploy });
+}
+
+export function disconnectRenderHandler(req: ZenvioAuthedRequest, res: Response): void {
+  const auth = req.zAuth!;
+  disconnectRenderIntegration(auth.user.email, auth.user.role);
   res.json({ ok: true, status: 'disconnected' });
 }
 

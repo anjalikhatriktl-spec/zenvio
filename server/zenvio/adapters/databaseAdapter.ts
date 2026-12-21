@@ -1,6 +1,7 @@
 import { ZENVIO_MONGOOSE_BLUEPRINTS } from '../models/mongooseSchemas.ts';
 import { getMongoStatus } from '../db/mongoConnection.ts';
 import { getFirebaseIntegrationStatus } from '../services/firebaseService.ts';
+import { getRenderIntegrationStatus } from '../services/renderService.ts';
 import { queueAdapter } from './queueAdapter.ts';
 import { storageAdapter } from './storageAdapter.ts';
 
@@ -39,5 +40,6 @@ export function getInfrastructureStatus() {
       requiredEnvVars: ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS'],
     },
     firebase: getFirebaseIntegrationStatus(),
+    render: getRenderIntegrationStatus(),
   };
 }

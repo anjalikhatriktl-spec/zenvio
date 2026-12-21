@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "ZENVIO - One Platform. Total Control. Your All-in-One Agency Management & Social Media Workspace.",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "dev": "concurrently -k \"npm.cmd run dev:server\" \"npm.cmd run dev:client\"",
     "dev:server": "node --watch server/index.ts",

@@ -34,10 +34,26 @@ export function createServerApp() {
   }
 
   const app = express();
+  app.set('trust proxy', 1);
+
+  const allowedOrigins = new Set(
+    [
+      process.env.APP_URL?.trim(),
+      process.env.RENDER_EXTERNAL_URL?.trim(),
+      'http://localhost:5173',
+      'http://localhost:4000',
+    ].filter(Boolean) as string[]
+  );
 
   app.use(
     cors({
-      origin: process.env.APP_URL || 'http://localhost:5173',
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.has(origin) || /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
       credentials: true,
     })
   );
@@ -90,6 +106,11 @@ export function createServerApp() {
   app.use('/api', contentRoutes);
   app.use('/api', workspaceRoutes);
   app.use('/api', platformRoutes);
+
+  // Return JSON 404 for unknown API routes instead of SPA index.html
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API route not found.' });
+  });
 
   // Serve built Vite SPA in production if dist exists
   const distDir = path.resolve(process.cwd(), 'dist');
