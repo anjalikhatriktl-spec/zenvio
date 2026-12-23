@@ -12,6 +12,7 @@
     "dev:server": "node --watch server/index.ts",
     "dev:client": "vite",
     "build": "vite build",
+    "build:api": "esbuild server/vercelEntry.ts --bundle --platform=node --target=node22 --format=esm --packages=external --outfile=api/index.mjs",
     "preview": "vite preview",
     "start": "node --experimental-strip-types server/index.ts",
     "typecheck": "tsc --noEmit",
