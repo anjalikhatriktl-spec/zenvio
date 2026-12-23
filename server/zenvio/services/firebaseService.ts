@@ -1,8 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { cert, deleteApp, getApps, initializeApp, type App, type ServiceAccount } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
-import { getStorage } from 'firebase-admin/storage';
+import type { App, ServiceAccount } from 'firebase-admin/app';
 import { db } from '../../db.ts';
 import { decryptOAuthToken, encryptOAuthToken } from '../utils/cryptoUtils.ts';
 
@@ -156,6 +154,7 @@ function parseServiceAccountInput(raw: string): ParsedServiceAccount {
 }
 
 async function getOrInitFirebaseApp(appName: string, sa: ParsedServiceAccount, storageBucket: string): Promise<App> {
+  const { cert, deleteApp, getApps, initializeApp } = await import('firebase-admin/app');
   const existing = getApps().find((a) => a.name === appName);
   if (existing) {
     await deleteApp(existing);
@@ -169,16 +168,96 @@ async function getOrInitFirebaseApp(appName: string, sa: ParsedServiceAccount, s
   );
 }
 
-async function verifyAdminAppConnectivity(app: App, storageBucket: string): Promise<{
+async function fetchGoogleAccessTokenFromServiceAccount(sa: ParsedServiceAccount): Promise<string> {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const b64 = (obj: unknown) =>
+    Buffer.from(JSON.stringify(obj))
+      .toString('base64')
+      .replace(/=/g, '')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_');
+  const header = b64({ alg: 'RS256', typ: 'JWT' });
+  const claim = b64({
+    iss: sa.client_email,
+    scope: 'https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/identitytoolkit',
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: nowSec,
+    exp: nowSec + 3600,
+  });
+  const signingInput = `${header}.${claim}`;
+  const sig = crypto
+    .createSign('RSA-SHA256')
+    .update(signingInput)
+    .sign(String(sa.private_key || ''))
+    .toString('base64')
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_');
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: `${signingInput}.${sig}`,
+    }),
+  });
+  const json = (await res.json()) as { access_token?: string; error_description?: string; error?: string };
+  if (!res.ok || !json.access_token) {
+    throw new Error(json.error_description || json.error || `Google OAuth token exchange failed (${res.status}).`);
+  }
+  return json.access_token;
+}
+
+async function verifyAdminAppConnectivity(
+  app: App,
+  storageBucket: string,
+  sa?: ParsedServiceAccount
+): Promise<{
   authUsersChecked: number;
   bucketChecked: boolean;
   bucketNote: string;
 }> {
-  const listRes = await getAuth(app).listUsers(1);
+  let authUsersChecked = 0;
+  try {
+    const { getAuth } = await import('firebase-admin/auth');
+    const listRes = await getAuth(app).listUsers(1);
+    authUsersChecked = listRes.users.length;
+  } catch (err) {
+    const code = (err as { code?: string })?.code || '';
+    const msg = err instanceof Error ? err.message : '';
+    if ((code === 'ERR_REQUIRE_ESM' || msg.includes('ERR_REQUIRE_ESM')) && sa?.client_email && sa?.private_key) {
+      const token = await fetchGoogleAccessTokenFromServiceAccount(sa);
+      const pid = String(sa.project_id || sa.projectId || '');
+      const queryRes = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(pid)}/accounts:query`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ limit: '1' }),
+        }
+      );
+      if (!queryRes.ok) {
+        const errText = await queryRes.text();
+        throw new Error(`Firebase Identity Toolkit check failed (${queryRes.status}): ${errText}`);
+      }
+      const qJson = (await queryRes.json()) as { userInfo?: unknown[] };
+      authUsersChecked = Array.isArray(qJson.userInfo) ? qJson.userInfo.length : 0;
+      return {
+        authUsersChecked,
+        bucketChecked: false,
+        bucketNote: storageBucket
+          ? `Firebase Auth verified via Google OAuth2; Storage bucket "${storageBucket}" check skipped on serverless runtime.`
+          : '',
+      };
+    }
+    throw err;
+  }
+
   let bucketChecked = false;
   let bucketNote = '';
   if (storageBucket) {
     try {
+      const { getStorage } = await import('firebase-admin/storage');
       const [exists] = await getStorage(app).bucket(storageBucket).exists();
       if (exists) {
         bucketChecked = true;
@@ -189,7 +268,7 @@ async function verifyAdminAppConnectivity(app: App, storageBucket: string): Prom
       bucketNote = `Storage bucket "${storageBucket}" is not accessible yet; local disk storage remains active.`;
     }
   }
-  return { authUsersChecked: listRes.users.length, bucketChecked, bucketNote };
+  return { authUsersChecked, bucketChecked, bucketNote };
 }
 
 function resolveActiveFirebaseCredentials(): {
@@ -337,7 +416,7 @@ export async function connectAndVerifyFirebase(input: {
 
   try {
     const app = await getOrInitFirebaseApp(RUNTIME_APP_NAME, sa, bucket);
-    await verifyAdminAppConnectivity(app, bucket);
+    await verifyAdminAppConnectivity(app, bucket, sa);
 
     const encSecrets = encryptOAuthToken(JSON.stringify(sa));
     db.prepare(
@@ -402,7 +481,7 @@ export async function testExistingFirebaseConnection(): Promise<{
   const now = nowMinute();
   try {
     const app = await getOrInitFirebaseApp(RUNTIME_APP_NAME, resolved.sa, resolved.storageBucket);
-    const check = await verifyAdminAppConnectivity(app, resolved.storageBucket);
+    const check = await verifyAdminAppConnectivity(app, resolved.storageBucket, resolved.sa);
     db.prepare(
       `INSERT INTO z_integrations (provider, enabled, status, config_json, secrets_enc, last_verified_at, last_error, updated_at)
        VALUES ('firebase', 1, 'connected', ?, ?, ?, '', ?)
@@ -443,9 +522,14 @@ export async function testExistingFirebaseConnection(): Promise<{
 }
 
 export async function disconnectFirebaseIntegration(actorEmail: string, actorRole: string): Promise<void> {
-  const existing = getApps().find((a) => a.name === RUNTIME_APP_NAME);
-  if (existing) {
-    await deleteApp(existing);
+  try {
+    const { deleteApp, getApps } = await import('firebase-admin/app');
+    const existing = getApps().find((a) => a.name === RUNTIME_APP_NAME);
+    if (existing) {
+      await deleteApp(existing);
+    }
+  } catch {
+    // ignore runtime app cleanup errors when disconnected on serverless
   }
   const now = nowMinute();
   db.prepare(
@@ -477,16 +561,41 @@ export async function verifyFirebaseGoogleIdToken(idToken: string): Promise<{
   if (resolved.status !== 'connected' || !resolved.sa) {
     throw new Error('Firebase Authentication is not connected on this workspace.');
   }
-  const app =
-    getApps().find((a) => a.name === RUNTIME_APP_NAME) ||
-    (await getOrInitFirebaseApp(RUNTIME_APP_NAME, resolved.sa, resolved.storageBucket));
-  const decoded = await getAuth(app).verifyIdToken(idToken);
-  return {
-    email: String(decoded.email || '').toLowerCase().trim(),
-    emailVerified: Boolean(decoded.email_verified),
-    uid: decoded.uid,
-    name: String(decoded.name || ''),
-  };
+  try {
+    const { getApps } = await import('firebase-admin/app');
+    const { getAuth } = await import('firebase-admin/auth');
+    const app =
+      getApps().find((a) => a.name === RUNTIME_APP_NAME) ||
+      (await getOrInitFirebaseApp(RUNTIME_APP_NAME, resolved.sa, resolved.storageBucket));
+    const decoded = await getAuth(app).verifyIdToken(idToken);
+    return {
+      email: String(decoded.email || '').toLowerCase().trim(),
+      emailVerified: Boolean(decoded.email_verified),
+      uid: decoded.uid,
+      name: String(decoded.name || ''),
+    };
+  } catch (err) {
+    const code = (err as { code?: string })?.code || '';
+    const msg = err instanceof Error ? err.message : '';
+    if (code !== 'ERR_REQUIRE_ESM' && !msg.includes('ERR_REQUIRE_ESM')) {
+      throw err;
+    }
+    const { createRemoteJWKSet, jwtVerify } = await import('jose');
+    const jwks = createRemoteJWKSet(
+      new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com')
+    );
+    const projectId = resolved.projectId || String(resolved.sa.project_id || '');
+    const { payload } = await jwtVerify(idToken, jwks, {
+      issuer: `https://securetoken.google.com/${projectId}`,
+      audience: projectId,
+    });
+    return {
+      email: String(payload.email || '').toLowerCase().trim(),
+      emailVerified: Boolean(payload.email_verified),
+      uid: String(payload.sub || payload.user_id || ''),
+      name: String(payload.name || ''),
+    };
+  }
 }
 
 export async function uploadFileToFirebaseStorageIfReady(input: {
@@ -498,6 +607,8 @@ export async function uploadFileToFirebaseStorageIfReady(input: {
   if (resolved.status !== 'connected' || !resolved.sa || !resolved.storageBucket) {
     return null;
   }
+  const { getApps } = await import('firebase-admin/app');
+  const { getStorage } = await import('firebase-admin/storage');
   const app =
     getApps().find((a) => a.name === RUNTIME_APP_NAME) ||
     (await getOrInitFirebaseApp(RUNTIME_APP_NAME, resolved.sa, resolved.storageBucket));
