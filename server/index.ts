@@ -22,7 +22,9 @@ export function createServerApp() {
   seedDemoWorkspace();
   initZenvioSchema();
   seedZenvioWorkspace();
-  startZenvioScheduler();
+  if (!process.env.VERCEL) {
+    startZenvioScheduler();
+  }
 
   if (process.env.VITEST !== 'true') {
     void connectMongoIfConfigured().then(async (res) => {
@@ -48,7 +50,11 @@ export function createServerApp() {
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.has(origin) || /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin)) {
+        if (
+          !origin ||
+          allowedOrigins.has(origin) ||
+          /^https:\/\/[a-z0-9-]+\.(onrender\.com|vercel\.app)$/i.test(origin)
+        ) {
           callback(null, true);
           return;
         }
@@ -61,7 +67,7 @@ export function createServerApp() {
   app.use(cookieParser());
 
   // Serve uploaded media files
-  app.use('/uploads', express.static(UPLOADS_DIR));
+  app.use(['/uploads', '/api/uploads'], express.static(UPLOADS_DIR));
 
   // Lightweight API monitoring middleware
   app.use('/api', (req, res, next) => {
@@ -112,9 +118,9 @@ export function createServerApp() {
     res.status(404).json({ error: 'API route not found.' });
   });
 
-  // Serve built Vite SPA in production if dist exists
+  // Serve built Vite SPA in non-serverless production if dist exists
   const distDir = path.resolve(process.cwd(), 'dist');
-  if (fs.existsSync(distDir)) {
+  if (!process.env.VERCEL && fs.existsSync(distDir)) {
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));

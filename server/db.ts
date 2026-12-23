@@ -1,10 +1,14 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-export const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
+const IS_SERVERLESS = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_SERVERLESS ? path.join(os.tmpdir(), 'zenvio-data') : path.resolve(process.cwd(), 'data');
+export const UPLOADS_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), 'zenvio-uploads')
+  : path.resolve(process.cwd(), 'uploads');
 
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
