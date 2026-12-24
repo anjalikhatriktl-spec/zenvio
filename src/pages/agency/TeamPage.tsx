@@ -155,6 +155,19 @@ export function TeamPage({
 
   const pagedTeam = filteredTeam.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  const staffWorkload = useMemo(() => {
+    const openTasks = state.tasks.filter((t) => t.status !== 'Completed');
+    return state.team
+      .filter((m) => m.role !== 'Client Viewer' && m.role !== 'Client')
+      .map((m) => ({
+        id: m.id,
+        name: m.fullName,
+        role: m.role,
+        clients: m.assignedClientIds.length,
+        openCount: openTasks.filter((t) => t.assignedMemberId === m.id).length,
+      }));
+  }, [state.team, state.tasks]);
+
   function toggleSort(col: 'name' | 'role' | 'clients') {
     if (sortBy === col) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     else {
@@ -229,6 +242,45 @@ export function TeamPage({
                     {permCount} permissions • {count} member{count === 1 ? '' : 's'}
                   </div>
                 </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Team Workload Distribution (relocated from Dashboard) */}
+      {staffWorkload.length > 0 && initialFocus === 'members' && (
+        <div className="lux-card p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="font-display text-sm font-semibold text-[#252525]">
+              Team Workload Overview
+            </h3>
+            <span className="text-[11px] text-[#6B7280]">
+              Open assigned tasks &amp; client capacity
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {staffWorkload.map((member) => {
+              const loadPct = Math.min(100, member.openCount * 28 + (member.clients > 0 ? 15 : 0));
+              return (
+                <div
+                  key={member.id}
+                  className="rounded-[6px] border border-[#E6E4DF] bg-[#FAF9F6] px-3 py-2.5 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-medium text-[#252525]">{member.name}</span>
+                    <span className="shrink-0 text-[11px] text-[#6B7280] tabular-nums">
+                      {member.openCount} open • {member.clients} clients
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-[10.5px] text-[#6B7280]">{member.role}</div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E6E4DF]">
+                    <div
+                      className="h-full rounded-full bg-[#3730A3]"
+                      style={{ width: `${loadPct}%` }}
+                    />
+                  </div>
+                </div>
               );
             })}
           </div>

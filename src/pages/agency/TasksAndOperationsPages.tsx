@@ -79,18 +79,18 @@ export function AgencyDashboardPage({
     accessibleClients,
     activeClient,
     setActiveClientId,
-    enterClientPortal,
   } = useAgency();
 
   const [dateRange, setDateRange] = useState<'today' | '7d' | '30d' | '90d'>('30d');
-  const todayIso = new Date().toISOString().slice(0, 10);
 
   const allowedClientIds = new Set(accessibleClients.map((c) => c.id));
   const activeClientsList = accessibleClients.filter((c) => c.status === 'Active');
-  const agencyProjects = state.projects.filter((p) => allowedClientIds.has(p.clientId));
-  const agencyTasks = state.tasks.filter((t) => allowedClientIds.has(t.clientId));
-  const pendingTasks = agencyTasks.filter((t) => t.status !== 'Completed');
-  const overdueTasks = pendingTasks.filter((t) => t.dueDate && t.dueDate < todayIso);
+  const agencyProjects = [...state.projects]
+    .filter((p) => allowedClientIds.has(p.clientId))
+    .sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+  const pendingTasks = state.tasks.filter(
+    (t) => allowedClientIds.has(t.clientId) && t.status !== 'Completed'
+  );
   const scheduledPosts = state.posts.filter(
     (p) =>
       allowedClientIds.has(p.clientId) &&
@@ -103,14 +103,6 @@ export function AgencyDashboardPage({
         p.status === 'Internal Review' ||
         p.status === 'Changes Requested')
   );
-  const monthlyRevenue = activeClientsList.reduce(
-    (sum, c) => sum + (c.monthlyRetainer || 0),
-    0
-  );
-  const recentInvoices = [...state.invoices]
-    .filter((inv) => allowedClientIds.has(inv.clientId))
-    .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
-    .slice(0, 4);
 
   const rangeDays = dateRange === 'today' ? 1 : dateRange === '7d' ? 7 : dateRange === '30d' ? 30 : 90;
   const maxDate = new Date();
@@ -121,589 +113,201 @@ export function AgencyDashboardPage({
     .sort((a, b) => (a.scheduledDate || '').localeCompare(b.scheduledDate || ''))
     .slice(0, 5);
 
-  const clientPerfRows = activeClientsList.map((c) => {
-    const cPosts = state.posts.filter((p) => p.clientId === c.id);
-    const cScheduled = cPosts.filter((p) => p.status === 'Scheduled' || p.status === 'Ready to Publish').length;
-    const cPending = cPosts.filter(
-      (p) => p.status === 'Pending Approval' || p.status === 'Internal Review'
-    ).length;
-    const cOpenTasks = agencyTasks.filter((t) => t.clientId === c.id && t.status !== 'Completed').length;
-    return {
-      id: c.id,
-      name: c.businessName,
-      industry: c.industry,
-      totalPosts: cPosts.length,
-      scheduled: cScheduled,
-      pending: cPending,
-      openTasks: cOpenTasks,
-      goal: c.monthlyPostGoal || 20,
-    };
-  });
-
-  const todayFormatted = new Intl.DateTimeFormat('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date());
-
-  const taskDist = {
-    'To Do': agencyTasks.filter((t) => t.status === 'To Do').length,
-    'In Progress': agencyTasks.filter((t) => t.status === 'In Progress').length,
-    'Under Review': agencyTasks.filter((t) => t.status === 'Under Review').length,
-    Completed: agencyTasks.filter((t) => t.status === 'Completed').length,
-  };
-  const totalTasksCount = Math.max(1, agencyTasks.length);
-
-  const upcomingDeadlines = [...pendingTasks]
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-    .slice(0, 5);
-
-  const staffWorkload = state.team
-    .filter((m) => m.role !== 'Client Viewer' && m.role !== 'Client')
-    .map((m) => {
-      const openCount = pendingTasks.filter((t) => t.assignedMemberId === m.id).length;
-      const doneCount = agencyTasks.filter(
-        (t) => t.assignedMemberId === m.id && t.status === 'Completed'
-      ).length;
-      return {
-        id: m.id,
-        name: m.fullName,
-        role: m.role,
-        clients: m.assignedClientIds.length,
-        openCount,
-        doneCount,
-      };
-    });
+  const firstName = currentUser.fullName.trim().split(/\s+/)[0] || 'there';
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
-        meta={`${todayFormatted} • ${activeClient.businessName}`}
-        title={`Welcome back, ${currentUser.fullName.split(' ')[0]}`}
-        subtitle="Operations command across client retainers, scheduled content, approvals, and delivery workload."
+        title={`Welcome back, ${firstName}`}
+        subtitle="Here's what's happening in your agency."
         actions={
           <>
             <select
               value={activeClient.id}
               onChange={(e) => setActiveClientId(e.target.value)}
-              aria-label="Select active organization"
-              className="lux-input w-auto py-1.5 text-xs font-medium"
+              aria-label="Select workspace"
+              className="lux-input w-auto bg-white py-1.5 text-xs font-medium"
             >
               {accessibleClients.map((c) => (
                 <option key={c.id} value={c.id}>
-                  Org: {c.businessName}
+                  {c.businessName}
                 </option>
               ))}
             </select>
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value as 'today' | '7d' | '30d' | '90d')}
-              aria-label="Dashboard date range"
-              className="lux-input w-auto py-1.5 text-xs"
+              aria-label="Dashboard date filter"
+              className="lux-input w-auto bg-white py-1.5 text-xs"
             >
               <option value="today">Today</option>
               <option value="7d">Last 7 Days</option>
               <option value="30d">Last 30 Days</option>
               <option value="90d">Last 90 Days</option>
             </select>
-            <button
-              type="button"
-              onClick={() => onNavigate('projects')}
-              className="lux-btn-secondary inline-flex items-center gap-1.5 text-xs"
-            >
-              <Plus className="h-3.5 w-3.5" /> Project
-            </button>
-            <button
-              type="button"
-              onClick={onQuickCreatePost}
-              className="lux-btn-primary inline-flex items-center gap-1.5 text-xs"
-            >
-              <Plus className="h-3.5 w-3.5" /> New Post
-            </button>
+            {currentUser.permissions.createPosts && (
+              <button
+                type="button"
+                onClick={onQuickCreatePost}
+                className="lux-btn-primary inline-flex items-center gap-1.5 text-xs"
+              >
+                <Plus className="h-3.5 w-3.5" /> New Post
+              </button>
+            )}
           </>
         }
       />
 
-      {/* Compact Operational Metrics Strip */}
-      <div className="lux-card grid grid-cols-2 divide-y divide-[#E2E8F0] sm:grid-cols-5 sm:divide-x sm:divide-y-0">
-        {[
-          {
-            label: 'Total Active Clients',
-            value: activeClientsList.length,
-            note: `${accessibleClients.length} total workspaces`,
-          },
-          {
-            label: 'Content Scheduled',
-            value: scheduledPosts.length,
-            note: `${upcomingContent.length} in selected window`,
-          },
-          {
-            label: 'Pending Approvals',
-            value: pendingApprovals.length,
-            note: 'Awaiting review or client sign-off',
-          },
-          {
-            label: 'Overdue Tasks',
-            value: overdueTasks.length,
-            note: `${pendingTasks.length} total open tasks`,
-          },
-          {
-            label: 'Monthly Retainers',
-            value: `₹${monthlyRevenue.toLocaleString()}`,
-            note: `${agencyProjects.length} active client projects`,
-          },
-        ].map((metric) => (
-          <div key={metric.label} className="px-4 py-3">
-            <div className="text-[11px] font-medium text-[#64748B]">{metric.label}</div>
-            <div className="font-display mt-0.5 text-xl font-semibold tracking-tight text-[#0F172A] tabular-nums">
+      {/* 4 Compact Key Metrics */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {(
+          [
+            { label: 'Active Clients', value: activeClientsList.length, nav: 'clients' },
+            { label: 'Scheduled Posts', value: scheduledPosts.length, nav: 'calendar' },
+            { label: 'Pending Approvals', value: pendingApprovals.length, nav: 'approvals' },
+            { label: 'Pending Tasks', value: pendingTasks.length, nav: 'tasks' },
+          ] as const
+        ).map((metric) => (
+          <button
+            key={metric.label}
+            type="button"
+            onClick={() => onNavigate(metric.nav)}
+            className="lux-card px-4 py-3.5 text-left transition-colors hover:border-[#CBD5E1]"
+          >
+            <div className="text-xs font-medium text-[#6B7280]">{metric.label}</div>
+            <div className="font-display mt-1 text-2xl font-semibold tracking-tight text-[#252525] tabular-nums">
               {metric.value}
             </div>
-            <div className="mt-0.5 text-[11px] text-[#64748B]">{metric.note}</div>
-          </div>
+          </button>
         ))}
       </div>
 
-      {/* Main Operations Grid */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left 8 Columns: Projects, Deadlines & Client Approvals */}
-        <div className="space-y-5 lg:col-span-8">
-          {/* Project Overview Table */}
-          <div className="lux-card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
-              <h3 className="font-display text-sm font-semibold text-[#0F172A]">
-                Project Overview
-              </h3>
-              <button
-                type="button"
-                onClick={() => onNavigate('projects')}
-                className="text-xs font-medium text-[#3730A3] hover:underline"
-              >
-                View all projects →
-              </button>
-            </div>
-            {agencyProjects.length === 0 ? (
-              <div className="p-4">
-                <EmptyState
-                  title="No active projects"
-                  description="Create your first client project to track milestones and team deliverables."
-                />
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="lux-table">
-                  <thead>
-                    <tr>
-                      <th>Project</th>
-                      <th>Client</th>
-                      <th>Lead</th>
-                      <th>Progress</th>
-                      <th>Due Date</th>
-                      <th>Status</th>
+      {/* Simple Project Overview (Latest 5, 4 Columns) */}
+      <div className="lux-card overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#E6E4DF] px-4 py-3">
+          <h3 className="font-display text-sm font-semibold text-[#252525]">Project Overview</h3>
+          <button
+            type="button"
+            onClick={() => onNavigate('projects')}
+            className="text-xs font-medium text-[#3730A3] hover:underline"
+          >
+            View all
+          </button>
+        </div>
+        {agencyProjects.length === 0 ? (
+          <div className="p-4">
+            <EmptyState
+              title="No active projects"
+              description="Create your first project to track deliverables and due dates."
+            />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="lux-table">
+              <thead>
+                <tr>
+                  <th>Project Name</th>
+                  <th>Client</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {agencyProjects.slice(0, 5).map((p) => {
+                  const client = state.clients.find((c) => c.id === p.clientId);
+                  return (
+                    <tr
+                      key={p.id}
+                      onClick={() => {
+                        setActiveClientId(p.clientId);
+                        onNavigate('projects');
+                      }}
+                      className="cursor-pointer"
+                    >
+                      <td className="font-medium text-[#252525]">{p.name}</td>
+                      <td className="text-xs text-[#6B7280]">{client?.businessName || '—'}</td>
+                      <td className="text-xs text-[#6B7280] tabular-nums">{p.dueDate}</td>
+                      <td>
+                        <StatusBadge label={p.status} />
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {agencyProjects.slice(0, 5).map((p) => {
-                      const client = state.clients.find((c) => c.id === p.clientId);
-                      const lead = state.team.find((m) => m.id === p.leadMemberId);
-                      const pTasks = state.tasks.filter((t) => t.projectId === p.id);
-                      const done = pTasks.filter((t) => t.status === 'Completed').length;
-                      const msDone = p.milestones.filter((m) => m.completed).length;
-                      const pct = Math.round(
-                        ((done + msDone) / Math.max(1, pTasks.length + p.milestones.length)) * 100
-                      );
-                      return (
-                        <tr
-                          key={p.id}
-                          onClick={() => {
-                            setActiveClientId(p.clientId);
-                            onNavigate('projects');
-                          }}
-                          className="cursor-pointer"
-                        >
-                          <td className="font-medium text-[#0F172A]">{p.name}</td>
-                          <td className="text-xs text-[#64748B]">{client?.businessName}</td>
-                          <td className="text-xs text-[#64748B]">{lead?.fullName || 'Agency'}</td>
-                          <td className="w-32">
-                            <div className="flex items-center gap-2">
-                              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F1F5F9]">
-                                <div
-                                  className="h-full rounded-full bg-[#3730A3]"
-                                  style={{ width: `${pct}%` }}
-                                />
-                              </div>
-                              <span className="text-[11px] font-medium text-[#64748B] tabular-nums">
-                                {pct}%
-                              </span>
-                            </div>
-                          </td>
-                          <td className="text-xs text-[#64748B] tabular-nums">{p.dueDate}</td>
-                          <td>
-                            <StatusBadge label={p.status} />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Balanced 2-Column Operational Sections: Upcoming Content + Recent Activity */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="lux-card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#E6E4DF] px-4 py-3">
+            <h3 className="font-display text-sm font-semibold text-[#252525]">Upcoming Content</h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('calendar')}
+              className="text-xs font-medium text-[#3730A3] hover:underline"
+            >
+              Calendar
+            </button>
+          </div>
+          <div className="divide-y divide-[#E6E4DF]">
+            {upcomingContent.length === 0 ? (
+              <p className="p-4 text-xs text-[#6B7280]">No scheduled content in this date range.</p>
+            ) : (
+              upcomingContent.map((post) => {
+                const client = state.clients.find((c) => c.id === post.clientId);
+                return (
+                  <button
+                    key={post.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveClientId(post.clientId);
+                      onNavigate('calendar');
+                    }}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-[#FAF9F6]"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate font-medium text-[#252525]">{post.title}</div>
+                      <div className="mt-0.5 text-[11px] text-[#6B7280]">
+                        {client?.businessName} • {post.platform} • {post.scheduledDate || 'Unscheduled'}
+                      </div>
+                    </div>
+                    <StatusBadge label={post.status} />
+                  </button>
+                );
+              })
             )}
           </div>
-
-          {/* Client Performance Overview Table & Restrained Chart */}
-          <div className="lux-card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
-              <h3 className="font-display text-sm font-semibold text-[#0F172A]">
-                Client Performance Overview
-              </h3>
-              <button
-                type="button"
-                onClick={() => onNavigate('clients')}
-                className="text-xs font-medium text-[#3730A3] hover:underline"
-              >
-                Manage Clients →
-              </button>
-            </div>
-            <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] md:grid-cols-12 md:divide-x md:divide-y-0">
-              <div className="overflow-x-auto md:col-span-7">
-                <table className="lux-table">
-                  <thead>
-                    <tr>
-                      <th>Client</th>
-                      <th>Scheduled</th>
-                      <th>Pending</th>
-                      <th>Open Tasks</th>
-                      <th>Goal</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {clientPerfRows.map((row) => (
-                      <tr
-                        key={row.id}
-                        onClick={() => setActiveClientId(row.id)}
-                        className="cursor-pointer"
-                      >
-                        <td>
-                          <div className="font-medium text-[#0F172A]">{row.name}</div>
-                          <div className="text-[10.5px] text-[#64748B]">{row.industry}</div>
-                        </td>
-                        <td className="tabular-nums">{row.scheduled}</td>
-                        <td className="tabular-nums">{row.pending}</td>
-                        <td className="tabular-nums">{row.openTasks}</td>
-                        <td className="tabular-nums text-[#64748B]">
-                          {row.totalPosts}/{row.goal}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="h-44 p-3 md:col-span-5">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={clientPerfRows} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#64748B' }} tickFormatter={(v: string) => v.split(' ')[0]} />
-                    <YAxis tick={{ fontSize: 10, fill: '#64748B' }} allowDecimals={false} />
-                    <Tooltip />
-                    <Bar dataKey="totalPosts" name="Posts" fill="#3730A3" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="openTasks" name="Open Tasks" fill="#94A3B8" radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
-
-          {/* Upcoming Content & Upcoming Deadlines */}
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div className="lux-card overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
-                <h3 className="font-display text-sm font-semibold text-[#0F172A]">
-                  Upcoming Content
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('calendar')}
-                  className="text-xs font-medium text-[#3730A3] hover:underline"
-                >
-                  Calendar →
-                </button>
-              </div>
-              <div className="divide-y divide-[#E2E8F0]">
-                {upcomingContent.length === 0 ? (
-                  <p className="p-4 text-xs text-[#64748B]">No scheduled content in this date window.</p>
-                ) : (
-                  upcomingContent.map((post) => {
-                    const client = state.clients.find((c) => c.id === post.clientId);
-                    return (
-                      <div key={post.id} className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs">
-                        <div className="min-w-0">
-                          <div className="truncate font-medium text-[#0F172A]">{post.title}</div>
-                          <div className="mt-0.5 text-[11px] text-[#64748B]">
-                            {client?.businessName} • {post.platform} • {post.scheduledDate || 'Unscheduled'}
-                          </div>
-                        </div>
-                        <StatusBadge label={post.status} />
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-
-            <div className="lux-card overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
-                <h3 className="font-display text-sm font-semibold text-[#0F172A]">
-                  Upcoming Deadlines
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('tasks')}
-                  className="text-xs font-medium text-[#3730A3] hover:underline"
-                >
-                  Tasks →
-                </button>
-              </div>
-              <div className="divide-y divide-[#E2E8F0]">
-                {upcomingDeadlines.length === 0 ? (
-                  <p className="p-4 text-xs text-[#64748B]">No upcoming task deadlines.</p>
-                ) : (
-                  upcomingDeadlines.map((t) => {
-                    const client = state.clients.find((c) => c.id === t.clientId);
-                    const member = state.team.find((m) => m.id === t.assignedMemberId);
-                    return (
-                      <div key={t.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs">
-                        <div className="min-w-0">
-                          <div className="truncate font-medium text-[#0F172A]">{t.title}</div>
-                          <div className="mt-0.5 text-[11px] text-[#64748B]">
-                            {client?.businessName} • {member?.fullName}
-                          </div>
-                        </div>
-                        <div className="shrink-0 text-right">
-                          <div className="text-[11px] font-medium text-[#0F172A] tabular-nums">
-                            {t.dueDate}
-                          </div>
-                          <div className="mt-0.5">
-                            <StatusBadge label={t.priority} />
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Pending Client Approvals */}
-          <div className="lux-card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
-              <h3 className="font-display text-sm font-semibold text-[#0F172A]">
-                Pending Client Approvals
-              </h3>
-              <button
-                type="button"
-                onClick={() => onNavigate('approvals')}
-                className="text-xs font-medium text-[#3730A3] hover:underline"
-              >
-                Review Queue →
-              </button>
-            </div>
-            <div className="divide-y divide-[#E2E8F0]">
-              {pendingApprovals.length === 0 ? (
-                <p className="p-4 text-xs text-[#64748B]">All client content is reviewed.</p>
-              ) : (
-                pendingApprovals.slice(0, 4).map((post) => {
-                  const client = state.clients.find((c) => c.id === post.clientId);
-                  return (
-                    <div key={post.id} className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
-                      <div className="min-w-0">
-                        <div className="truncate font-medium text-[#0F172A]">{post.title}</div>
-                        <div className="mt-0.5 text-[11px] text-[#64748B]">
-                          {client?.businessName} • {post.platform}
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <StatusBadge label={post.status} />
-                        <button
-                          type="button"
-                          onClick={() => enterClientPortal(post.clientId)}
-                          className="rounded-[5px] border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
-                        >
-                          Portal
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-
-          {/* Recent Invoices */}
-          {currentUser.permissions.manageFinance && (
-            <div className="lux-card overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
-                <h3 className="font-display text-sm font-semibold text-[#0F172A]">
-                  Recent Invoices (Sample Billing)
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('invoices')}
-                  className="text-xs font-medium text-[#3730A3] hover:underline"
-                >
-                  All Invoices →
-                </button>
-              </div>
-              {recentInvoices.length === 0 ? (
-                <p className="p-4 text-xs text-[#64748B]">No client invoices recorded yet.</p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="lux-table">
-                    <thead>
-                      <tr>
-                        <th>Invoice</th>
-                        <th>Client</th>
-                        <th>Due Date</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {recentInvoices.map((inv) => {
-                        const c = state.clients.find((cl) => cl.id === inv.clientId);
-                        return (
-                          <tr key={inv.id}>
-                            <td className="font-medium text-[#0F172A] tabular-nums">
-                              {inv.invoiceNumber}
-                            </td>
-                            <td className="text-xs text-[#64748B]">
-                              {c?.businessName || 'Client'}
-                            </td>
-                            <td className="text-xs text-[#64748B] tabular-nums">{inv.dueDate}</td>
-                            <td className="text-xs font-medium text-[#0F172A] tabular-nums">
-                              ₹{inv.totalAmount.toLocaleString()}
-                            </td>
-                            <td>
-                              <StatusBadge label={inv.status} />
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
-        {/* Right 4 Columns: Task Distribution, Team Workload & Activity */}
-        <div className="space-y-5 lg:col-span-4">
-          {/* Task Status Distribution */}
-          <div className="lux-card space-y-3 p-4">
-            <h3 className="font-display text-sm font-semibold text-[#0F172A]">
-              Task Status Distribution
-            </h3>
-            <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
-              <div
-                className="bg-[#64748B]"
-                style={{ width: `${(taskDist['To Do'] / totalTasksCount) * 100}%` }}
-                title="To Do"
-              />
-              <div
-                className="bg-[#3730A3]"
-                style={{ width: `${(taskDist['In Progress'] / totalTasksCount) * 100}%` }}
-                title="In Progress"
-              />
-              <div
-                className="bg-[#3730A3]"
-                style={{ width: `${(taskDist['Under Review'] / totalTasksCount) * 100}%` }}
-                title="Under Review"
-              />
-              <div
-                className="bg-[#15803D]"
-                style={{ width: `${(taskDist.Completed / totalTasksCount) * 100}%` }}
-                title="Completed"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              {(
-                [
-                  ['To Do', taskDist['To Do'], 'bg-[#64748B]'],
-                  ['In Progress', taskDist['In Progress'], 'bg-[#3730A3]'],
-                  ['Under Review', taskDist['Under Review'], 'bg-[#3730A3]'],
-                  ['Completed', taskDist.Completed, 'bg-[#15803D]'],
-                ] as const
-              ).map(([label, count, dot]) => (
-                <div
-                  key={label}
-                  className="flex items-center justify-between rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"
-                >
-                  <span className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
-                    <span className={`h-2 w-2 rounded-full ${dot}`} />
-                    {label}
-                  </span>
-                  <strong className="font-semibold text-[#0F172A] tabular-nums">{count}</strong>
-                </div>
-              ))}
-            </div>
+        <div className="lux-card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#E6E4DF] px-4 py-3">
+            <h3 className="font-display text-sm font-semibold text-[#252525]">Recent Activity</h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('approvals')}
+              className="text-xs font-medium text-[#3730A3] hover:underline"
+            >
+              Approvals
+            </button>
           </div>
-
-          {/* Team Workload */}
-          <div className="lux-card space-y-3 p-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold text-[#0F172A]">Team Workload</h3>
-              <button
-                type="button"
-                onClick={() => onNavigate('team')}
-                className="text-xs font-medium text-[#3730A3] hover:underline"
-              >
-                Team →
-              </button>
-            </div>
-            <div className="space-y-2.5">
-              {staffWorkload.slice(0, 5).map((member) => {
-                const loadPct = Math.min(100, member.openCount * 28 + (member.clients > 0 ? 15 : 0));
-                return (
-                  <div key={member.id} className="space-y-1 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-[#0F172A]">
-                        {member.name}{' '}
-                        <span className="text-[10.5px] font-normal text-[#64748B]">
-                          ({member.role})
-                        </span>
-                      </span>
-                      <span className="text-[11px] text-[#64748B] tabular-nums">
-                        {member.openCount} open • {member.clients} clients
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
-                      <div
-                        className="h-full rounded-full bg-[#0F172A]/75"
-                        style={{ width: `${loadPct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Recent Activity */}
-          <div className="lux-card space-y-3 p-4">
-            <h3 className="font-display text-sm font-semibold text-[#0F172A]">Recent Activity</h3>
-            <div className="space-y-2.5 text-xs">
-              {state.activity.slice(0, 6).map((a) => (
-                <div key={a.id} className="border-l-2 border-[#E2E8F0] pl-2.5">
-                  <div className="text-[#0F172A]">
-                    <strong className="font-medium">{a.actorName}</strong>{' '}
-                    <span className="text-[#64748B]">{a.action}:</span>{' '}
+          <div className="divide-y divide-[#E6E4DF]">
+            {state.activity.length === 0 ? (
+              <p className="p-4 text-xs text-[#6B7280]">No recent activity recorded.</p>
+            ) : (
+              state.activity.slice(0, 5).map((a) => (
+                <div key={a.id} className="flex items-baseline justify-between gap-3 px-4 py-2.5 text-xs">
+                  <div className="min-w-0 truncate text-[#252525]">
+                    <span className="font-medium">{a.actorName}</span>{' '}
+                    <span className="text-[#6B7280]">{a.action}</span>{' '}
                     <span className="font-medium text-[#3730A3]">{a.target}</span>
                   </div>
-                  <div className="text-[10.5px] text-[#64748B]">{a.createdAt}</div>
+                  <span className="shrink-0 text-[11px] text-[#6B7280] tabular-nums">{a.createdAt}</span>
                 </div>
-              ))}
-            </div>
+              ))
+            )}
           </div>
         </div>
       </div>
@@ -1595,6 +1199,45 @@ export function ClientAnalyticsReportsPage({
       });
   }, [state.projects, state.clients, state.tasks, accessibleClients]);
 
+  const taskDist = useMemo(() => {
+    const allowed = new Set(accessibleClients.map((c) => c.id));
+    const agencyTasks = state.tasks.filter((t) => allowed.has(t.clientId));
+    return {
+      total: Math.max(1, agencyTasks.length),
+      'To Do': agencyTasks.filter((t) => t.status === 'To Do').length,
+      'In Progress': agencyTasks.filter((t) => t.status === 'In Progress').length,
+      'Under Review': agencyTasks.filter((t) => t.status === 'Under Review').length,
+      Completed: agencyTasks.filter((t) => t.status === 'Completed').length,
+    };
+  }, [state.tasks, accessibleClients]);
+
+  const workspaceClientOverview = useMemo(() => {
+    const allowed = new Set(accessibleClients.map((c) => c.id));
+    const agencyTasks = state.tasks.filter((t) => allowed.has(t.clientId));
+    return accessibleClients
+      .filter((c) => c.status === 'Active')
+      .map((c) => {
+        const cPosts = state.posts.filter((p) => p.clientId === c.id);
+        const scheduled = cPosts.filter(
+          (p) => p.status === 'Scheduled' || p.status === 'Ready to Publish'
+        ).length;
+        const pending = cPosts.filter(
+          (p) => p.status === 'Pending Approval' || p.status === 'Internal Review'
+        ).length;
+        const openTasks = agencyTasks.filter((t) => t.clientId === c.id && t.status !== 'Completed').length;
+        return {
+          id: c.id,
+          name: c.businessName,
+          industry: c.industry,
+          totalPosts: cPosts.length,
+          scheduled,
+          pending,
+          openTasks,
+          goal: c.monthlyPostGoal || 20,
+        };
+      });
+  }, [accessibleClients, state.posts, state.tasks]);
+
   const employeeStats = useMemo(() => {
     return state.team
       .filter((m) => m.role !== 'Client Viewer')
@@ -1714,41 +1357,93 @@ export function ClientAnalyticsReportsPage({
       </div>
 
       {reportTab === 'projects' && (
-        <div className="lux-card lux-table-wrap space-y-3 p-5">
-          <div className="flex items-center justify-between">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
-              Agency Project Progress Report (Workspace Prototype Data)
+        <div className="space-y-5">
+          {/* Task Status Distribution relocated from Dashboard */}
+          <div className="lux-card space-y-3 p-4">
+            <h3 className="font-display text-sm font-semibold text-[#252525]">
+              Task Status Distribution
             </h3>
-            <button type="button" onClick={() => window.print()} className="lux-btn-secondary text-xs">
-              <Printer className="mr-1 inline h-3.5 w-3.5" /> Export PDF
-            </button>
-          </div>
-          <table className="lux-table">
-            <thead>
-              <tr>
-                <th>Project</th>
-                <th>Client</th>
-                <th>Status</th>
-                <th>Tasks Done</th>
-                <th>Milestones</th>
-                <th>Completion</th>
-                <th>Due Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {projectRows.map((r) => (
-                <tr key={r.id}>
-                  <td className="font-semibold text-[#0F172A]">{r.name}</td>
-                  <td className="text-xs">{r.clientName}</td>
-                  <td className="text-xs">{r.status}</td>
-                  <td className="text-xs">{r.tasksSummary}</td>
-                  <td className="text-xs">{r.milestonesSummary}</td>
-                  <td className="text-xs font-bold text-[#3730A3]">{r.pct}%</td>
-                  <td className="text-xs text-[#64748B]">{r.dueDate}</td>
-                </tr>
+            <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#F1EFEA]">
+              <div
+                className="bg-[#6B7280]"
+                style={{ width: `${(taskDist['To Do'] / taskDist.total) * 100}%` }}
+                title="To Do"
+              />
+              <div
+                className="bg-[#3730A3]"
+                style={{ width: `${(taskDist['In Progress'] / taskDist.total) * 100}%` }}
+                title="In Progress"
+              />
+              <div
+                className="bg-[#B45309]"
+                style={{ width: `${(taskDist['Under Review'] / taskDist.total) * 100}%` }}
+                title="Under Review"
+              />
+              <div
+                className="bg-[#15803D]"
+                style={{ width: `${(taskDist.Completed / taskDist.total) * 100}%` }}
+                title="Completed"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+              {(
+                [
+                  ['To Do', taskDist['To Do'], 'bg-[#6B7280]'],
+                  ['In Progress', taskDist['In Progress'], 'bg-[#3730A3]'],
+                  ['Under Review', taskDist['Under Review'], 'bg-[#B45309]'],
+                  ['Completed', taskDist.Completed, 'bg-[#15803D]'],
+                ] as const
+              ).map(([label, count, dot]) => (
+                <div
+                  key={label}
+                  className="flex items-center justify-between rounded-[6px] border border-[#E6E4DF] bg-[#FAF9F6] px-2.5 py-1.5"
+                >
+                  <span className="flex items-center gap-1.5 text-[11px] text-[#6B7280]">
+                    <span className={`h-2 w-2 rounded-full ${dot}`} />
+                    {label}
+                  </span>
+                  <strong className="font-semibold text-[#252525] tabular-nums">{count}</strong>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </div>
+
+          <div className="lux-card lux-table-wrap space-y-3 p-5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                Agency Project Progress Report (Workspace Prototype Data)
+              </h3>
+              <button type="button" onClick={() => window.print()} className="lux-btn-secondary text-xs">
+                <Printer className="mr-1 inline h-3.5 w-3.5" /> Export PDF
+              </button>
+            </div>
+            <table className="lux-table">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Client</th>
+                  <th>Status</th>
+                  <th>Tasks Done</th>
+                  <th>Milestones</th>
+                  <th>Completion</th>
+                  <th>Due Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {projectRows.map((r) => (
+                  <tr key={r.id}>
+                    <td className="font-semibold text-[#0F172A]">{r.name}</td>
+                    <td className="text-xs">{r.clientName}</td>
+                    <td className="text-xs">{r.status}</td>
+                    <td className="text-xs">{r.tasksSummary}</td>
+                    <td className="text-xs">{r.milestonesSummary}</td>
+                    <td className="text-xs font-bold text-[#3730A3]">{r.pct}%</td>
+                    <td className="text-xs text-[#64748B]">{r.dueDate}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -1803,6 +1498,58 @@ export function ClientAnalyticsReportsPage({
 
       {reportTab === 'client' && (
       <>
+      {/* Workspace Client Performance Comparison relocated from Dashboard */}
+      <div className="lux-card overflow-hidden">
+        <div className="border-b border-[#E6E4DF] px-4 py-3">
+          <h3 className="font-display text-sm font-semibold text-[#252525]">
+            Workspace Client Performance Overview
+          </h3>
+        </div>
+        <div className="grid grid-cols-1 divide-y divide-[#E6E4DF] md:grid-cols-12 md:divide-x md:divide-y-0">
+          <div className="overflow-x-auto md:col-span-7">
+            <table className="lux-table">
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Scheduled</th>
+                  <th>Pending</th>
+                  <th>Open Tasks</th>
+                  <th>Goal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {workspaceClientOverview.map((row) => (
+                  <tr key={row.id}>
+                    <td>
+                      <div className="font-medium text-[#252525]">{row.name}</div>
+                      <div className="text-[10.5px] text-[#6B7280]">{row.industry}</div>
+                    </td>
+                    <td className="tabular-nums">{row.scheduled}</td>
+                    <td className="tabular-nums">{row.pending}</td>
+                    <td className="tabular-nums">{row.openTasks}</td>
+                    <td className="tabular-nums text-[#6B7280]">
+                      {row.totalPosts}/{row.goal}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="h-44 p-3 md:col-span-5">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={workspaceClientOverview} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E6E4DF" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#6B7280' }} tickFormatter={(v: string) => v.split(' ')[0]} />
+                <YAxis tick={{ fontSize: 10, fill: '#6B7280' }} allowDecimals={false} />
+                <Tooltip />
+                <Bar dataKey="totalPosts" name="Posts" fill="#3730A3" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="openTasks" name="Open Tasks" fill="#94A3B8" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
         {[

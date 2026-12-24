@@ -15,7 +15,6 @@ import {
   FileSpreadsheet,
   Settings,
   User,
-  KeyRound,
   Building,
   Shield,
   ChevronDown,
@@ -32,8 +31,6 @@ import {
   Sun,
   Moon,
   Search,
-  Megaphone,
-  FileText,
 } from 'lucide-react';
 import { useAgency } from '../context/AgencyContext';
 import { canAccessNav } from '../services/rbac';
@@ -52,46 +49,37 @@ interface AgencyLayoutProps {
   children: React.ReactNode;
 }
 
-const PRIMARY_NAV_ITEMS: Array<{
-  id: AgencyNavId;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'clients', label: 'Clients', icon: Building2 },
-  { id: 'calendar', label: 'Content Calendar', icon: CalendarDays },
-];
-
 const SIDEBAR_GROUPS: Array<{
-  id: 'production' | 'operations' | 'business' | 'settings';
+  id: 'main' | 'workspace' | 'management' | 'settings';
   title: string;
   items: Array<{ id: AgencyNavId; label: string; icon: React.ComponentType<{ className?: string }> }>;
 }> = [
   {
-    id: 'production',
-    title: 'CONTENT STUDIO',
+    id: 'main',
+    title: 'MAIN',
     items: [
-      { id: 'ai-studio', label: 'AI Studio', icon: Sparkles },
-      { id: 'posts', label: 'Posts & Queue', icon: FileText },
-      { id: 'approvals', label: 'Approvals', icon: FileCheck2 },
-      { id: 'media', label: 'Media Library', icon: FolderOpen },
-      { id: 'campaigns', label: 'Campaigns', icon: Megaphone },
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { id: 'clients', label: 'Clients', icon: Building2 },
+      { id: 'projects', label: 'Projects', icon: FolderKanban },
+      { id: 'tasks', label: 'Tasks', icon: CheckSquare },
+      { id: 'calendar', label: 'Content Calendar', icon: CalendarDays },
     ],
   },
   {
-    id: 'operations',
-    title: 'OPERATIONS',
+    id: 'workspace',
+    title: 'WORKSPACE',
     items: [
-      { id: 'tasks', label: 'Tasks & Projects', icon: CheckSquare },
-      { id: 'projects', label: 'Projects', icon: FolderKanban },
-      { id: 'team', label: 'Team Management', icon: Users },
+      { id: 'ai-studio', label: 'Content Studio', icon: Sparkles },
+      { id: 'approvals', label: 'Approvals', icon: FileCheck2 },
+      { id: 'media', label: 'Media Library', icon: FolderOpen },
       { id: 'communication', label: 'Communication', icon: MessageSquare },
     ],
   },
   {
-    id: 'business',
-    title: 'BUSINESS',
+    id: 'management',
+    title: 'MANAGEMENT',
     items: [
+      { id: 'team', label: 'Team Management', icon: Users },
       { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3 },
       { id: 'finance', label: 'Billing & Finance', icon: Receipt },
       { id: 'invoices', label: 'Invoices', icon: FileSpreadsheet },
@@ -101,20 +89,22 @@ const SIDEBAR_GROUPS: Array<{
     id: 'settings',
     title: 'SETTINGS',
     items: [
-      { id: 'workspace-settings', label: 'Settings', icon: Settings },
       { id: 'agency-profile', label: 'Agency Profile', icon: Building },
-      { id: 'roles-permissions', label: 'Roles & Permissions', icon: KeyRound },
+      { id: 'workspace-settings', label: 'Settings', icon: Settings },
     ],
   },
 ];
 
-const ALL_NAV_ITEMS = [
-  ...PRIMARY_NAV_ITEMS,
-  ...SIDEBAR_GROUPS.flatMap((g) => g.items),
-];
+const ALL_NAV_ITEMS = SIDEBAR_GROUPS.flatMap((g) => g.items);
 
 function isNavItemActive(itemNav: AgencyNavId, currentNav: AgencyNavId): boolean {
   if (itemNav === currentNav) return true;
+  if (itemNav === 'ai-studio' && (currentNav === 'posts' || currentNav === 'campaigns')) {
+    return true;
+  }
+  if (itemNav === 'team' && currentNav === 'roles-permissions') {
+    return true;
+  }
   if (
     itemNav === 'workspace-settings' &&
     (currentNav === 'profile-settings' || currentNav === 'automations')
@@ -153,9 +143,9 @@ export function AgencyLayout({
     }
   });
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-    production: true,
-    operations: true,
-    business: true,
+    main: true,
+    workspace: false,
+    management: false,
     settings: false,
   });
   const [clientDropOpen, setClientDropOpen] = useState(false);
@@ -290,10 +280,8 @@ export function AgencyLayout({
     isCollapsed: boolean;
     allowExpandToggle?: boolean;
   }) => {
-    const visiblePrimary = PRIMARY_NAV_ITEMS.filter((item) => canAccessNav(currentUser, item.id));
-
     return (
-      <div className="flex h-full flex-col border-r border-[#E2E8F0] bg-white select-none">
+      <div className="flex h-full flex-col border-r border-[#E6E4DF] bg-white select-none">
         {/* Top Header: ZENVIO Lockup + Agency/Client Switcher */}
         <div className={`shrink-0 ${isCollapsed ? 'px-2 pt-3 pb-2' : 'px-3 pt-3 pb-2'}`}>
           <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
@@ -450,50 +438,11 @@ export function AgencyLayout({
 
         {/* Independent Scrollable Navigation */}
         <nav
-          className={`flex-1 space-y-3 overflow-y-auto overflow-x-hidden py-2 ${
+          className={`flex-1 space-y-2.5 overflow-y-auto overflow-x-hidden py-2 ${
             isCollapsed ? 'px-2' : 'px-2.5'
           }`}
         >
-          {/* Primary Navigation (Always Visible) */}
-          {visiblePrimary.length > 0 && (
-            <div className="space-y-0.5">
-              {visiblePrimary.map((item) => {
-                const Icon = item.icon;
-                const isActive = isNavItemActive(item.id, activeNav);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onMouseEnter={(e) => showFloatingTip(e, item.label, isCollapsed)}
-                    onMouseLeave={() => setHoveredTip(null)}
-                    onClick={() => go(item.id)}
-                    className={`group relative flex h-7 w-full items-center rounded-[5px] transition-all duration-150 ${
-                      isCollapsed ? 'justify-center px-0' : 'gap-2 px-2 text-[12px]'
-                    } ${
-                      isActive
-                        ? 'bg-[#EEF2FF] font-medium text-[#0F172A]'
-                        : 'font-normal text-[#475569] hover:bg-[#F1F5F9]/70 hover:text-[#0F172A]'
-                    }`}
-                  >
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute top-1 bottom-1 left-0 w-[2px] rounded-r-full bg-[#3730A3]"
-                      />
-                    )}
-                    <Icon
-                      className={`h-4 w-4 shrink-0 stroke-[1.5] transition-colors ${
-                        isActive ? 'text-[#3730A3]' : 'text-[#64748B] group-hover:text-[#0F172A]'
-                      }`}
-                    />
-                    {!isCollapsed && <span className="truncate">{item.label}</span>}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Clean Collapsible Sections: WORKSPACE, BUSINESS, SETTINGS */}
+          {/* Clean Collapsible Sections: MAIN, WORKSPACE, MANAGEMENT, SETTINGS */}
           {SIDEBAR_GROUPS.map((group) => {
             const visibleItems = group.items.filter((item) => canAccessNav(currentUser, item.id));
             if (visibleItems.length === 0) return null;
@@ -506,9 +455,14 @@ export function AgencyLayout({
                   <button
                     type="button"
                     onClick={() =>
-                      setOpenGroups((prev) => ({ ...prev, [group.id]: !isOpen }))
+                      setOpenGroups((prev) => ({
+                        main: group.id === 'main' ? !isOpen : prev.main,
+                        workspace: group.id === 'workspace' ? !isOpen : false,
+                        management: group.id === 'management' ? !isOpen : false,
+                        settings: group.id === 'settings' ? !isOpen : false,
+                      }))
                     }
-                    className="mb-1 flex w-full items-center justify-between px-2 py-0.5 text-[9.5px] font-medium tracking-[0.07em] text-[#64748B] transition-colors hover:text-[#0F172A]"
+                    className="mb-1 flex w-full items-center justify-between px-2 py-0.5 text-[10px] font-semibold tracking-[0.06em] text-[#6B7280] transition-colors hover:text-[#252525]"
                   >
                     <span>{group.title}</span>
                     {isOpen ? (
@@ -531,12 +485,12 @@ export function AgencyLayout({
                           onMouseEnter={(e) => showFloatingTip(e, item.label, isCollapsed)}
                           onMouseLeave={() => setHoveredTip(null)}
                           onClick={() => go(item.id)}
-                          className={`group relative flex h-7 w-full items-center rounded-[5px] transition-all duration-150 ${
+                          className={`group relative flex h-7 w-full items-center rounded-[5px] transition-colors duration-150 ${
                             isCollapsed ? 'justify-center px-0' : 'gap-2 px-2 text-[12px]'
                           } ${
                             isActive
-                              ? 'bg-[#EEF2FF] font-medium text-[#0F172A]'
-                              : 'font-normal text-[#475569] hover:bg-[#F1F5F9]/70 hover:text-[#0F172A]'
+                              ? 'bg-[#EEF2FF] font-medium text-[#252525]'
+                              : 'font-normal text-[#4B5563] hover:bg-[#F7F6F3] hover:text-[#252525]'
                           }`}
                         >
                           {isActive && (
@@ -546,10 +500,10 @@ export function AgencyLayout({
                             />
                           )}
                           <Icon
-                            className={`h-4 w-4 shrink-0 stroke-[1.5] transition-colors ${
+                            className={`h-3.5 w-3.5 shrink-0 stroke-[1.6] transition-colors ${
                               isActive
                                 ? 'text-[#3730A3]'
-                                : 'text-[#64748B] group-hover:text-[#0F172A]'
+                                : 'text-[#6B7280] group-hover:text-[#252525]'
                             }`}
                           />
                           {!isCollapsed && <span className="truncate">{item.label}</span>}
@@ -700,11 +654,11 @@ export function AgencyLayout({
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
-      {/* Desktop Sidebar (Full 236px or Collapsed 64px with Smooth Animation) */}
+    <div className="flex h-screen overflow-hidden bg-[#F7F6F3]">
+      {/* Desktop Sidebar (Compact 228px or Collapsed 64px with Smooth Animation) */}
       <aside
         className={`hidden shrink-0 transition-[width] duration-200 ease-out lg:block ${
-          collapsed ? 'w-[64px]' : 'w-[236px]'
+          collapsed ? 'w-[64px]' : 'w-[228px]'
         }`}
       >
         <SidebarBody isCollapsed={collapsed} allowExpandToggle />
@@ -827,7 +781,7 @@ export function AgencyLayout({
                 <Sun className="h-3.5 w-3.5 stroke-[1.6] text-[#3730A3]" />
               )}
             </button>
-            {currentUser.permissions.createPosts && (
+            {currentUser.permissions.createPosts && activeNav !== 'dashboard' && (
               <button
                 type="button"
                 onClick={onQuickCreatePost}
