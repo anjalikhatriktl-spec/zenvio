@@ -1,43 +1,44 @@
 @import "tailwindcss";
 
 :root {
-  --bg-main: #F8F7F4;
+  --bg-main: #F6F4EF;
   --bg-sidebar: #FFFFFF;
   --bg-card: #FFFFFF;
-  --bg-secondary: #F2EFE9;
-  --bg-input: #FAF9F6;
-  --text-primary: #1E293B;
-  --text-secondary: #64748B;
-  --accent-primary: #312E81;
-  --accent-primary-hover: #1E1B4B;
-  --accent-secondary: #B08D57;
-  --accent-subtle: #EEF2FF;
-  --border-subtle: #E8E6E1;
-  --status-success-fg: #15803D;
-  --status-success-bg: #F0FDF4;
-  --status-warning-fg: #B45309;
-  --status-warning-bg: #FFFBEB;
-  --status-error-fg: #B91C1C;
-  --status-error-bg: #FEF2F2;
+  --bg-secondary: #EFECE5;
+  --bg-input: #FAF8F4;
+  --text-primary: #252525;
+  --text-secondary: #77736C;
+  --accent-primary: #A98555;
+  --accent-primary-hover: #917044;
+  --accent-secondary: #40372F;
+  --accent-subtle: #F5F0E7;
+  --border-subtle: #E9E3D9;
+  --status-success-fg: #3D6B4F;
+  --status-success-bg: #F1F6F2;
+  --status-warning-fg: #9E6E2E;
+  --status-warning-bg: #FBF7EE;
+  --status-error-fg: #A34B45;
+  --status-error-bg: #FAF1F0;
 }
 
 .dark-luxury {
-  --bg-main: #0B1120;
-  --bg-sidebar: #0F172A;
-  --bg-card: #111827;
-  --bg-secondary: #1E293B;
-  --bg-input: #0F172A;
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --accent-primary: #6366F1;
-  --accent-primary-hover: #4F46E5;
-  --accent-subtle: rgba(99, 102, 241, 0.16);
-  --border-subtle: #1E293B;
+  --bg-main: #161412;
+  --bg-sidebar: #1D1B18;
+  --bg-card: #221F1B;
+  --bg-secondary: #2C2722;
+  --bg-input: #1A1815;
+  --text-primary: #F4F1EA;
+  --text-secondary: #A39D93;
+  --accent-primary: #C49E68;
+  --accent-primary-hover: #A98555;
+  --accent-secondary: #E6DDD0;
+  --accent-subtle: rgba(169, 133, 85, 0.16);
+  --border-subtle: #352F28;
 }
 
 @layer base {
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Inter', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: var(--bg-main);
     color: var(--text-primary);
     font-size: 14px;
@@ -47,44 +48,53 @@
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     letter-spacing: -0.015em;
     color: var(--text-primary);
   }
 }
 
-.dark-luxury .bg-white {
+.dark-luxury .bg-white,
+.dark-luxury .bg-\[\#FFFFFF\] {
   background-color: var(--bg-card) !important;
 }
+.dark-luxury .bg-\[\#F6F4EF\],
+.dark-luxury .bg-\[\#FAF8F4\],
 .dark-luxury .bg-\[\#F8FAFC\],
 .dark-luxury .bg-\[\#FAFAFA\],
 .dark-luxury .bg-\[\#F9FAFB\] {
   background-color: var(--bg-main) !important;
 }
+.dark-luxury .bg-\[\#EFECE5\],
+.dark-luxury .bg-\[\#F5F0E7\],
 .dark-luxury .bg-\[\#F1F5F9\],
 .dark-luxury .bg-\[\#EEF2FF\] {
   background-color: var(--bg-secondary) !important;
 }
+.dark-luxury .text-\[\#252525\],
+.dark-luxury .text-\[\#40372F\],
 .dark-luxury .text-\[\#0F172A\],
 .dark-luxury .text-\[\#111827\] {
   color: var(--text-primary) !important;
 }
+.dark-luxury .text-\[\#77736C\],
 .dark-luxury .text-\[\#64748B\],
 .dark-luxury .text-\[\#475569\] {
   color: var(--text-secondary) !important;
 }
+.dark-luxury .border-\[\#E9E3D9\],
 .dark-luxury .border-\[\#E2E8F0\],
 .dark-luxury .border-\[\#E5E7EB\] {
   border-color: var(--border-subtle) !important;
 }
 
-/* ZENVIO Enterprise SaaS Component Primitives */
+/* ZENVIO Warm Minimal SaaS Component Primitives */
 @layer components {
   .lux-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+    border-radius: 9px;
+    box-shadow: 0 1px 2px rgba(37, 37, 37, 0.03), 0 3px 10px -4px rgba(64, 55, 47, 0.04);
   }
 
   .lux-btn-primary {
@@ -113,8 +123,8 @@
     transition: background-color 140ms ease, border-color 140ms ease;
   }
   .lux-btn-secondary:hover:not(:disabled) {
-    background-color: var(--bg-main);
-    border-color: #CBD5E1;
+    background-color: var(--bg-input);
+    border-color: #D8CFC0;
   }
 
   .lux-input {
@@ -129,18 +139,18 @@
     transition: border-color 140ms ease, box-shadow 140ms ease;
   }
   .lux-input::placeholder {
-    color: #94A3B8;
+    color: #9A958C;
   }
   .lux-input:focus {
     outline: none;
     border-color: var(--accent-primary);
-    box-shadow: 0 0 0 2px rgba(55, 48, 163, 0.14);
+    box-shadow: 0 0 0 2px rgba(169, 133, 85, 0.16);
   }
 
   .lux-table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
+    border-radius: 9px;
     background-color: var(--bg-card);
   }
   .lux-table {
@@ -172,7 +182,7 @@
     transition: background-color 120ms ease;
   }
   .lux-table tbody tr:hover {
-    background-color: #F8FAFC;
+    background-color: #FAF8F4;
   }
 }
 
@@ -204,17 +214,17 @@ select:-webkit-autofill {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #D6CFC3;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #B8AF9F;
 }
 
-/* FullCalendar Refined SaaS Theme */
+/* FullCalendar Warm Minimal Theme */
 .fc {
   --fc-border-color: var(--border-subtle);
-  --fc-today-bg-color: rgba(55, 48, 163, 0.045);
+  --fc-today-bg-color: rgba(169, 133, 85, 0.075);
   --fc-page-bg-color: var(--bg-card);
   --fc-neutral-bg-color: var(--bg-main);
   --fc-event-border-color: transparent;

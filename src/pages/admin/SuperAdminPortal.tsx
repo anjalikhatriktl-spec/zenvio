@@ -123,8 +123,8 @@ export function SuperAdminPortal() {
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
-        <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#E2E8F0] border-t-[#3730A3]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F4EF]">
+        <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#E9E3D9] border-t-[#A98555]" />
       </div>
     );
   }
@@ -150,17 +150,17 @@ export function SuperAdminPortal() {
   const activeNav = ADMIN_NAV.find((n) => n.id === section) || ADMIN_NAV[0];
 
   const Sidebar = () => (
-    <div className="flex h-full flex-col border-r border-[#E2E8F0] bg-white">
-      <div className="flex h-[56px] shrink-0 items-center justify-between border-b border-[#E2E8F0] px-4">
+    <div className="flex h-full flex-col border-r border-[#E9E3D9] bg-white">
+      <div className="flex h-[56px] shrink-0 items-center justify-between border-b border-[#E9E3D9] px-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#0F172A] text-[#3730A3]">
+          <div className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#252525] text-[#A98555]">
             <Shield className="h-3.5 w-3.5" />
           </div>
           <div>
-            <div className="font-display text-[13px] font-bold tracking-[0.14em] text-[#0F172A]">
+            <div className="font-display text-[13px] font-bold tracking-[0.14em] text-[#252525]">
               ZENVIO
             </div>
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#3730A3]">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#A98555]">
               Super Admin Portal
             </div>
           </div>
@@ -168,7 +168,7 @@ export function SuperAdminPortal() {
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="rounded p-1 text-[#64748B] lg:hidden"
+          className="rounded p-1 text-[#77736C] lg:hidden"
         >
           <X className="h-4 w-4" />
         </button>
@@ -188,22 +188,22 @@ export function SuperAdminPortal() {
               }}
               className={`flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-[12.5px] transition ${
                 active
-                  ? 'bg-[#F1F5F9]/85 font-semibold text-[#0F172A]'
-                  : 'font-medium text-[#0F172A]/80 hover:bg-[#F8FAFC]'
+                  ? 'bg-[#EFECE5]/85 font-semibold text-[#252525]'
+                  : 'font-medium text-[#252525]/80 hover:bg-[#F6F4EF]'
               }`}
             >
-              <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#3730A3]' : 'text-[#64748B]'}`} />
+              <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#A98555]' : 'text-[#77736C]'}`} />
               <span className="truncate">{item.label}</span>
             </button>
           );
         })}
       </nav>
 
-      <div className="shrink-0 border-t border-[#E2E8F0] p-3">
-        <div className="flex items-center justify-between gap-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
+      <div className="shrink-0 border-t border-[#E9E3D9] p-3">
+        <div className="flex items-center justify-between gap-2 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2">
           <div className="min-w-0">
-            <div className="truncate text-xs font-semibold text-[#0F172A]">{admin.full_name}</div>
-            <div className="truncate text-[10.5px] font-medium text-[#3730A3]">
+            <div className="truncate text-xs font-semibold text-[#252525]">{admin.full_name}</div>
+            <div className="truncate text-[10.5px] font-medium text-[#A98555]">
               {admin.role_name}
             </div>
           </div>
@@ -211,7 +211,7 @@ export function SuperAdminPortal() {
             type="button"
             onClick={() => setLogoutModal(true)}
             title="Log out of Super Admin Portal"
-            className="rounded p-1.5 text-[#64748B] hover:bg-[#F1F5F9]/60 hover:text-[#B91C1C]"
+            className="rounded p-1.5 text-[#77736C] hover:bg-[#EFECE5]/60 hover:text-[#A34B45]"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -221,7 +221,7 @@ export function SuperAdminPortal() {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
+    <div className="flex h-screen overflow-hidden bg-[#F6F4EF]">
       <aside className="hidden w-64 shrink-0 lg:block">
         <Sidebar />
       </aside>
@@ -229,7 +229,7 @@ export function SuperAdminPortal() {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#0F172A]/30 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#252525]/30 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-50 w-72 max-w-[85vw]">
@@ -239,34 +239,34 @@ export function SuperAdminPortal() {
       )}
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
+        <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-[#E9E3D9] bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-[8px] border border-[#E2E8F0] p-1.5 text-[#64748B] lg:hidden"
+              className="rounded-[8px] border border-[#E9E3D9] p-1.5 text-[#77736C] lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div>
-              <div className="text-[10.5px] font-medium uppercase tracking-wider text-[#64748B]">
+              <div className="text-[10.5px] font-medium uppercase tracking-wider text-[#77736C]">
                 ZENVIO • Super Admin Portal /{' '}
-                <span className="text-[#3730A3]">{activeNav.label}</span>
+                <span className="text-[#A98555]">{activeNav.label}</span>
               </div>
-              <h1 className="font-display text-[15px] font-bold text-[#0F172A]">
+              <h1 className="font-display text-[15px] font-bold text-[#252525]">
                 {activeNav.label}
               </h1>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[11px] font-semibold text-[#0F172A] sm:inline-flex">
+            <span className="hidden rounded-full border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-1 text-[11px] font-semibold text-[#252525] sm:inline-flex">
               {admin.role_name}
             </span>
             <button
               type="button"
               onClick={() => setLogoutModal(true)}
-              className="lux-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#B91C1C]"
+              className="lux-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#A34B45]"
             >
               <LogOut className="h-3.5 w-3.5" /> Logout
             </button>

@@ -290,23 +290,23 @@ export function AuthLanding({
   const isRecoveryRoute = route === 'forgot-password' || route === 'reset-password';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen bg-[#F6F4EF] text-[#252525]">
       {/* Top Navbar */}
-      <header className="border-b border-[#E2E8F0] bg-white">
+      <header className="border-b border-[#E9E3D9] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => onRouteChange('login')}
             className="flex items-center gap-3 text-left"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-[#F1F5F9]/70 text-[#3730A3]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#E9E3D9] bg-[#EFECE5]/70 text-[#A98555]">
               <Sparkles className="h-4 w-4 stroke-[1.75]" />
             </div>
             <div>
-              <div className="font-display text-base font-bold tracking-[0.16em] text-[#0F172A]">
+              <div className="font-display text-base font-bold tracking-[0.16em] text-[#252525]">
                 ZENVIO
               </div>
-              <div className="text-[11px] font-medium text-[#64748B]">
+              <div className="text-[11px] font-medium text-[#77736C]">
                 One Platform. Total Control.
               </div>
             </div>
@@ -336,17 +336,17 @@ export function AuthLanding({
       {/* Main Split Hero + Auth Card */}
       <main className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-14">
         <div className="space-y-8 lg:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#64748B]">
-            <Sparkles className="h-3.5 w-3.5 text-[#3730A3]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#E9E3D9] bg-white px-3.5 py-1.5 text-xs font-medium text-[#77736C]">
+            <Sparkles className="h-3.5 w-3.5 text-[#A98555]" />
             Your All-in-One Agency Management &amp; Social Media Workspace.
           </div>
 
           <div className="space-y-4">
-            <h1 className="font-display text-4xl font-bold leading-tight tracking-tight text-[#0F172A] sm:text-5xl">
+            <h1 className="font-display text-4xl font-bold leading-tight tracking-tight text-[#252525] sm:text-5xl">
               One Platform.{' '}
-              <span className="text-[#3730A3]">Total Control.</span>
+              <span className="text-[#A98555]">Total Control.</span>
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-[#64748B] sm:text-lg">
+            <p className="max-w-2xl text-base leading-relaxed text-[#77736C] sm:text-lg">
               Orchestrate Instagram, LinkedIn, X, Facebook, Pinterest, TikTok, Threads, and YouTube
               campaigns from one calm, structured workspace—paired with AI content generation, team
               approvals, and workspace-isolated analytics.
@@ -380,23 +380,23 @@ export function AuthLanding({
               return (
                 <div key={f.title} className="lux-card p-5">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F1F5F9]/70 text-[#3730A3]">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#EFECE5]/70 text-[#A98555]">
                       <Icon className="h-4 w-4 stroke-[1.6]" />
                     </div>
-                    <h3 className="text-sm font-semibold text-[#0F172A]">{f.title}</h3>
+                    <h3 className="text-sm font-semibold text-[#252525]">{f.title}</h3>
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-[#64748B]">{f.desc}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-[#77736C]">{f.desc}</p>
                 </div>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#64748B]">
+          <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#77736C]">
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#15803D]" /> Encrypted scrypt password security
+              <CheckCircle2 className="h-4 w-4 text-[#3D6B4F]" /> Encrypted scrypt password security
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-[#3730A3]" /> HttpOnly session revocation & RBAC
+              <ShieldCheck className="h-4 w-4 text-[#A98555]" /> HttpOnly session revocation & RBAC
             </span>
           </div>
         </div>
@@ -405,12 +405,12 @@ export function AuthLanding({
         <div className="lg:col-span-5">
           <div className="lux-card p-6 sm:p-8">
             {!isRecoveryRoute && (
-              <div className="mb-6 grid grid-cols-2 rounded-[10px] bg-[#F1F5F9]/60 p-1">
+              <div className="mb-6 grid grid-cols-2 rounded-[10px] bg-[#EFECE5]/60 p-1">
                 <button
                   type="button"
                   onClick={() => onRouteChange('login')}
                   className={`rounded-[8px] py-2 text-xs font-semibold transition ${
-                    route === 'login' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                    route === 'login' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
                   }`}
                 >
                   Sign In
@@ -419,7 +419,7 @@ export function AuthLanding({
                   type="button"
                   onClick={() => onRouteChange('signup')}
                   className={`rounded-[8px] py-2 text-xs font-semibold transition ${
-                    route === 'signup' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                    route === 'signup' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
                   }`}
                 >
                   Create Account
@@ -431,13 +431,13 @@ export function AuthLanding({
             {route === 'login' && (
               <div>
                 <div className="mb-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#3730A3]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A98555]">
                     ZENVIO
                   </p>
-                  <h2 className="font-display mt-1 text-2xl font-bold text-[#0F172A]">
+                  <h2 className="font-display mt-1 text-2xl font-bold text-[#252525]">
                     Welcome back!
                   </h2>
-                  <p className="mt-1 text-xs text-[#64748B]">
+                  <p className="mt-1 text-xs text-[#77736C]">
                     Sign in to manage your social media workspace.
                   </p>
                 </div>
@@ -446,12 +446,12 @@ export function AuthLanding({
                   <div>
                     <label
                       htmlFor="login-email"
-                      className="mb-1.5 block text-xs font-medium text-[#0F172A]"
+                      className="mb-1.5 block text-xs font-medium text-[#252525]"
                     >
                       Email Address
                     </label>
                     <div className="relative">
-                      <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                      <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#77736C]" />
                       <input
                         id="login-email"
                         type="email"
@@ -468,12 +468,12 @@ export function AuthLanding({
                   <div>
                     <label
                       htmlFor="login-password"
-                      className="mb-1.5 block text-xs font-medium text-[#0F172A]"
+                      className="mb-1.5 block text-xs font-medium text-[#252525]"
                     >
                       Password
                     </label>
                     <div className="relative">
-                      <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                      <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#77736C]" />
                       <input
                         id="login-password"
                         type={showLoginPassword ? 'text' : 'password'}
@@ -488,7 +488,7 @@ export function AuthLanding({
                         type="button"
                         onClick={() => setShowLoginPassword((s) => !s)}
                         aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
-                        className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#64748B] hover:text-[#0F172A]"
+                        className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#77736C] hover:text-[#252525]"
                       >
                         {showLoginPassword ? (
                           <EyeOff className="h-4 w-4" />
@@ -500,12 +500,12 @@ export function AuthLanding({
                   </div>
 
                   <div className="flex items-center justify-between text-xs">
-                    <label className="inline-flex cursor-pointer items-center gap-2 text-[#0F172A]">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-[#252525]">
                       <input
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="h-3.5 w-3.5 rounded accent-[#3730A3]"
+                        className="h-3.5 w-3.5 rounded accent-[#A98555]"
                       />
                       <span>Remember me for 30 days</span>
                     </label>
@@ -515,7 +515,7 @@ export function AuthLanding({
                         setRecoveryEmail(loginEmail);
                         onRouteChange('forgot-password');
                       }}
-                      className="font-medium text-[#3730A3] transition hover:text-[#312E81]"
+                      className="font-medium text-[#A98555] transition hover:text-[#8F6D40]"
                     >
                       Forgot Password?
                     </button>
@@ -524,7 +524,7 @@ export function AuthLanding({
                   {error && (
                     <div
                       role="alert"
-                      className="rounded-[10px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]"
+                      className="rounded-[10px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3.5 py-2.5 text-xs font-medium text-[#A34B45]"
                     >
                       {error}
                     </div>
@@ -539,12 +539,12 @@ export function AuthLanding({
                   </button>
                 </form>
 
-                <p className="mt-4 text-center text-xs text-[#64748B]">
+                <p className="mt-4 text-center text-xs text-[#77736C]">
                   New to ZENVIO?{' '}
                   <button
                     type="button"
                     onClick={() => onRouteChange('signup')}
-                    className="font-semibold text-[#3730A3] hover:text-[#312E81]"
+                    className="font-semibold text-[#A98555] hover:text-[#8F6D40]"
                   >
                     Create New Account
                   </button>
@@ -556,13 +556,13 @@ export function AuthLanding({
             {route === 'signup' && (
               <div>
                 <div className="mb-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#3730A3]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A98555]">
                     ZENVIO
                   </p>
-                  <h2 className="font-display mt-1 text-2xl font-bold text-[#0F172A]">
+                  <h2 className="font-display mt-1 text-2xl font-bold text-[#252525]">
                     Create your account
                   </h2>
-                  <p className="mt-1 text-xs text-[#64748B]">
+                  <p className="mt-1 text-xs text-[#77736C]">
                     Set up your private social media planning workspace in seconds.
                   </p>
                 </div>
@@ -571,7 +571,7 @@ export function AuthLanding({
                   <div>
                     <label
                       htmlFor="signup-fullname"
-                      className="mb-1 block text-xs font-medium text-[#0F172A]"
+                      className="mb-1 block text-xs font-medium text-[#252525]"
                     >
                       Full Name
                     </label>
@@ -589,7 +589,7 @@ export function AuthLanding({
                   <div>
                     <label
                       htmlFor="signup-email"
-                      className="mb-1 block text-xs font-medium text-[#0F172A]"
+                      className="mb-1 block text-xs font-medium text-[#252525]"
                     >
                       Email Address
                     </label>
@@ -607,8 +607,8 @@ export function AuthLanding({
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-[#0F172A]">
-                        Workspace Name <span className="text-[#64748B]">(Optional)</span>
+                      <label className="mb-1 block text-xs font-medium text-[#252525]">
+                        Workspace Name <span className="text-[#77736C]">(Optional)</span>
                       </label>
                       <input
                         type="text"
@@ -619,8 +619,8 @@ export function AuthLanding({
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-[#0F172A]">
-                        Industry <span className="text-[#64748B]">(Optional)</span>
+                      <label className="mb-1 block text-xs font-medium text-[#252525]">
+                        Industry <span className="text-[#77736C]">(Optional)</span>
                       </label>
                       <input
                         type="text"
@@ -635,7 +635,7 @@ export function AuthLanding({
                   <div>
                     <label
                       htmlFor="signup-password"
-                      className="mb-1 block text-xs font-medium text-[#0F172A]"
+                      className="mb-1 block text-xs font-medium text-[#252525]"
                     >
                       Password
                     </label>
@@ -654,7 +654,7 @@ export function AuthLanding({
                         type="button"
                         onClick={() => setShowSignupPassword((s) => !s)}
                         aria-label={showSignupPassword ? 'Hide password' : 'Show password'}
-                        className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#64748B] hover:text-[#0F172A]"
+                        className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#77736C] hover:text-[#252525]"
                       >
                         {showSignupPassword ? (
                           <EyeOff className="h-4 w-4" />
@@ -669,7 +669,7 @@ export function AuthLanding({
                   <div>
                     <label
                       htmlFor="signup-confirm-password"
-                      className="mb-1 block text-xs font-medium text-[#0F172A]"
+                      className="mb-1 block text-xs font-medium text-[#252525]"
                     >
                       Confirm Password
                     </label>
@@ -688,7 +688,7 @@ export function AuthLanding({
                         type="button"
                         onClick={() => setShowConfirmPassword((s) => !s)}
                         aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                        className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#64748B] hover:text-[#0F172A]"
+                        className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#77736C] hover:text-[#252525]"
                       >
                         {showConfirmPassword ? (
                           <EyeOff className="h-4 w-4" />
@@ -700,7 +700,7 @@ export function AuthLanding({
                     {confirmPassword && (
                       <p
                         className={`mt-1 text-[11px] font-medium ${
-                          signupPassword === confirmPassword ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                          signupPassword === confirmPassword ? 'text-[#3D6B4F]' : 'text-[#A34B45]'
                         }`}
                       >
                         {signupPassword === confirmPassword
@@ -710,19 +710,19 @@ export function AuthLanding({
                     )}
                   </div>
 
-                  <label className="flex cursor-pointer items-start gap-2.5 pt-1 text-xs text-[#64748B]">
+                  <label className="flex cursor-pointer items-start gap-2.5 pt-1 text-xs text-[#77736C]">
                     <input
                       type="checkbox"
                       checked={acceptTerms}
                       onChange={(e) => setAcceptTerms(e.target.checked)}
-                      className="mt-0.5 h-3.5 w-3.5 rounded accent-[#3730A3]"
+                      className="mt-0.5 h-3.5 w-3.5 rounded accent-[#A98555]"
                     />
                     <span>
                       I agree to the{' '}
                       <button
                         type="button"
                         onClick={() => setTermsModalOpen(true)}
-                        className="font-semibold text-[#3730A3] underline-offset-2 hover:underline"
+                        className="font-semibold text-[#A98555] underline-offset-2 hover:underline"
                       >
                         Terms and Conditions
                       </button>{' '}
@@ -733,7 +733,7 @@ export function AuthLanding({
                   {error && (
                     <div
                       role="alert"
-                      className="rounded-[10px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]"
+                      className="rounded-[10px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3.5 py-2.5 text-xs font-medium text-[#A34B45]"
                     >
                       {error}
                     </div>
@@ -748,12 +748,12 @@ export function AuthLanding({
                   </button>
                 </form>
 
-                <p className="mt-4 text-center text-xs text-[#64748B]">
+                <p className="mt-4 text-center text-xs text-[#77736C]">
                   Already have an account?{' '}
                   <button
                     type="button"
                     onClick={() => onRouteChange('login')}
-                    className="font-semibold text-[#3730A3] hover:text-[#312E81]"
+                    className="font-semibold text-[#A98555] hover:text-[#8F6D40]"
                   >
                     Sign In
                   </button>
@@ -767,17 +767,17 @@ export function AuthLanding({
                 <button
                   type="button"
                   onClick={() => onRouteChange('login')}
-                  className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#0F172A]"
+                  className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#77736C] hover:text-[#252525]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Back to Login
                 </button>
 
                 <div className="mb-5">
-                  <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-[#F1F5F9]/70 text-[#3730A3]">
+                  <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#E9E3D9] bg-[#EFECE5]/70 text-[#A98555]">
                     <KeyRound className="h-4 w-4" />
                   </div>
-                  <h2 className="font-display text-xl font-bold text-[#0F172A]">
+                  <h2 className="font-display text-xl font-bold text-[#252525]">
                     {recoveryStep === 'done'
                       ? 'Password Reset Complete'
                       : recoveryStep === 'reset'
@@ -786,7 +786,7 @@ export function AuthLanding({
                           ? 'Verify Your Email'
                           : 'Forgot Password'}
                   </h2>
-                  <p className="mt-1 text-xs text-[#64748B]">
+                  <p className="mt-1 text-xs text-[#77736C]">
                     {recoveryStep === 'email' &&
                       'Enter your account email address to receive a verification code and reset link.'}
                     {recoveryStep === 'verify' &&
@@ -814,10 +814,10 @@ export function AuthLanding({
                           key={s.id}
                           className={`rounded-[8px] border px-2 py-1.5 font-medium ${
                             isCurrent
-                              ? 'border-[#3730A3] bg-[#F1F5F9]/60 text-[#0F172A]'
+                              ? 'border-[#A98555] bg-[#EFECE5]/60 text-[#252525]'
                               : isDone
-                                ? 'border-[#15803D]/30 bg-[#15803D]/10 text-[#15803D]'
-                                : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                                ? 'border-[#3D6B4F]/30 bg-[#3D6B4F]/10 text-[#3D6B4F]'
+                                : 'border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C]'
                           }`}
                         >
                           {s.label}
@@ -832,7 +832,7 @@ export function AuthLanding({
                     <div>
                       <label
                         htmlFor="forgot-email"
-                        className="mb-1.5 block text-xs font-medium text-[#0F172A]"
+                        className="mb-1.5 block text-xs font-medium text-[#252525]"
                       >
                         Email Address
                       </label>
@@ -849,7 +849,7 @@ export function AuthLanding({
                     {error && (
                       <div
                         role="alert"
-                        className="rounded-[10px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]"
+                        className="rounded-[10px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3.5 py-2.5 text-xs font-medium text-[#A34B45]"
                       >
                         {error}
                       </div>
@@ -867,21 +867,21 @@ export function AuthLanding({
                 {recoveryStep === 'verify' && (
                   <form onSubmit={handleVerifyResetCode} noValidate className="space-y-4">
                     {previewRecoveryCode && (
-                      <div className="rounded-[10px] border border-[#3730A3]/40 bg-[#F8FAFC] p-3 text-xs">
-                        <div className="font-semibold text-[#0F172A]">
+                      <div className="rounded-[10px] border border-[#A98555]/40 bg-[#F6F4EF] p-3 text-xs">
+                        <div className="font-semibold text-[#252525]">
                           Local Recovery Verification Code
                         </div>
-                        <p className="mt-1 text-[#64748B]">
+                        <p className="mt-1 text-[#77736C]">
                           {infoMsg || 'No external SMTP server is configured in this local workspace.'}
                         </p>
-                        <div className="mt-2 flex items-center justify-between rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-2">
-                          <span className="font-mono text-sm font-bold tracking-widest text-[#3730A3]">
+                        <div className="mt-2 flex items-center justify-between rounded-[8px] border border-[#E9E3D9] bg-white px-3 py-2">
+                          <span className="font-mono text-sm font-bold tracking-widest text-[#A98555]">
                             {previewRecoveryCode}
                           </span>
                           <button
                             type="button"
                             onClick={() => setRecoveryCode(previewRecoveryCode)}
-                            className="text-xs font-semibold text-[#3730A3] hover:text-[#312E81]"
+                            className="text-xs font-semibold text-[#A98555] hover:text-[#8F6D40]"
                           >
                             Fill Code
                           </button>
@@ -892,7 +892,7 @@ export function AuthLanding({
                     <div>
                       <label
                         htmlFor="recovery-code"
-                        className="mb-1.5 block text-xs font-medium text-[#0F172A]"
+                        className="mb-1.5 block text-xs font-medium text-[#252525]"
                       >
                         6-Digit Verification Code
                       </label>
@@ -912,7 +912,7 @@ export function AuthLanding({
                     {error && (
                       <div
                         role="alert"
-                        className="rounded-[10px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]"
+                        className="rounded-[10px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3.5 py-2.5 text-xs font-medium text-[#A34B45]"
                       >
                         {error}
                       </div>
@@ -942,7 +942,7 @@ export function AuthLanding({
                     <div>
                       <label
                         htmlFor="reset-new-password"
-                        className="mb-1.5 block text-xs font-medium text-[#0F172A]"
+                        className="mb-1.5 block text-xs font-medium text-[#252525]"
                       >
                         New Password
                       </label>
@@ -960,7 +960,7 @@ export function AuthLanding({
                           type="button"
                           onClick={() => setShowNewPassword((s) => !s)}
                           aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                          className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#64748B] hover:text-[#0F172A]"
+                          className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#77736C] hover:text-[#252525]"
                         >
                           {showNewPassword ? (
                             <EyeOff className="h-4 w-4" />
@@ -975,7 +975,7 @@ export function AuthLanding({
                     <div>
                       <label
                         htmlFor="reset-confirm-password"
-                        className="mb-1.5 block text-xs font-medium text-[#0F172A]"
+                        className="mb-1.5 block text-xs font-medium text-[#252525]"
                       >
                         Confirm New Password
                       </label>
@@ -995,7 +995,7 @@ export function AuthLanding({
                           aria-label={
                             showConfirmNewPassword ? 'Hide confirm password' : 'Show confirm password'
                           }
-                          className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#64748B] hover:text-[#0F172A]"
+                          className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#77736C] hover:text-[#252525]"
                         >
                           {showConfirmNewPassword ? (
                             <EyeOff className="h-4 w-4" />
@@ -1008,8 +1008,8 @@ export function AuthLanding({
                         <p
                           className={`mt-1 text-[11px] font-medium ${
                             newPassword === confirmNewPassword
-                              ? 'text-[#15803D]'
-                              : 'text-[#B91C1C]'
+                              ? 'text-[#3D6B4F]'
+                              : 'text-[#A34B45]'
                           }`}
                         >
                           {newPassword === confirmNewPassword
@@ -1022,7 +1022,7 @@ export function AuthLanding({
                     {error && (
                       <div
                         role="alert"
-                        className="rounded-[10px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]"
+                        className="rounded-[10px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3.5 py-2.5 text-xs font-medium text-[#A34B45]"
                       >
                         {error}
                       </div>
@@ -1040,9 +1040,9 @@ export function AuthLanding({
 
                 {recoveryStep === 'done' && (
                   <div className="space-y-4">
-                    <div className="rounded-[10px] border border-[#15803D]/35 bg-[#15803D]/10 p-4 text-xs text-[#3F5C47]">
+                    <div className="rounded-[10px] border border-[#3D6B4F]/35 bg-[#3D6B4F]/10 p-4 text-xs text-[#3F5C47]">
                       <div className="flex items-center gap-2 font-semibold">
-                        <CheckCircle2 className="h-4 w-4 text-[#15803D]" />
+                        <CheckCircle2 className="h-4 w-4 text-[#3D6B4F]" />
                         Password updated successfully
                       </div>
                       <p className="mt-1">
@@ -1064,9 +1064,9 @@ export function AuthLanding({
             {!isRecoveryRoute && (
               <>
                 <div className="my-5 flex items-center gap-3">
-                  <div className="h-px flex-1 bg-[#E2E8F0]" />
-                  <span className="text-[11px] font-medium text-[#64748B]">OR</span>
-                  <div className="h-px flex-1 bg-[#E2E8F0]" />
+                  <div className="h-px flex-1 bg-[#E9E3D9]" />
+                  <span className="text-[11px] font-medium text-[#77736C]">OR</span>
+                  <div className="h-px flex-1 bg-[#E9E3D9]" />
                 </div>
 
                 <button
@@ -1075,10 +1075,10 @@ export function AuthLanding({
                   disabled={loading}
                   className="lux-btn-secondary flex w-full items-center justify-center gap-2 py-2.5 text-sm"
                 >
-                  <Sparkles className="h-4 w-4 text-[#3730A3]" />
+                  <Sparkles className="h-4 w-4 text-[#A98555]" />
                   Explore Pre-Seeded Demo Workspace
                 </button>
-                <p className="mt-2.5 text-center text-[11px] text-[#64748B]">
+                <p className="mt-2.5 text-center text-[11px] text-[#77736C]">
                   Demo credentials: <span className="font-mono">anjalikhatri@gmail.com</span> /{' '}
                   <span className="font-mono">DemoPass123!</span>
                 </p>
@@ -1089,21 +1089,21 @@ export function AuthLanding({
       </main>
 
       {termsModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <div className="lux-card w-full max-w-md space-y-4 p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-3">
+              <h3 className="font-display text-sm font-bold text-[#252525]">
                 Terms & Workspace Privacy
               </h3>
               <button
                 type="button"
                 onClick={() => setTermsModalOpen(false)}
-                className="text-[#64748B] hover:text-[#0F172A]"
+                className="text-[#77736C] hover:text-[#252525]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="space-y-2.5 text-xs leading-relaxed text-[#64748B]">
+            <div className="space-y-2.5 text-xs leading-relaxed text-[#77736C]">
               <p>
                 Each ZENVIO account maintains isolated workspaces, calendars, media assets,
                 connected social planning profiles, and analytics.

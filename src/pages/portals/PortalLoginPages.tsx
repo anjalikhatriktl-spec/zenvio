@@ -252,15 +252,15 @@ export function PortalLoginScreen({
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-between bg-[#F8FAFC] px-4 py-8 text-[#0F172A]">
+    <div className="flex min-h-screen flex-col items-center justify-between bg-[#F6F4EF] px-4 py-8 text-[#252525]">
       <div />
 
       <div className="w-full max-w-[440px] space-y-5">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center">
           <ZenvioLogo size="lg" showTagline />
-          <div className="mt-4 inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#64748B]">
-            <BadgeIcon className="h-3.5 w-3.5 text-[#3730A3]" />
+          <div className="mt-4 inline-flex items-center gap-1.5 rounded-[5px] border border-[#E9E3D9] bg-white px-2.5 py-1 text-[11px] font-medium text-[#77736C]">
+            <BadgeIcon className="h-3.5 w-3.5 text-[#A98555]" />
             <span>{meta.badge}</span>
           </div>
         </div>
@@ -268,42 +268,42 @@ export function PortalLoginScreen({
         {/* Auth Card */}
         <div className="lux-card space-y-5 p-6 sm:p-7">
           <div>
-            <h1 className="font-display text-lg font-semibold text-[#0F172A]">{meta.title}</h1>
-            <p className="mt-1 text-xs leading-relaxed text-[#64748B]">{meta.subtitle}</p>
+            <h1 className="font-display text-lg font-semibold text-[#252525]">{meta.title}</h1>
+            <p className="mt-1 text-xs leading-relaxed text-[#77736C]">{meta.subtitle}</p>
           </div>
 
-          <div className="flex items-start gap-2 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[11px] text-[#64748B]">
-            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3730A3]" />
+          <div className="flex items-start gap-2 rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-[11px] text-[#77736C]">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A98555]" />
             <span>
-              <strong className="font-medium text-[#0F172A]">Server Session Auth:</strong> Express scrypt &amp; HttpOnly JWT cookie authentication. Demo password: <code className="font-mono text-[#0F172A]">DemoPass2026!</code>
+              <strong className="font-medium text-[#252525]">Server Session Auth:</strong> Express scrypt &amp; HttpOnly JWT cookie authentication. Demo password: <code className="font-mono text-[#252525]">DemoPass2026!</code>
             </span>
           </div>
 
           {error && (
             <div
               role="alert"
-              className="rounded-[6px] border border-[#EFD2D0] bg-[#FEF2F2] px-3 py-2.5 text-xs font-medium text-[#B91C1C]"
+              className="rounded-[6px] border border-[#E7C9C6] bg-[#FAF1F0] px-3 py-2.5 text-xs font-medium text-[#A34B45]"
             >
               {error}
             </div>
           )}
 
           {resetCompletedMsg && !forgotMode && (
-            <div className="flex items-center gap-2 rounded-[6px] border border-[#CBE3D5] bg-[#F0FDF4] px-3 py-2.5 text-xs text-[#15803D]">
+            <div className="flex items-center gap-2 rounded-[6px] border border-[#C7DBC9] bg-[#F1F6F2] px-3 py-2.5 text-xs text-[#3D6B4F]">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{resetCompletedMsg}</span>
             </div>
           )}
 
           {mockDispatchNotice && forgotMode && resetStage === 'confirm' && (
-            <div className="space-y-1 rounded-[6px] border border-[#CBE3D5] bg-[#F0FDF4] px-3 py-2.5 text-xs text-[#15803D]">
+            <div className="space-y-1 rounded-[6px] border border-[#C7DBC9] bg-[#F1F6F2] px-3 py-2.5 text-xs text-[#3D6B4F]">
               <div className="flex items-center gap-1.5 font-semibold">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>Reset Token Issued (Mock Email Preview)</span>
               </div>
               <p className="text-[11px]">
                 Single-use token:{' '}
-                <strong className="font-mono text-[#0F172A]">{mockDispatchNotice.token}</strong>{' '}
+                <strong className="font-mono text-[#252525]">{mockDispatchNotice.token}</strong>{' '}
                 (expires {mockDispatchNotice.expiresAt})
               </p>
             </div>
@@ -313,7 +313,7 @@ export function PortalLoginScreen({
             <div>
               <label
                 htmlFor="zenvio-login-email"
-                className="mb-1.5 block text-xs font-medium text-[#0F172A]"
+                className="mb-1.5 block text-xs font-medium text-[#252525]"
               >
                 Email Address
               </label>
@@ -326,7 +326,7 @@ export function PortalLoginScreen({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@company.com"
-                className="h-[44px] w-full rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[13.5px] leading-normal text-[#0F172A] placeholder:text-[#94A3B8] transition focus:border-[#3730A3] focus:ring-2 focus:ring-[#3730A3]/15 focus:outline-none"
+                className="h-[44px] w-full rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] px-3.5 text-[13.5px] leading-normal text-[#252525] placeholder:text-[#9A958C] transition focus:border-[#A98555] focus:ring-2 focus:ring-[#A98555]/15 focus:outline-none"
               />
             </div>
 
@@ -334,11 +334,11 @@ export function PortalLoginScreen({
               <div>
                 <label
                   htmlFor="zenvio-login-password"
-                  className="mb-1.5 block text-xs font-medium text-[#0F172A]"
+                  className="mb-1.5 block text-xs font-medium text-[#252525]"
                 >
                   Password
                 </label>
-                <div className="flex h-[44px] w-full items-center rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] pl-3.5 pr-2 transition focus-within:border-[#3730A3] focus-within:ring-2 focus-within:ring-[#3730A3]/15">
+                <div className="flex h-[44px] w-full items-center rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] pl-3.5 pr-2 transition focus-within:border-[#A98555] focus-within:ring-2 focus-within:ring-[#A98555]/15">
                   <input
                     id="zenvio-login-password"
                     name="password"
@@ -348,13 +348,13 @@ export function PortalLoginScreen({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="h-full min-w-0 flex-1 bg-transparent text-[13.5px] leading-normal text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
+                    className="h-full min-w-0 flex-1 bg-transparent text-[13.5px] leading-normal text-[#252525] placeholder:text-[#9A958C] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPw((v) => !v)}
                     aria-label={showPw ? 'Hide password' : 'Show password'}
-                    className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-[#64748B] transition-colors hover:bg-[#EEF2FF] hover:text-[#0F172A]"
+                    className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-[#77736C] transition-colors hover:bg-[#F5F0E7] hover:text-[#252525]"
                   >
                     {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -363,9 +363,9 @@ export function PortalLoginScreen({
             )}
 
             {forgotMode && resetStage === 'confirm' && (
-              <div className="space-y-3 border-t border-[#E2E8F0] pt-3">
+              <div className="space-y-3 border-t border-[#E9E3D9] pt-3">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+                  <label className="mb-1.5 block text-xs font-medium text-[#252525]">
                     Reset Verification Token
                   </label>
                   <input
@@ -374,11 +374,11 @@ export function PortalLoginScreen({
                     value={resetTokenInput}
                     onChange={(e) => setResetTokenInput(e.target.value)}
                     placeholder="ZNV-XXXXXX-XXXX"
-                    className="h-[44px] w-full rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-mono text-[13px] uppercase text-[#0F172A] placeholder:text-[#94A3B8] transition focus:border-[#3730A3] focus:ring-2 focus:ring-[#3730A3]/15 focus:outline-none"
+                    className="h-[44px] w-full rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] px-3.5 font-mono text-[13px] uppercase text-[#252525] placeholder:text-[#9A958C] transition focus:border-[#A98555] focus:ring-2 focus:ring-[#A98555]/15 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+                  <label className="mb-1.5 block text-xs font-medium text-[#252525]">
                     New Password
                   </label>
                   <input
@@ -388,14 +388,14 @@ export function PortalLoginScreen({
                     value={resetNewPw}
                     onChange={(e) => setResetNewPw(e.target.value)}
                     placeholder="Min 8 chars, letters + numbers"
-                    className="h-[44px] w-full rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] transition focus:border-[#3730A3] focus:ring-2 focus:ring-[#3730A3]/15 focus:outline-none"
+                    className="h-[44px] w-full rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] px-3.5 text-[13.5px] text-[#252525] placeholder:text-[#9A958C] transition focus:border-[#A98555] focus:ring-2 focus:ring-[#A98555]/15 focus:outline-none"
                   />
                   <div className="mt-2">
                     <PasswordStrengthMeter password={resetNewPw} />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+                  <label className="mb-1.5 block text-xs font-medium text-[#252525]">
                     Confirm New Password
                   </label>
                   <input
@@ -405,7 +405,7 @@ export function PortalLoginScreen({
                     value={resetConfirmPw}
                     onChange={(e) => setResetConfirmPw(e.target.value)}
                     placeholder="Re-enter new password"
-                    className="h-[44px] w-full rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] transition focus:border-[#3730A3] focus:ring-2 focus:ring-[#3730A3]/15 focus:outline-none"
+                    className="h-[44px] w-full rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] px-3.5 text-[13.5px] text-[#252525] placeholder:text-[#9A958C] transition focus:border-[#A98555] focus:ring-2 focus:ring-[#A98555]/15 focus:outline-none"
                   />
                 </div>
               </div>
@@ -413,12 +413,12 @@ export function PortalLoginScreen({
 
             <div className="flex items-center justify-between text-xs">
               {!forgotMode ? (
-                <label className="inline-flex cursor-pointer items-center gap-2 text-[#64748B]">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-[#77736C]">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-3.5 w-3.5 accent-[#3730A3]"
+                    className="h-3.5 w-3.5 accent-[#A98555]"
                   />
                   <span>Remember me</span>
                 </label>
@@ -431,7 +431,7 @@ export function PortalLoginScreen({
                     setMockDispatchNotice(null);
                     setError('');
                   }}
-                  className="font-medium text-[#3730A3] hover:underline"
+                  className="font-medium text-[#A98555] hover:underline"
                 >
                   ← Back to Sign In
                 </button>
@@ -446,7 +446,7 @@ export function PortalLoginScreen({
                     setMockDispatchNotice(null);
                     setError('');
                   }}
-                  className="font-medium text-[#3730A3] hover:underline"
+                  className="font-medium text-[#A98555] hover:underline"
                 >
                   Forgot password?
                 </button>
@@ -484,8 +484,8 @@ export function PortalLoginScreen({
 
           {/* Portal-Scoped Mock Quick-Fill */}
           {portalDemoAccounts.length > 0 && !forgotMode && (
-            <div className="border-t border-[#E2E8F0] pt-3.5">
-              <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B]">
+            <div className="border-t border-[#E9E3D9] pt-3.5">
+              <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-[#77736C]">
                 Demo Accounts ({meta.badge})
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -499,8 +499,8 @@ export function PortalLoginScreen({
                     }}
                     className={`rounded-[5px] border px-2 py-1 text-[11px] font-medium transition ${
                       email.toLowerCase() === acc.email.toLowerCase()
-                        ? 'border-[#3730A3] bg-[#EEF2FF] text-[#0F172A]'
-                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                        ? 'border-[#A98555] bg-[#F5F0E7] text-[#252525]'
+                        : 'border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
                     }`}
                   >
                     {acc.label}
@@ -513,15 +513,15 @@ export function PortalLoginScreen({
 
         {/* Public Login Switcher: Never exposes /super-admin/login on customer/employee/client screens */}
         {portalKind !== 'super-admin' ? (
-          <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[#64748B]">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[#77736C]">
             <span>Switch portal:</span>
             <button
               type="button"
               onClick={() => onSwitchPortalPath('/agency/login')}
               className={
                 portalKind === 'agency'
-                  ? 'font-semibold text-[#0F172A] underline'
-                  : 'hover:text-[#0F172A]'
+                  ? 'font-semibold text-[#252525] underline'
+                  : 'hover:text-[#252525]'
               }
             >
               Agency Login
@@ -532,8 +532,8 @@ export function PortalLoginScreen({
               onClick={() => onSwitchPortalPath('/employee/login')}
               className={
                 portalKind === 'employee'
-                  ? 'font-semibold text-[#0F172A] underline'
-                  : 'hover:text-[#0F172A]'
+                  ? 'font-semibold text-[#252525] underline'
+                  : 'hover:text-[#252525]'
               }
             >
               Employee Login
@@ -544,20 +544,20 @@ export function PortalLoginScreen({
               onClick={() => onSwitchPortalPath('/client/login')}
               className={
                 portalKind === 'client'
-                  ? 'font-semibold text-[#0F172A] underline'
-                  : 'hover:text-[#0F172A]'
+                  ? 'font-semibold text-[#252525] underline'
+                  : 'hover:text-[#252525]'
               }
             >
               Client Portal
             </button>
           </div>
         ) : (
-          <div className="text-center text-xs text-[#64748B]">
+          <div className="text-center text-xs text-[#77736C]">
             Looking for an agency workspace?{' '}
             <button
               type="button"
               onClick={() => onSwitchPortalPath('/agency/login')}
-              className="font-medium text-[#3730A3] hover:underline"
+              className="font-medium text-[#A98555] hover:underline"
             >
               Go to Agency Login
             </button>
@@ -565,8 +565,8 @@ export function PortalLoginScreen({
         )}
       </div>
 
-      <footer className="mt-6 text-center text-[11px] text-[#64748B]">
-        <span className="font-display font-semibold tracking-[0.14em] text-[#0F172A]">ZENVIO</span>{' '}
+      <footer className="mt-6 text-center text-[11px] text-[#77736C]">
+        <span className="font-display font-semibold tracking-[0.14em] text-[#252525]">ZENVIO</span>{' '}
         • One Platform. Total Control.
       </footer>
     </div>

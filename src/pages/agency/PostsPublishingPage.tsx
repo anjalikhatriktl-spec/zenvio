@@ -260,21 +260,21 @@ export function PostsPublishingPage({
     <div className="space-y-5">
       <div className="lux-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div>
-          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3730A3]">
+          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A98555]">
             Client Publishing Workspace • {activeClient.businessName}
           </div>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#77736C]">
             Compose, preview, submit for client approval, and manage {activeClient.businessName}&apos;s queue.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+          <div className="flex rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5 text-xs">
             <button
               type="button"
               onClick={() => setTab('composer')}
               className={`rounded-[6px] px-3 py-1.5 font-semibold ${
-                tab === 'composer' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                tab === 'composer' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
               }`}
             >
               {editingId ? 'Edit Post' : 'Post Composer'}
@@ -283,7 +283,7 @@ export function PostsPublishingPage({
               type="button"
               onClick={() => setTab('queue')}
               className={`rounded-[6px] px-3 py-1.5 font-semibold ${
-                tab === 'queue' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                tab === 'queue' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
               }`}
             >
               Queue ({activeClientPosts.length})
@@ -294,7 +294,7 @@ export function PostsPublishingPage({
             onClick={onOpenApprovals}
             className="lux-btn-secondary inline-flex items-center gap-1.5 text-xs"
           >
-            <CheckSquare className="h-3.5 w-3.5 text-[#3730A3]" />
+            <CheckSquare className="h-3.5 w-3.5 text-[#A98555]" />
             Client Approvals
           </button>
         </div>
@@ -305,14 +305,14 @@ export function PostsPublishingPage({
           {/* Form */}
           <div className="lux-card space-y-4 p-5 lg:col-span-7">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-sm font-bold text-[#0F172A]">
+              <h2 className="font-display text-sm font-bold text-[#252525]">
                 {editingId ? 'Editing Scheduled / Draft Post' : 'Create Client Post'}
               </h2>
               {editingId && (
                 <button
                   type="button"
                   onClick={resetComposer}
-                  className="text-xs font-semibold text-[#3730A3] hover:underline"
+                  className="text-xs font-semibold text-[#A98555] hover:underline"
                 >
                   + New Post
                 </button>
@@ -321,7 +321,7 @@ export function PostsPublishingPage({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Post Title *
                 </label>
                 <input
@@ -333,7 +333,7 @@ export function PostsPublishingPage({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Platform
                 </label>
                 <select
@@ -350,7 +350,7 @@ export function PostsPublishingPage({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Content Type
                 </label>
                 <select
@@ -367,7 +367,7 @@ export function PostsPublishingPage({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Category
                 </label>
                 <select
@@ -384,7 +384,7 @@ export function PostsPublishingPage({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Assigned Team Member
                 </label>
                 <select
@@ -401,7 +401,7 @@ export function PostsPublishingPage({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   <Calendar className="mr-1 inline h-3 w-3" /> Scheduled Date
                 </label>
                 <input
@@ -413,7 +413,7 @@ export function PostsPublishingPage({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   <Clock3 className="mr-1 inline h-3 w-3" /> Scheduled Time
                 </label>
                 <input
@@ -425,7 +425,7 @@ export function PostsPublishingPage({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Campaign (Optional)
                 </label>
                 <select
@@ -443,7 +443,7 @@ export function PostsPublishingPage({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Workflow Status
                 </label>
                 <select
@@ -461,7 +461,7 @@ export function PostsPublishingPage({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                 Caption / Script Copy *
               </label>
               <textarea
@@ -474,7 +474,7 @@ export function PostsPublishingPage({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                 <Hash className="mr-1 inline h-3 w-3" /> Hashtags (space separated)
               </label>
               <input
@@ -486,7 +486,7 @@ export function PostsPublishingPage({
             </div>
 
             <div className="space-y-2">
-              <label className="block text-[11px] font-semibold text-[#64748B]">
+              <label className="block text-[11px] font-semibold text-[#77736C]">
                 <ImageIcon className="mr-1 inline h-3 w-3" /> Creative / Media URL
               </label>
               <input
@@ -497,7 +497,7 @@ export function PostsPublishingPage({
               />
               {activeClientMedia.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="text-[11px] text-[#64748B]">Pick from Media Library:</span>
+                  <span className="text-[11px] text-[#77736C]">Pick from Media Library:</span>
                   {activeClientMedia.slice(0, 5).map((asset) => (
                     <button
                       key={asset.id}
@@ -505,8 +505,8 @@ export function PostsPublishingPage({
                       onClick={() => setMediaUrl(asset.url)}
                       className={`rounded-md border px-2 py-1 text-[11px] font-medium ${
                         mediaUrl === asset.url
-                          ? 'border-[#3730A3] bg-[#EEF2FF] text-[#0F172A]'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                          ? 'border-[#A98555] bg-[#F5F0E7] text-[#252525]'
+                          : 'border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
                       }`}
                     >
                       {asset.name}
@@ -517,7 +517,7 @@ export function PostsPublishingPage({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                 Internal / Designer / Editor Notes
               </label>
               <input
@@ -528,7 +528,7 @@ export function PostsPublishingPage({
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-4">
+            <div className="flex flex-wrap items-center gap-2 border-t border-[#E9E3D9] pt-4">
               <button
                 type="button"
                 onClick={() => void handleSave('Draft')}
@@ -541,21 +541,21 @@ export function PostsPublishingPage({
                 onClick={() => void handleSave('Internal Review')}
                 className="lux-btn-secondary inline-flex items-center gap-1.5 text-xs"
               >
-                <Clock3 className="h-3.5 w-3.5 text-[#64748B]" /> Internal Review
+                <Clock3 className="h-3.5 w-3.5 text-[#77736C]" /> Internal Review
               </button>
               <button
                 type="button"
                 onClick={() => void handleSave('Pending Approval')}
                 className="lux-btn-secondary inline-flex items-center gap-1.5 text-xs"
               >
-                <FileCheck2 className="h-3.5 w-3.5 text-[#3730A3]" /> Send for Client Approval
+                <FileCheck2 className="h-3.5 w-3.5 text-[#A98555]" /> Send for Client Approval
               </button>
               <button
                 type="button"
                 onClick={() => void handleSave('Ready to Publish')}
                 className="lux-btn-secondary inline-flex items-center gap-1.5 text-xs"
               >
-                <CheckSquare className="h-3.5 w-3.5 text-[#15803D]" /> Ready to Publish
+                <CheckSquare className="h-3.5 w-3.5 text-[#3D6B4F]" /> Ready to Publish
               </button>
               <button
                 type="button"
@@ -572,10 +572,10 @@ export function PostsPublishingPage({
           <div className="space-y-4 lg:col-span-5">
             <div className="lux-card p-5">
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3730A3]">
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A98555]">
                   Live Feed Preview
                 </span>
-                <span className="text-[11px] text-[#64748B]">{platform} • {contentType}</span>
+                <span className="text-[11px] text-[#77736C]">{platform} • {contentType}</span>
               </div>
               <LivePostPreview
                 platform={toPreviewPlatform(platform)}
@@ -598,17 +598,17 @@ export function PostsPublishingPage({
             </div>
 
             <div className="lux-card space-y-2 p-4 text-xs">
-              <div className="font-semibold text-[#0F172A]">
+              <div className="font-semibold text-[#252525]">
                 Brand Guidelines Reminder ({activeClient.businessName})
               </div>
-              <p className="text-[#64748B]">
-                <strong className="text-[#0F172A]">Tone:</strong> {activeClient.contentTone}
+              <p className="text-[#77736C]">
+                <strong className="text-[#252525]">Tone:</strong> {activeClient.contentTone}
               </p>
-              <p className="text-[#64748B]">
-                <strong className="text-[#0F172A]">Avoid:</strong> {activeClient.wordsToAvoid || 'None specified'}
+              <p className="text-[#77736C]">
+                <strong className="text-[#252525]">Avoid:</strong> {activeClient.wordsToAvoid || 'None specified'}
               </p>
-              <p className="text-[#64748B]">
-                <strong className="text-[#0F172A]">Instructions:</strong> {activeClient.brandInstructions || 'Follow brand kit'}
+              <p className="text-[#77736C]">
+                <strong className="text-[#252525]">Instructions:</strong> {activeClient.brandInstructions || 'Follow brand kit'}
               </p>
             </div>
           </div>
@@ -624,8 +624,8 @@ export function PostsPublishingPage({
                   onClick={() => setQueueFilter(s)}
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
                     queueFilter === s
-                      ? 'bg-[#0F172A] text-[#F8FAFC]'
-                      : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                      ? 'bg-[#252525] text-[#F6F4EF]'
+                      : 'border border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
                   }`}
                 >
                   {s}
@@ -645,7 +645,7 @@ export function PostsPublishingPage({
           </div>
 
           {queuePosts.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-8 text-center text-xs text-[#64748B]">
+            <div className="rounded-lg border border-dashed border-[#E9E3D9] bg-[#F6F4EF] p-8 text-center text-xs text-[#77736C]">
               No posts match this filter for {activeClient.businessName}.
             </div>
           ) : (
@@ -667,19 +667,19 @@ export function PostsPublishingPage({
                     return (
                       <tr key={p.id}>
                         <td>
-                          <div className="font-semibold text-[#0F172A]">{p.title}</div>
-                          <div className="max-w-xs truncate text-[11px] text-[#64748B]">{p.caption}</div>
+                          <div className="font-semibold text-[#252525]">{p.title}</div>
+                          <div className="max-w-xs truncate text-[11px] text-[#77736C]">{p.caption}</div>
                         </td>
                         <td>
-                          <div className="text-xs font-medium text-[#0F172A]">{p.platform}</div>
-                          <div className="text-[11px] text-[#64748B]">{p.contentType} • {p.category}</div>
+                          <div className="text-xs font-medium text-[#252525]">{p.platform}</div>
+                          <div className="text-[11px] text-[#77736C]">{p.contentType} • {p.category}</div>
                         </td>
-                        <td className="text-xs text-[#64748B]">
+                        <td className="text-xs text-[#77736C]">
                           {p.scheduledDate} • {p.scheduledTime}
                         </td>
-                        <td className="text-xs text-[#0F172A]">{member?.fullName || 'Unassigned'}</td>
+                        <td className="text-xs text-[#252525]">{member?.fullName || 'Unassigned'}</td>
                         <td>
-                          <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A]">
+                          <span className="rounded-full bg-[#EFECE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#252525]">
                             {p.status}
                           </span>
                         </td>
@@ -688,7 +688,7 @@ export function PostsPublishingPage({
                             <button
                               type="button"
                               onClick={() => loadPostIntoComposer(p)}
-                              className="rounded border border-[#E2E8F0] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                              className="rounded border border-[#E9E3D9] px-2 py-1 text-[11px] font-medium text-[#252525] hover:bg-[#F6F4EF]"
                             >
                               <Edit3 className="inline h-3 w-3" /> Edit
                             </button>
@@ -698,7 +698,7 @@ export function PostsPublishingPage({
                                 await duplicatePost(p.id);
                                 notify('success', `Duplicated "${p.title}" as a draft.`);
                               }}
-                              className="rounded border border-[#E2E8F0] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                              className="rounded border border-[#E9E3D9] px-2 py-1 text-[11px] font-medium text-[#252525] hover:bg-[#F6F4EF]"
                               title="Duplicate post"
                             >
                               <Copy className="inline h-3 w-3" />
@@ -709,7 +709,7 @@ export function PostsPublishingPage({
                                 deletePost(p.id);
                                 notify('info', `Deleted "${p.title}".`);
                               }}
-                              className="rounded border border-[#E2E8F0] px-2 py-1 text-[11px] font-medium text-[#B91C1C] hover:bg-[#F8FAFC]"
+                              className="rounded border border-[#E9E3D9] px-2 py-1 text-[11px] font-medium text-[#A34B45] hover:bg-[#F6F4EF]"
                             >
                               <Trash2 className="inline h-3 w-3" />
                             </button>

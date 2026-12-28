@@ -125,19 +125,19 @@ export function SuperAdminAuth({
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] p-4 text-[#0F172A]">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F6F4EF] p-4 text-[#252525]">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-[#0F172A] text-[#3730A3] shadow-xs">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#E9E3D9] bg-[#252525] text-[#A98555] shadow-xs">
             <Shield className="h-5 w-5" />
           </div>
-          <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3730A3]">
+          <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A98555]">
             Internal Operations
           </div>
-          <h1 className="font-display mt-1 text-2xl font-bold text-[#0F172A]">
+          <h1 className="font-display mt-1 text-2xl font-bold text-[#252525]">
             ZENVIO — Super Admin Portal
           </h1>
-          <p className="mt-1 text-xs text-[#64748B]">
+          <p className="mt-1 text-xs text-[#77736C]">
             Restricted internal console for authorized ZENVIO staff only.
           </p>
         </div>
@@ -146,11 +146,11 @@ export function SuperAdminAuth({
           {view === 'login' && (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+                <label className="mb-1.5 block text-xs font-medium text-[#252525]">
                   Internal Admin Email
                 </label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                  <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#77736C]" />
                   <input
                     type="email"
                     required
@@ -163,11 +163,11 @@ export function SuperAdminAuth({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+                <label className="mb-1.5 block text-xs font-medium text-[#252525]">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                  <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#77736C]" />
                   <input
                     type={showPw ? 'text' : 'password'}
                     required
@@ -179,7 +179,7 @@ export function SuperAdminAuth({
                   <button
                     type="button"
                     onClick={() => setShowPw((s) => !s)}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 text-[#64748B]"
+                    className="absolute top-1/2 right-3 -translate-y-1/2 text-[#77736C]"
                   >
                     {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -194,14 +194,14 @@ export function SuperAdminAuth({
                     setRecoveryStep('email');
                     setView('forgot');
                   }}
-                  className="text-xs font-medium text-[#3730A3] hover:text-[#312E81]"
+                  className="text-xs font-medium text-[#A98555] hover:text-[#8F6D40]"
                 >
                   Forgot Admin Password?
                 </button>
               </div>
 
               {error && (
-                <div className="rounded-[8px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 px-3 py-2 text-xs font-medium text-[#B91C1C]">
+                <div className="rounded-[8px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3 py-2 text-xs font-medium text-[#A34B45]">
                   {error}
                 </div>
               )}
@@ -210,8 +210,8 @@ export function SuperAdminAuth({
                 {loading ? 'Verifying...' : 'Continue to MFA Verification'}
               </button>
 
-              <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[11px] text-[#64748B]">
-                <div className="font-semibold text-[#0F172A]">Seeded Internal Role Accounts:</div>
+              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-[11px] text-[#77736C]">
+                <div className="font-semibold text-[#252525]">Seeded Internal Role Accounts:</div>
                 <div className="mt-1 space-y-0.5 font-mono">
                   <div>Super Admin: admin@zenvio.internal / AdminVault2026!</div>
                   <div>Support Admin: support@zenvio.internal / SupportDesk2026!</div>
@@ -230,28 +230,28 @@ export function SuperAdminAuth({
                   setView('login');
                   setError('');
                 }}
-                className="inline-flex items-center gap-1 text-xs text-[#64748B] hover:text-[#0F172A]"
+                className="inline-flex items-center gap-1 text-xs text-[#77736C] hover:text-[#252525]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Back
               </button>
               <div>
-                <h2 className="font-display text-base font-bold text-[#0F172A]">
+                <h2 className="font-display text-base font-bold text-[#252525]">
                   Two-Step MFA Verification
                 </h2>
-                <p className="mt-1 text-xs text-[#64748B]">
+                <p className="mt-1 text-xs text-[#77736C]">
                   Enter the 6-digit MFA code for <strong>{email}</strong>.
                 </p>
               </div>
 
               {previewMfa && (
-                <div className="flex items-center justify-between rounded-[8px] border border-[#3730A3]/35 bg-[#F8FAFC] px-3 py-2 text-xs">
-                  <span className="text-[#64748B]">
-                    Local MFA Code: <strong className="font-mono text-[#3730A3]">{previewMfa}</strong>
+                <div className="flex items-center justify-between rounded-[8px] border border-[#A98555]/35 bg-[#F6F4EF] px-3 py-2 text-xs">
+                  <span className="text-[#77736C]">
+                    Local MFA Code: <strong className="font-mono text-[#A98555]">{previewMfa}</strong>
                   </span>
                   <button
                     type="button"
                     onClick={() => setMfaCode(previewMfa)}
-                    className="font-semibold text-[#3730A3]"
+                    className="font-semibold text-[#A98555]"
                   >
                     Fill Code
                   </button>
@@ -270,7 +270,7 @@ export function SuperAdminAuth({
               />
 
               {error && (
-                <div className="rounded-[8px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 px-3 py-2 text-xs font-medium text-[#B91C1C]">
+                <div className="rounded-[8px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3 py-2 text-xs font-medium text-[#A34B45]">
                   {error}
                 </div>
               )}
@@ -289,13 +289,13 @@ export function SuperAdminAuth({
                   setView('login');
                   setError('');
                 }}
-                className="inline-flex items-center gap-1 text-xs text-[#64748B] hover:text-[#0F172A]"
+                className="inline-flex items-center gap-1 text-xs text-[#77736C] hover:text-[#252525]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Back to Admin Login
               </button>
               <div className="flex items-center gap-2">
-                <KeyRound className="h-4 w-4 text-[#3730A3]" />
-                <h2 className="font-display text-base font-bold text-[#0F172A]">
+                <KeyRound className="h-4 w-4 text-[#A98555]" />
+                <h2 className="font-display text-base font-bold text-[#252525]">
                   Admin Password Recovery
                 </h2>
               </div>
@@ -311,7 +311,7 @@ export function SuperAdminAuth({
                     className="lux-input w-full px-3.5 py-2.5 text-sm"
                   />
                   {error && (
-                    <div className="rounded-[8px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 px-3 py-2 text-xs text-[#B91C1C]">
+                    <div className="rounded-[8px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3 py-2 text-xs text-[#A34B45]">
                       {error}
                     </div>
                   )}
@@ -322,15 +322,15 @@ export function SuperAdminAuth({
               ) : (
                 <form onSubmit={handleReset} className="space-y-3">
                   {previewRecovery && (
-                    <div className="flex items-center justify-between rounded-[8px] border border-[#3730A3]/35 bg-[#F8FAFC] px-3 py-2 text-xs">
+                    <div className="flex items-center justify-between rounded-[8px] border border-[#A98555]/35 bg-[#F6F4EF] px-3 py-2 text-xs">
                       <span>
                         Recovery Code:{' '}
-                        <strong className="font-mono text-[#3730A3]">{previewRecovery}</strong>
+                        <strong className="font-mono text-[#A98555]">{previewRecovery}</strong>
                       </span>
                       <button
                         type="button"
                         onClick={() => setRecoveryCode(previewRecovery)}
-                        className="font-semibold text-[#3730A3]"
+                        className="font-semibold text-[#A98555]"
                       >
                         Fill
                       </button>
@@ -355,7 +355,7 @@ export function SuperAdminAuth({
                     className="lux-input w-full px-3 py-2 text-sm"
                   />
                   {error && (
-                    <div className="rounded-[8px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 px-3 py-2 text-xs text-[#B91C1C]">
+                    <div className="rounded-[8px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3 py-2 text-xs text-[#A34B45]">
                       {error}
                     </div>
                   )}
@@ -369,8 +369,8 @@ export function SuperAdminAuth({
 
           {view === 'reset_done' && (
             <div className="space-y-4 text-center">
-              <CheckCircle2 className="mx-auto h-8 w-8 text-[#15803D]" />
-              <h2 className="font-display text-base font-bold text-[#0F172A]">
+              <CheckCircle2 className="mx-auto h-8 w-8 text-[#3D6B4F]" />
+              <h2 className="font-display text-base font-bold text-[#252525]">
                 Admin Password Updated
               </h2>
               <button
@@ -384,9 +384,9 @@ export function SuperAdminAuth({
           )}
         </div>
 
-        <p className="text-center text-[11px] text-[#64748B]">
+        <p className="text-center text-[11px] text-[#77736C]">
           Customer workspace portal?{' '}
-          <a href="/login" className="font-semibold text-[#3730A3] hover:underline">
+          <a href="/login" className="font-semibold text-[#A98555] hover:underline">
             Return to ZENVIO Login
           </a>
         </p>

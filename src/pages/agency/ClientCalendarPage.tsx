@@ -99,14 +99,14 @@ export function ClientCalendarPage({
           start: `${p.scheduledDate}T${p.scheduledTime || '10:00'}:00`,
           backgroundColor:
             p.status === 'Published'
-              ? '#F0FDF4'
+              ? '#F1F6F2'
               : p.status === 'Scheduled'
-                ? '#EEF2FF'
+                ? '#F5F0E7'
                 : p.status === 'Pending Approval'
-                  ? '#FFFBEB'
-                  : '#F1F5F9',
-          borderColor: '#CBD5E1',
-          textColor: '#0F172A',
+                  ? '#FBF7EE'
+                  : '#EFECE5',
+          borderColor: '#D8CFC0',
+          textColor: '#252525',
           extendedProps: { post: p },
         })),
     [filteredPosts]
@@ -144,19 +144,19 @@ export function ClientCalendarPage({
       <div className="lux-card space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <CalendarIcon className="h-4 w-4 text-[#3730A3]" />
+            <CalendarIcon className="h-4 w-4 text-[#A98555]" />
             <div>
-              <h2 className="font-display text-sm font-bold text-[#0F172A]">
+              <h2 className="font-display text-sm font-bold text-[#252525]">
                 {activeClient.businessName} — Content Calendar
               </h2>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#77736C]">
                 Client-isolated schedule • Drag &amp; drop posts to reschedule
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+            <div className="flex rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5 text-xs">
               {(
                 [
                   ['dayGridMonth', 'Monthly'],
@@ -170,7 +170,7 @@ export function ClientCalendarPage({
                   type="button"
                   onClick={() => switchCalView(v)}
                   className={`rounded-[6px] px-2.5 py-1 font-semibold ${
-                    view === v ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                    view === v ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
                   }`}
                 >
                   {label}
@@ -190,7 +190,7 @@ export function ClientCalendarPage({
         </div>
 
         {/* Multi-Dimensional Filters */}
-        <div className="grid grid-cols-2 gap-2 border-t border-[#E2E8F0] pt-3 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 border-t border-[#E9E3D9] pt-3 sm:grid-cols-5">
           <select
             value={platformFilter}
             onChange={(e) => setPlatformFilter(e.target.value)}
@@ -281,17 +281,17 @@ export function ClientCalendarPage({
       </div>
 
       {selectedPost && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <div className="lux-card w-full max-w-md space-y-4 p-5 shadow-xl">
             <div className="flex items-start justify-between">
               <div>
-                <div className="text-[11px] font-semibold text-[#3730A3]">
+                <div className="text-[11px] font-semibold text-[#A98555]">
                   {selectedPost.platform} • {selectedPost.contentType}
                 </div>
-                <h3 className="font-display text-base font-bold text-[#0F172A]">
+                <h3 className="font-display text-base font-bold text-[#252525]">
                   {selectedPost.title}
                 </h3>
-                <div className="text-xs text-[#64748B]">
+                <div className="text-xs text-[#77736C]">
                   {selectedPost.scheduledDate} at {selectedPost.scheduledTime} •{' '}
                   <strong>{selectedPost.status}</strong>
                 </div>
@@ -299,12 +299,12 @@ export function ClientCalendarPage({
               <button
                 type="button"
                 onClick={() => setSelectedPost(null)}
-                className="text-[#64748B]"
+                className="text-[#77736C]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs whitespace-pre-line">
+            <p className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs whitespace-pre-line">
               {selectedPost.caption}
             </p>
             <div className="flex flex-wrap justify-between gap-2 pt-2">
@@ -317,7 +317,7 @@ export function ClientCalendarPage({
                       setSelectedPost(null);
                       notify('success', 'Post approved.');
                     }}
-                    className="lux-btn-secondary px-3 py-1.5 text-xs text-[#15803D]"
+                    className="lux-btn-secondary px-3 py-1.5 text-xs text-[#3D6B4F]"
                   >
                     Approve
                   </button>
@@ -356,7 +356,7 @@ export function ClientCalendarPage({
                     setSelectedPost(null);
                     notify('info', 'Post deleted.');
                   }}
-                  className="inline-flex items-center gap-1 rounded-[7px] border border-[#B91C1C]/40 px-3 py-1.5 text-xs text-[#B91C1C]"
+                  className="inline-flex items-center gap-1 rounded-[7px] border border-[#A34B45]/40 px-3 py-1.5 text-xs text-[#A34B45]"
                 >
                   <Trash2 className="h-3.5 w-3.5" /> Delete
                 </button>

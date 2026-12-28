@@ -78,8 +78,8 @@ export function ListeningPage({
   return (
     <div className="space-y-6">
       {coverageNotice && (
-        <div className="lux-card flex items-start gap-2.5 p-4 text-xs text-[#64748B]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#3730A3]" />
+        <div className="lux-card flex items-start gap-2.5 p-4 text-xs text-[#77736C]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#A98555]" />
           <span>{coverageNotice}</span>
         </div>
       )}
@@ -87,20 +87,20 @@ export function ListeningPage({
       {/* Sentiment KPIs */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {[
-          { label: 'Total Mentions', val: summary.total, icon: Radio, color: 'text-[#3730A3]' },
-          { label: 'Positive', val: summary.positive, icon: ThumbsUp, color: 'text-[#15803D]' },
-          { label: 'Neutral', val: summary.neutral, icon: Minus, color: 'text-[#64748B]' },
-          { label: 'Negative', val: summary.negative, icon: ThumbsDown, color: 'text-[#B91C1C]' },
-          { label: 'Priority Alerts', val: summary.alerts, icon: BellRing, color: 'text-[#B45309]' },
+          { label: 'Total Mentions', val: summary.total, icon: Radio, color: 'text-[#A98555]' },
+          { label: 'Positive', val: summary.positive, icon: ThumbsUp, color: 'text-[#3D6B4F]' },
+          { label: 'Neutral', val: summary.neutral, icon: Minus, color: 'text-[#77736C]' },
+          { label: 'Negative', val: summary.negative, icon: ThumbsDown, color: 'text-[#A34B45]' },
+          { label: 'Priority Alerts', val: summary.alerts, icon: BellRing, color: 'text-[#9E6E2E]' },
         ].map((k) => {
           const Icon = k.icon;
           return (
             <div key={k.label} className="lux-card p-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-[#64748B]">{k.label}</span>
+                <span className="text-xs text-[#77736C]">{k.label}</span>
                 <Icon className={`h-4 w-4 ${k.color}`} />
               </div>
-              <div className="mt-2 font-display text-2xl font-bold text-[#0F172A]">{k.val}</div>
+              <div className="mt-2 font-display text-2xl font-bold text-[#252525]">{k.val}</div>
             </div>
           );
         })}
@@ -109,7 +109,7 @@ export function ListeningPage({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Tracked Keywords & Competitors */}
         <div className="lux-card space-y-4 p-5 lg:col-span-4">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">
+          <h3 className="font-display text-sm font-bold text-[#252525]">
             Tracked Keywords &amp; Brands
           </h3>
           <form onSubmit={addMonitor} className="space-y-2.5">
@@ -140,15 +140,15 @@ export function ListeningPage({
             {monitors.map((m) => (
               <div
                 key={m.id}
-                className="flex items-center justify-between rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs"
               >
                 <div>
-                  <div className="font-semibold text-[#0F172A]">{m.keyword}</div>
-                  <div className="text-[10px] text-[#64748B]">{m.kind}</div>
+                  <div className="font-semibold text-[#252525]">{m.keyword}</div>
+                  <div className="text-[10px] text-[#77736C]">{m.kind}</div>
                 </div>
                 <button
                   onClick={() => removeMonitor(m.id)}
-                  className="text-[#64748B] hover:text-[#B91C1C]"
+                  className="text-[#77736C] hover:text-[#A34B45]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -160,21 +160,21 @@ export function ListeningPage({
         {/* Mention Feed */}
         <div className="lux-card space-y-3 p-5 lg:col-span-8">
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
+            <h3 className="font-display text-sm font-bold text-[#252525]">
               Authorized Mentions Stream (Sample)
             </h3>
           </div>
           {mentions.map((m) => (
             <div
               key={m.id}
-              className="rounded-[11px] border border-[#E2E8F0] bg-[#F8FAFC] p-4"
+              className="rounded-[11px] border border-[#E9E3D9] bg-[#F6F4EF] p-4"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <PlatformIcon platform={m.platform} size="sm" />
-                  <span className="text-xs font-semibold text-[#0F172A]">{m.author_handle}</span>
+                  <span className="text-xs font-semibold text-[#252525]">{m.author_handle}</span>
                   {Boolean(m.is_alert) && (
-                    <span className="rounded bg-[#B45309]/18 px-2 py-0.5 text-[10px] font-semibold text-[#312E81]">
+                    <span className="rounded bg-[#9E6E2E]/18 px-2 py-0.5 text-[10px] font-semibold text-[#8F6D40]">
                       Alert
                     </span>
                   )}
@@ -182,16 +182,16 @@ export function ListeningPage({
                 <span
                   className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                     m.sentiment === 'Positive'
-                      ? 'bg-[#15803D]/15 text-[#15803D]'
+                      ? 'bg-[#3D6B4F]/15 text-[#3D6B4F]'
                       : m.sentiment === 'Negative'
-                        ? 'bg-[#B91C1C]/15 text-[#B91C1C]'
-                        : 'bg-[#F1F5F9] text-[#64748B]'
+                        ? 'bg-[#A34B45]/15 text-[#A34B45]'
+                        : 'bg-[#EFECE5] text-[#77736C]'
                   }`}
                 >
                   {m.sentiment}
                 </span>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#0F172A]">{m.content}</p>
+              <p className="mt-2 text-xs leading-relaxed text-[#252525]">{m.content}</p>
             </div>
           ))}
         </div>

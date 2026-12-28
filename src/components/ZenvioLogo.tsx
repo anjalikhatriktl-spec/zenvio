@@ -29,7 +29,7 @@ export function ZenvioLogo({
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <div
-        className={`${iconBox} relative flex shrink-0 items-center justify-center bg-[#0F172A] text-white`}
+        className={`${iconBox} relative flex shrink-0 items-center justify-center bg-[#40372F] text-white`}
         aria-hidden="true"
       >
         <svg
@@ -40,7 +40,7 @@ export function ZenvioLogo({
         >
           <path
             d="M6.5 7.5H17.5L6.5 16.5H17.5"
-            stroke="#818CF8"
+            stroke="#C9A777"
             strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -50,15 +50,15 @@ export function ZenvioLogo({
 
       {!collapsed && (
         <div className="min-w-0">
-          <div className={`truncate font-display font-bold uppercase text-[#0F172A] ${wordmarkText}`}>
+          <div className={`truncate font-display font-bold uppercase text-[#252525] ${wordmarkText}`}>
             ZENVIO
           </div>
           {showTagline ? (
-            <div className="truncate text-[10px] font-medium tracking-wide text-[#64748B]">
+            <div className="truncate text-[10px] font-medium tracking-wide text-[#77736C]">
               One Platform. Total Control.
             </div>
           ) : subtitle ? (
-            <div className="truncate text-[10px] font-medium text-[#64748B]">{subtitle}</div>
+            <div className="truncate text-[10px] font-medium text-[#77736C]">{subtitle}</div>
           ) : null}
         </div>
       )}

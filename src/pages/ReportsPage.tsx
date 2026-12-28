@@ -92,19 +92,19 @@ export function ReportsPage({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Builder */}
         <form onSubmit={createReport} className="lux-card space-y-4 p-6 lg:col-span-5">
-          <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
-            <FileBarChart className="h-4 w-4 text-[#3730A3]" />
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
+          <div className="flex items-center gap-2 border-b border-[#E9E3D9] pb-3">
+            <FileBarChart className="h-4 w-4 text-[#A98555]" />
+            <h3 className="font-display text-sm font-bold text-[#252525]">
               Client Report Builder (White-Label)
             </h3>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0F172A]">Report Title</label>
+            <label className="mb-1 block text-xs font-medium text-[#252525]">Report Title</label>
             <input value={title} onChange={(e) => setTitle(e.target.value)} className="lux-input w-full px-3 py-2 text-sm" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Report Type</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Report Type</label>
               <select
                 value={reportType}
                 onChange={(e) => setReportType(e.target.value as typeof reportType)}
@@ -118,22 +118,22 @@ export function ReportsPage({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">White-Label Brand</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">White-Label Brand</label>
               <input value={whiteLabel} onChange={(e) => setWhiteLabel(e.target.value)} className="lux-input w-full px-3 py-2 text-xs" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Start Date</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Start Date</label>
               <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="lux-input w-full px-3 py-2 text-xs" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">End Date</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">End Date</label>
               <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="lux-input w-full px-3 py-2 text-xs" />
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0F172A]">
+            <label className="mb-1 block text-xs font-medium text-[#252525]">
               Executive Summary &amp; Recommendations
             </label>
             <textarea
@@ -148,52 +148,52 @@ export function ReportsPage({
               <Plus className="h-3.5 w-3.5" /> Save Report Snapshot
             </button>
             <button type="button" onClick={exportCsv} className="lux-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs">
-              <Download className="h-3.5 w-3.5 text-[#3730A3]" /> Export CSV
+              <Download className="h-3.5 w-3.5 text-[#A98555]" /> Export CSV
             </button>
             <button type="button" onClick={() => window.print()} className="lux-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs">
-              <Printer className="h-3.5 w-3.5 text-[#3730A3]" /> Export PDF
+              <Printer className="h-3.5 w-3.5 text-[#A98555]" /> Export PDF
             </button>
           </div>
         </form>
 
         {/* Client Presentation Preview */}
         <div className="lux-card space-y-4 p-6 lg:col-span-7">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
+          <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-4">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-[#3730A3]">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-[#A98555]">
                 {activePreview?.brand_label || whiteLabel} • Client Presentation
               </div>
-              <h2 className="mt-1 font-display text-lg font-bold text-[#0F172A]">
+              <h2 className="mt-1 font-display text-lg font-bold text-[#252525]">
                 {activePreview?.title || title}
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#77736C]">
                 {activePreview?.report_type || reportType} Report •{' '}
                 {activePreview?.start_date || startDate} to {activePreview?.end_date || endDate}
               </p>
             </div>
           </div>
 
-          <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs leading-relaxed text-[#0F172A]">
-            <div className="mb-1 font-semibold text-[#64748B]">Strategic Takeaways</div>
+          <div className="rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 text-xs leading-relaxed text-[#252525]">
+            <div className="mb-1 font-semibold text-[#77736C]">Strategic Takeaways</div>
             {activePreview?.summary_notes || summaryNotes}
           </div>
 
-          <div className="border-t border-[#E2E8F0] pt-3 text-[11px] text-[#64748B]">
+          <div className="border-t border-[#E9E3D9] pt-3 text-[11px] text-[#77736C]">
             {reportFooter}
           </div>
 
           {/* Saved Reports History */}
           <div className="space-y-2 pt-2">
-            <h4 className="text-xs font-semibold text-[#0F172A]">Saved Report Snapshots ({reports.length})</h4>
+            <h4 className="text-xs font-semibold text-[#252525]">Saved Report Snapshots ({reports.length})</h4>
             {reports.map((r) => (
               <div
                 key={r.id}
                 onClick={() => setActivePreview(r)}
-                className="flex cursor-pointer items-center justify-between rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs hover:border-[#3730A3]"
+                className="flex cursor-pointer items-center justify-between rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs hover:border-[#A98555]"
               >
                 <div>
-                  <span className="font-semibold text-[#0F172A]">{r.title}</span>
-                  <span className="ml-2 text-[#64748B]">({r.report_type})</span>
+                  <span className="font-semibold text-[#252525]">{r.title}</span>
+                  <span className="ml-2 text-[#77736C]">({r.report_type})</span>
                 </div>
                 <button
                   type="button"
@@ -201,7 +201,7 @@ export function ReportsPage({
                     e.stopPropagation();
                     deleteReport(r.id);
                   }}
-                  className="text-[#64748B] hover:text-[#B91C1C]"
+                  className="text-[#77736C] hover:text-[#A34B45]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

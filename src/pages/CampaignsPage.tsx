@@ -96,8 +96,8 @@ export function CampaignsPage({
       {canManage && (
         <form onSubmit={handleCreate} className="lux-card space-y-4 p-6">
           <div className="flex items-center gap-2">
-            <Megaphone className="h-4 w-4 text-[#3730A3]" />
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">Create Marketing Campaign</h3>
+            <Megaphone className="h-4 w-4 text-[#A98555]" />
+            <h3 className="font-display text-sm font-bold text-[#252525]">Create Marketing Campaign</h3>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <input
@@ -161,11 +161,11 @@ export function CampaignsPage({
             <div key={c.id} className="lux-card space-y-4 p-5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="rounded bg-[#F1F5F9]/70 px-2 py-0.5 text-[10px] font-semibold text-[#3730A3]">
+                  <span className="rounded bg-[#EFECE5]/70 px-2 py-0.5 text-[10px] font-semibold text-[#A98555]">
                     {c.objective}
                   </span>
-                  <h4 className="mt-1.5 font-display text-base font-bold text-[#0F172A]">{c.name}</h4>
-                  <p className="mt-0.5 text-xs text-[#64748B]">{c.description}</p>
+                  <h4 className="mt-1.5 font-display text-base font-bold text-[#252525]">{c.name}</h4>
+                  <p className="mt-0.5 text-xs text-[#77736C]">{c.description}</p>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <select
@@ -181,14 +181,14 @@ export function CampaignsPage({
                     ))}
                   </select>
                   {canManage && (
-                    <button onClick={() => setDeleteTarget(c)} className="p-1.5 text-[#64748B] hover:text-[#B91C1C]">
+                    <button onClick={() => setDeleteTarget(c)} className="p-1.5 text-[#77736C] hover:text-[#A34B45]">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   )}
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-4 text-xs text-[#64748B]">
+              <div className="flex flex-wrap gap-4 text-xs text-[#77736C]">
                 <span className="inline-flex items-center gap-1">
                   <Calendar className="h-3.5 w-3.5" /> {c.start_date} → {c.end_date}
                 </span>
@@ -200,28 +200,28 @@ export function CampaignsPage({
                 </span>
               </div>
 
-              <div className="grid grid-cols-4 gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-center text-xs">
+              <div className="grid grid-cols-4 gap-2 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-center text-xs">
                 <div>
-                  <div className="text-[10px] text-[#64748B]">Reach</div>
-                  <div className="font-bold text-[#0F172A]">{c.reach_metric.toLocaleString()}</div>
+                  <div className="text-[10px] text-[#77736C]">Reach</div>
+                  <div className="font-bold text-[#252525]">{c.reach_metric.toLocaleString()}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#64748B]">Engagement</div>
-                  <div className="font-bold text-[#0F172A]">{c.engagement_metric.toLocaleString()}</div>
+                  <div className="text-[10px] text-[#77736C]">Engagement</div>
+                  <div className="font-bold text-[#252525]">{c.engagement_metric.toLocaleString()}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#64748B]">Clicks</div>
-                  <div className="font-bold text-[#0F172A]">{c.clicks_metric.toLocaleString()}</div>
+                  <div className="text-[10px] text-[#77736C]">Clicks</div>
+                  <div className="font-bold text-[#252525]">{c.clicks_metric.toLocaleString()}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#64748B]">Leads</div>
-                  <div className="font-bold text-[#15803D]">{c.leads_metric.toLocaleString()}</div>
+                  <div className="text-[10px] text-[#77736C]">Leads</div>
+                  <div className="font-bold text-[#3D6B4F]">{c.leads_metric.toLocaleString()}</div>
                 </div>
               </div>
 
               {Boolean(c.is_sample_metrics) && (
-                <div className="flex items-center gap-1.5 text-[10px] text-[#64748B]">
-                  <TrendingUp className="h-3 w-3 text-[#3730A3]" /> Sample campaign benchmark metrics
+                <div className="flex items-center gap-1.5 text-[10px] text-[#77736C]">
+                  <TrendingUp className="h-3 w-3 text-[#A98555]" /> Sample campaign benchmark metrics
                 </div>
               )}
             </div>

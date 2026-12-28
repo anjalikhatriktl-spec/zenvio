@@ -101,9 +101,9 @@ export function AutomationsPage({
     <div className="space-y-6">
       {canManage && (
         <form onSubmit={handleCreate} className="lux-card space-y-4 p-6">
-          <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
-            <Zap className="h-4 w-4 text-[#3730A3]" />
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
+          <div className="flex items-center gap-2 border-b border-[#E9E3D9] pb-3">
+            <Zap className="h-4 w-4 text-[#A98555]" />
+            <h3 className="font-display text-sm font-bold text-[#252525]">
               Automation Builder (Trigger → Condition → Action)
             </h3>
           </div>
@@ -158,21 +158,21 @@ export function AutomationsPage({
           >
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-[#0F172A]">{r.name}</span>
-                <span className="rounded bg-[#F1F5F9]/70 px-2 py-0.5 text-[10px] font-semibold text-[#64748B]">
+                <span className="text-sm font-bold text-[#252525]">{r.name}</span>
+                <span className="rounded bg-[#EFECE5]/70 px-2 py-0.5 text-[10px] font-semibold text-[#77736C]">
                   {r.run_count} runs
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-                <span className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-medium text-[#0F172A]">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#77736C]">
+                <span className="rounded border border-[#E9E3D9] bg-[#F6F4EF] px-2 py-0.5 font-medium text-[#252525]">
                   {r.trigger_event}
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#3730A3]" />
-                <span className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5">
+                <ArrowRight className="h-3.5 w-3.5 text-[#A98555]" />
+                <span className="rounded border border-[#E9E3D9] bg-[#F6F4EF] px-2 py-0.5">
                   If: {r.condition_expr}
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#3730A3]" />
-                <span className="rounded border border-[#E2E8F0] bg-[#F1F5F9]/50 px-2 py-0.5 font-medium text-[#0F172A]">
+                <ArrowRight className="h-3.5 w-3.5 text-[#A98555]" />
+                <span className="rounded border border-[#E9E3D9] bg-[#EFECE5]/50 px-2 py-0.5 font-medium text-[#252525]">
                   {r.action_type}
                 </span>
               </div>
@@ -185,8 +185,8 @@ export function AutomationsPage({
                 onClick={() => toggleRule(r)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   r.is_enabled
-                    ? 'bg-[#15803D] text-white'
-                    : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                    ? 'bg-[#3D6B4F] text-white'
+                    : 'border border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C]'
                 }`}
               >
                 {r.is_enabled ? 'Enabled' : 'Disabled'}
@@ -195,7 +195,7 @@ export function AutomationsPage({
                 <button
                   type="button"
                   onClick={() => deleteRule(r.id)}
-                  className="rounded-lg p-1.5 text-[#64748B] hover:text-[#B91C1C]"
+                  className="rounded-lg p-1.5 text-[#77736C] hover:text-[#A34B45]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

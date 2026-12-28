@@ -137,24 +137,24 @@ export function CreateUserAccountModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/45 p-4 backdrop-blur-[2px]">
       <form
         onSubmit={handleSubmit}
         noValidate
         className="lux-card max-h-[92vh] w-full max-w-2xl space-y-4 overflow-y-auto p-6 shadow-xl"
       >
-        <div className="flex items-start justify-between border-b border-[#E2E8F0] pb-3">
+        <div className="flex items-start justify-between border-b border-[#E9E3D9] pb-3">
           <div>
-            <h3 className="flex items-center gap-2 font-display text-base font-semibold text-[#0F172A]">
-              <UserPlus className="h-4 w-4 text-[#3730A3]" />
+            <h3 className="flex items-center gap-2 font-display text-base font-semibold text-[#252525]">
+              <UserPlus className="h-4 w-4 text-[#A98555]" />
               {title}
             </h3>
-            <p className="mt-0.5 text-xs text-[#64748B]">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-[#77736C]">{subtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-[#64748B] hover:text-[#0F172A]"
+            className="rounded p-1 text-[#77736C] hover:text-[#252525]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -163,7 +163,7 @@ export function CreateUserAccountModal({
         {error && (
           <div
             role="alert"
-            className="rounded-[6px] border border-[#EFD2D0] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#B91C1C]"
+            className="rounded-[6px] border border-[#E7C9C6] bg-[#FAF1F0] px-3 py-2 text-xs font-medium text-[#A34B45]"
           >
             {error}
           </div>
@@ -171,7 +171,7 @@ export function CreateUserAccountModal({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0F172A]">Full Name *</label>
+            <label className="mb-1 block text-xs font-medium text-[#252525]">Full Name *</label>
             <input
               type="text"
               required
@@ -182,7 +182,7 @@ export function CreateUserAccountModal({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0F172A]">Email Address *</label>
+            <label className="mb-1 block text-xs font-medium text-[#252525]">Email Address *</label>
             <input
               type="email"
               required
@@ -193,7 +193,7 @@ export function CreateUserAccountModal({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0F172A]">User Role *</label>
+            <label className="mb-1 block text-xs font-medium text-[#252525]">User Role *</label>
             <select
               value={role}
               onChange={(e) => handleRoleChange(e.target.value as CreatableRoleOption)}
@@ -207,7 +207,7 @@ export function CreateUserAccountModal({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0F172A]">
+            <label className="mb-1 block text-xs font-medium text-[#252525]">
               Account Status *
             </label>
             <select
@@ -224,7 +224,7 @@ export function CreateUserAccountModal({
 
         {allowAgencyNameField && (role === 'Agency Owner' || role === 'Agency Admin') && (
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0F172A]">
+            <label className="mb-1 block text-xs font-medium text-[#252525]">
               Agency Workspace Name (Optional — creates platform agency record)
             </label>
             <input
@@ -238,10 +238,10 @@ export function CreateUserAccountModal({
         )}
 
         {/* Temporary Password & Expiry */}
-        <div className="space-y-3 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+        <div className="space-y-3 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#3730A3]" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#252525]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#A98555]" />
               Temporary Onboarding Password (Hashed &amp; Never Logged)
             </div>
             <button
@@ -252,7 +252,7 @@ export function CreateUserAccountModal({
                 setConfirmPassword(gen);
                 setShowPw(true);
               }}
-              className="inline-flex items-center gap-1 rounded-[5px] border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] font-medium text-[#3730A3] hover:bg-[#F8FAFC]"
+              className="inline-flex items-center gap-1 rounded-[5px] border border-[#E9E3D9] bg-white px-2 py-1 text-[11px] font-medium text-[#A98555] hover:bg-[#F6F4EF]"
             >
               <RefreshCw className="h-3 w-3" /> Generate Temporary Password
             </button>
@@ -260,7 +260,7 @@ export function CreateUserAccountModal({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#64748B]">
+              <label className="mb-1 block text-[11px] font-medium text-[#77736C]">
                 Temporary Password *
               </label>
               <div className="relative">
@@ -275,14 +275,14 @@ export function CreateUserAccountModal({
                 <button
                   type="button"
                   onClick={() => setShowPw((v) => !v)}
-                  className="absolute top-2 right-2 text-[#64748B]"
+                  className="absolute top-2 right-2 text-[#77736C]"
                 >
                   {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </button>
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#64748B]">
+              <label className="mb-1 block text-[11px] font-medium text-[#77736C]">
                 Confirm Password *
               </label>
               <input
@@ -295,7 +295,7 @@ export function CreateUserAccountModal({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#64748B]">
+              <label className="mb-1 block text-[11px] font-medium text-[#77736C]">
                 Expires In
               </label>
               <select
@@ -312,7 +312,7 @@ export function CreateUserAccountModal({
           </div>
 
           <PasswordStrengthMeter password={tempPassword} />
-          <p className="text-[11px] text-[#64748B]">
+          <p className="text-[11px] text-[#77736C]">
             User will be forced to replace this temporary password immediately upon first successful login.
           </p>
         </div>
@@ -320,7 +320,7 @@ export function CreateUserAccountModal({
         {/* Assigned Clients */}
         {!isPlatformRole && clients.length > 0 && (
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+            <label className="mb-1.5 block text-xs font-medium text-[#252525]">
               Assigned Clients ({assignedClientIds.length} selected)
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -337,8 +337,8 @@ export function CreateUserAccountModal({
                     }
                     className={`rounded-[6px] border px-2.5 py-1 text-xs transition ${
                       selected
-                        ? 'border-[#3730A3] bg-[#F8FAFC] font-medium text-[#0F172A]'
-                        : 'border-[#E2E8F0] bg-white text-[#64748B]'
+                        ? 'border-[#A98555] bg-[#F6F4EF] font-medium text-[#252525]'
+                        : 'border-[#E9E3D9] bg-white text-[#77736C]'
                     }`}
                   >
                     {c.businessName}
@@ -352,14 +352,14 @@ export function CreateUserAccountModal({
         {/* Assigned Permissions */}
         {!isPlatformRole && (
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+            <label className="mb-1.5 block text-xs font-medium text-[#252525]">
               Assigned Permissions (Prefilled from {role})
             </label>
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {ALL_PERMISSION_LABELS.map((p) => (
                 <label
                   key={p.key}
-                  className="flex cursor-pointer items-center gap-2 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[11.5px]"
+                  className="flex cursor-pointer items-center gap-2 rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1.5 text-[11.5px]"
                 >
                   <input
                     type="checkbox"
@@ -367,7 +367,7 @@ export function CreateUserAccountModal({
                     onChange={(e) =>
                       setPermissions((prev) => ({ ...prev, [p.key]: e.target.checked }))
                     }
-                    className="accent-[#3730A3]"
+                    className="accent-[#A98555]"
                   />
                   <span className="truncate">{p.label}</span>
                 </label>
@@ -376,7 +376,7 @@ export function CreateUserAccountModal({
           </div>
         )}
 
-        <div className="flex justify-end gap-2 border-t border-[#E2E8F0] pt-3">
+        <div className="flex justify-end gap-2 border-t border-[#E9E3D9] pt-3">
           <button type="button" onClick={onClose} className="lux-btn-secondary text-xs">
             Cancel
           </button>
@@ -454,29 +454,29 @@ export function AdminPasswordResetModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/45 p-4 backdrop-blur-[2px]">
       <div className="lux-card w-full max-w-md space-y-4 p-5 shadow-xl">
-        <div className="flex items-start justify-between border-b border-[#E2E8F0] pb-3">
+        <div className="flex items-start justify-between border-b border-[#E9E3D9] pb-3">
           <div>
-            <h3 className="flex items-center gap-1.5 font-display text-sm font-semibold text-[#0F172A]">
-              <KeyRound className="h-4 w-4 text-[#3730A3]" />
+            <h3 className="flex items-center gap-1.5 font-display text-sm font-semibold text-[#252525]">
+              <KeyRound className="h-4 w-4 text-[#A98555]" />
               Reset Password — {targetName}
             </h3>
-            <p className="mt-0.5 text-[11px] text-[#64748B]">
+            <p className="mt-0.5 text-[11px] text-[#77736C]">
               {targetEmail} • Existing passwords are never visible to administrators.
             </p>
           </div>
-          <button type="button" onClick={onClose} className="text-[#64748B] hover:text-[#0F172A]">
+          <button type="button" onClick={onClose} className="text-[#77736C] hover:text-[#252525]">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+        <div className="flex rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5 text-xs">
           <button
             type="button"
             onClick={() => setMode('temp')}
             className={`flex-1 rounded-[5px] py-1.5 font-medium ${
-              mode === 'temp' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+              mode === 'temp' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
             }`}
           >
             Issue Temporary Password
@@ -485,7 +485,7 @@ export function AdminPasswordResetModal({
             type="button"
             onClick={() => setMode('token')}
             className={`flex-1 rounded-[5px] py-1.5 font-medium ${
-              mode === 'token' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+              mode === 'token' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
             }`}
           >
             Send Reset Token
@@ -493,7 +493,7 @@ export function AdminPasswordResetModal({
         </div>
 
         {error && (
-          <div className="rounded-[6px] border border-[#EFD2D0] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+          <div className="rounded-[6px] border border-[#E7C9C6] bg-[#FAF1F0] px-3 py-2 text-xs text-[#A34B45]">
             {error}
           </div>
         )}
@@ -509,7 +509,7 @@ export function AdminPasswordResetModal({
                   setConfirmPw(gen);
                   setShowPw(true);
                 }}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#3730A3] hover:underline"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A98555] hover:underline"
               >
                 <RefreshCw className="h-3 w-3" /> Generate Secure Temp Password
               </button>
@@ -527,7 +527,7 @@ export function AdminPasswordResetModal({
                 <button
                   type="button"
                   onClick={() => setShowPw((v) => !v)}
-                  className="absolute top-2 right-2 text-[#64748B]"
+                  className="absolute top-2 right-2 text-[#77736C]"
                 >
                   {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </button>
@@ -569,13 +569,13 @@ export function AdminPasswordResetModal({
           </form>
         ) : (
           <div className="space-y-3 text-xs">
-            <p className="text-[#64748B]">
+            <p className="text-[#77736C]">
               Generate an expiring single-use reset verification token for <strong>{targetEmail}</strong>.
             </p>
             {tokenInfo && (
-              <div className="rounded-[6px] border border-[#CBE3D5] bg-[#F0FDF4] p-3 text-[#15803D]">
+              <div className="rounded-[6px] border border-[#C7DBC9] bg-[#F1F6F2] p-3 text-[#3D6B4F]">
                 <div className="font-semibold">Reset Token Dispatched (Mock Prototype)</div>
-                <div className="mt-1 font-mono text-xs text-[#0F172A]">{tokenInfo.token}</div>
+                <div className="mt-1 font-mono text-xs text-[#252525]">{tokenInfo.token}</div>
                 <div className="mt-0.5 text-[11px]">Expires at {tokenInfo.expiresAt}</div>
               </div>
             )}

@@ -109,7 +109,7 @@ export function CalendarPage({
           start: `${date}T${time}:00`,
           backgroundColor: st.calendarBg,
           borderColor: st.calendarBorder,
-          textColor: '#0F172A',
+          textColor: '#252525',
           extendedProps: { post: p },
         };
       });
@@ -240,12 +240,12 @@ export function CalendarPage({
     const st = STATUS_META[post.status] || STATUS_META.Draft;
     return (
       <div
-        className={`flex w-full items-center gap-1.5 overflow-hidden rounded-[8px] border px-2 py-1 text-left transition hover:border-[#3730A3]/60 ${st.bg} ${st.border}`}
+        className={`flex w-full items-center gap-1.5 overflow-hidden rounded-[8px] border px-2 py-1 text-left transition hover:border-[#A98555]/60 ${st.bg} ${st.border}`}
       >
         <PlatformIcon platform={post.platform} size="sm" />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[11px] font-semibold text-[#0F172A]">{post.title}</div>
-          <div className="flex items-center gap-1 text-[10px] text-[#64748B]">
+          <div className="truncate text-[11px] font-semibold text-[#252525]">{post.title}</div>
+          <div className="flex items-center gap-1 text-[10px] text-[#77736C]">
             <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
             <span className="truncate">
               {post.scheduledTime || '10:00'} • {post.status}
@@ -264,7 +264,7 @@ export function CalendarPage({
           <button
             type="button"
             onClick={() => stepCalendar('prev')}
-            className="lux-btn-secondary p-2 text-[#64748B] hover:text-[#0F172A]"
+            className="lux-btn-secondary p-2 text-[#77736C] hover:text-[#252525]"
             aria-label="Previous"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -279,19 +279,19 @@ export function CalendarPage({
           <button
             type="button"
             onClick={() => stepCalendar('next')}
-            className="lux-btn-secondary p-2 text-[#64748B] hover:text-[#0F172A]"
+            className="lux-btn-secondary p-2 text-[#77736C] hover:text-[#252525]"
             aria-label="Next"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
-          <h2 className="ml-2 font-display text-base font-bold text-[#0F172A] sm:text-[17px]">
+          <h2 className="ml-2 font-display text-base font-bold text-[#252525] sm:text-[17px]">
             {activeView === 'timeline' ? 'Chronological Timeline' : currentTitle || 'Content Calendar'}
           </h2>
         </div>
 
         {/* 5 Calendar Views */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex flex-wrap rounded-[10px] bg-[#F1F5F9]/65 p-1">
+          <div className="inline-flex flex-wrap rounded-[10px] bg-[#EFECE5]/65 p-1">
             {(
               [
                 ['dayGridMonth', 'Monthly'],
@@ -307,8 +307,8 @@ export function CalendarPage({
                 onClick={() => switchView(view)}
                 className={`rounded-[8px] px-2.5 py-1.5 text-xs font-medium transition ${
                   activeView === view
-                    ? 'bg-white font-semibold text-[#0F172A] shadow-2xs'
-                    : 'text-[#64748B] hover:text-[#0F172A]'
+                    ? 'bg-white font-semibold text-[#252525] shadow-2xs'
+                    : 'text-[#77736C] hover:text-[#252525]'
                 }`}
               >
                 {label}
@@ -332,11 +332,11 @@ export function CalendarPage({
       {/* Rich Filters Row */}
       <div className="lux-card space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[#77736C]">
             <Filter className="h-3.5 w-3.5" /> Filters:
           </div>
           <div className="relative">
-            <Search className="absolute top-2 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+            <Search className="absolute top-2 left-2.5 h-3.5 w-3.5 text-[#77736C]" />
             <input
               type="text"
               value={search}
@@ -407,7 +407,7 @@ export function CalendarPage({
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E2E8F0] pt-2.5">
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E9E3D9] pt-2.5">
           {POST_STATUSES.map((st) => (
             <span
               key={st}
@@ -424,12 +424,12 @@ export function CalendarPage({
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Calendar Surface */}
         <div className="lux-card relative overflow-hidden p-3 sm:p-5 xl:col-span-9">
-          {loading && <div className="absolute inset-x-0 top-0 h-0.5 animate-pulse bg-[#3730A3]" />}
+          {loading && <div className="absolute inset-x-0 top-0 h-0.5 animate-pulse bg-[#A98555]" />}
 
           {activeView === 'timeline' ? (
             <div className="space-y-3">
               {posts.length === 0 ? (
-                <p className="py-12 text-center text-xs text-[#64748B]">
+                <p className="py-12 text-center text-xs text-[#77736C]">
                   No posts match the current filters.
                 </p>
               ) : (
@@ -439,19 +439,19 @@ export function CalendarPage({
                     <div
                       key={p.id}
                       onClick={() => setSelectedPost(p)}
-                      className="flex cursor-pointer flex-col justify-between gap-3 rounded-[11px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 transition hover:border-[#3730A3] sm:flex-row sm:items-center"
+                      className="flex cursor-pointer flex-col justify-between gap-3 rounded-[11px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 transition hover:border-[#A98555] sm:flex-row sm:items-center"
                     >
                       <div className="flex items-start gap-3">
-                        <div className="w-24 shrink-0 text-xs font-semibold text-[#3730A3]">
+                        <div className="w-24 shrink-0 text-xs font-semibold text-[#A98555]">
                           {p.scheduledDate || 'Unscheduled'}
-                          <div className="text-[11px] font-normal text-[#64748B]">
+                          <div className="text-[11px] font-normal text-[#77736C]">
                             {p.scheduledTime || '--:--'}
                           </div>
                         </div>
                         <PlatformIcon platform={p.platform} />
                         <div>
-                          <div className="text-sm font-semibold text-[#0F172A]">{p.title}</div>
-                          <div className="mt-0.5 text-xs text-[#64748B]">
+                          <div className="text-sm font-semibold text-[#252525]">{p.title}</div>
+                          <div className="mt-0.5 text-xs text-[#77736C]">
                             {p.contentFormat} • {p.category}
                             {p.campaignName ? ` • ${p.campaignName}` : ''}
                           </div>
@@ -493,24 +493,24 @@ export function CalendarPage({
           {/* Content Ideas */}
           <div className="lux-card p-4">
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
-                <Lightbulb className="h-3.5 w-3.5 text-[#3730A3]" /> Content Ideas
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#252525]">
+                <Lightbulb className="h-3.5 w-3.5 text-[#A98555]" /> Content Ideas
               </span>
-              <span className="text-[11px] text-[#64748B]">{sidebarIdeas.length}</span>
+              <span className="text-[11px] text-[#77736C]">{sidebarIdeas.length}</span>
             </div>
             <div className="space-y-1.5">
               {sidebarIdeas.length === 0 ? (
-                <p className="text-[11px] text-[#64748B]">No unscheduled ideas.</p>
+                <p className="text-[11px] text-[#77736C]">No unscheduled ideas.</p>
               ) : (
                 sidebarIdeas.slice(0, 4).map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => setSelectedPost(p)}
-                    className="flex w-full items-center gap-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-left text-xs hover:border-[#3730A3]"
+                    className="flex w-full items-center gap-2 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1.5 text-left text-xs hover:border-[#A98555]"
                   >
                     <PlatformIcon platform={p.platform} size="sm" />
-                    <span className="truncate font-medium text-[#0F172A]">{p.title}</span>
+                    <span className="truncate font-medium text-[#252525]">{p.title}</span>
                   </button>
                 ))
               )}
@@ -520,24 +520,24 @@ export function CalendarPage({
           {/* Unscheduled Drafts */}
           <div className="lux-card p-4">
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#252525]">
                 <FileEdit className="h-3.5 w-3.5 text-[#89867F]" /> Unscheduled Drafts
               </span>
-              <span className="text-[11px] text-[#64748B]">{sidebarDrafts.length}</span>
+              <span className="text-[11px] text-[#77736C]">{sidebarDrafts.length}</span>
             </div>
             <div className="space-y-1.5">
               {sidebarDrafts.length === 0 ? (
-                <p className="text-[11px] text-[#64748B]">All drafts have dates assigned.</p>
+                <p className="text-[11px] text-[#77736C]">All drafts have dates assigned.</p>
               ) : (
                 sidebarDrafts.slice(0, 4).map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => setSelectedPost(p)}
-                    className="flex w-full items-center gap-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-left text-xs hover:border-[#3730A3]"
+                    className="flex w-full items-center gap-2 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1.5 text-left text-xs hover:border-[#A98555]"
                   >
                     <PlatformIcon platform={p.platform} size="sm" />
-                    <span className="truncate font-medium text-[#0F172A]">{p.title}</span>
+                    <span className="truncate font-medium text-[#252525]">{p.title}</span>
                   </button>
                 ))
               )}
@@ -547,24 +547,24 @@ export function CalendarPage({
           {/* Pending Approvals */}
           <div className="lux-card p-4">
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
-                <ShieldAlert className="h-3.5 w-3.5 text-[#B45309]" /> Pending Approvals
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#252525]">
+                <ShieldAlert className="h-3.5 w-3.5 text-[#9E6E2E]" /> Pending Approvals
               </span>
-              <span className="text-[11px] text-[#64748B]">{sidebarPending.length}</span>
+              <span className="text-[11px] text-[#77736C]">{sidebarPending.length}</span>
             </div>
             <div className="space-y-1.5">
               {sidebarPending.length === 0 ? (
-                <p className="text-[11px] text-[#64748B]">No posts awaiting approval.</p>
+                <p className="text-[11px] text-[#77736C]">No posts awaiting approval.</p>
               ) : (
                 sidebarPending.slice(0, 4).map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => setSelectedPost(p)}
-                    className="flex w-full items-center gap-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-left text-xs hover:border-[#3730A3]"
+                    className="flex w-full items-center gap-2 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1.5 text-left text-xs hover:border-[#A98555]"
                   >
                     <PlatformIcon platform={p.platform} size="sm" />
-                    <span className="truncate font-medium text-[#0F172A]">{p.title}</span>
+                    <span className="truncate font-medium text-[#252525]">{p.title}</span>
                   </button>
                 ))
               )}
@@ -574,10 +574,10 @@ export function CalendarPage({
           {/* Upcoming Posts */}
           <div className="lux-card p-4">
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
-                <Clock className="h-3.5 w-3.5 text-[#3730A3]" /> Upcoming Queue
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#252525]">
+                <Clock className="h-3.5 w-3.5 text-[#A98555]" /> Upcoming Queue
               </span>
-              <span className="text-[11px] text-[#64748B]">{sidebarUpcoming.length}</span>
+              <span className="text-[11px] text-[#77736C]">{sidebarUpcoming.length}</span>
             </div>
             <div className="space-y-1.5">
               {sidebarUpcoming.map((p) => (
@@ -585,10 +585,10 @@ export function CalendarPage({
                   key={p.id}
                   type="button"
                   onClick={() => setSelectedPost(p)}
-                  className="flex w-full items-center justify-between gap-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-left text-xs hover:border-[#3730A3]"
+                  className="flex w-full items-center justify-between gap-2 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1.5 text-left text-xs hover:border-[#A98555]"
                 >
-                  <span className="truncate font-medium text-[#0F172A]">{p.title}</span>
-                  <span className="shrink-0 text-[10px] text-[#64748B]">{p.scheduledDate.slice(5)}</span>
+                  <span className="truncate font-medium text-[#252525]">{p.title}</span>
+                  <span className="shrink-0 text-[10px] text-[#77736C]">{p.scheduledDate.slice(5)}</span>
                 </button>
               ))}
             </div>
@@ -596,8 +596,8 @@ export function CalendarPage({
 
           {/* Content Categories */}
           <div className="lux-card p-4">
-            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
-              <Tag className="h-3.5 w-3.5 text-[#3730A3]" /> Content Categories
+            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-[#252525]">
+              <Tag className="h-3.5 w-3.5 text-[#A98555]" /> Content Categories
             </div>
             <div className="flex flex-wrap gap-1.5">
               {CONTENT_CATEGORIES.map((cat) => (
@@ -607,8 +607,8 @@ export function CalendarPage({
                   onClick={() => setCategoryFilter(categoryFilter === cat ? 'All' : cat)}
                   className={`rounded-[7px] border px-2 py-0.5 text-[10px] font-medium transition ${
                     categoryFilter === cat
-                      ? 'border-[#3730A3] bg-[#3730A3] text-white'
-                      : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                      ? 'border-[#A98555] bg-[#A98555] text-white'
+                      : 'border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
                   }`}
                 >
                   {cat}
@@ -621,23 +621,23 @@ export function CalendarPage({
 
       {/* Post Inspector Drawer */}
       {selectedPost && (
-        <div className="fixed inset-0 z-40 flex justify-end bg-[#0F172A]/35 backdrop-blur-[2px]">
-          <div className="flex h-full w-full max-w-md flex-col border-l border-[#E2E8F0] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
+        <div className="fixed inset-0 z-40 flex justify-end bg-[#252525]/35 backdrop-blur-[2px]">
+          <div className="flex h-full w-full max-w-md flex-col border-l border-[#E9E3D9] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] px-5 py-4">
               <div className="flex items-center gap-3">
                 <PlatformIcon platform={selectedPost.platform as Platform} />
                 <div>
-                  <h3 className="text-sm font-semibold text-[#0F172A]">
+                  <h3 className="text-sm font-semibold text-[#252525]">
                     {selectedPost.platform} • {selectedPost.contentFormat}
                   </h3>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[#77736C]">
                     {selectedPost.accountHandle || 'Internal Planning Profile'}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedPost(null)}
-                className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                className="rounded-lg p-1.5 text-[#77736C] hover:bg-[#F6F4EF] hover:text-[#252525]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -645,20 +645,20 @@ export function CalendarPage({
 
             <div className="flex-1 space-y-5 overflow-y-auto p-5">
               <div>
-                <h4 className="font-display text-lg font-bold text-[#0F172A]">
+                <h4 className="font-display text-lg font-bold text-[#252525]">
                   {selectedPost.title}
                 </h4>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-                  <span className="inline-flex items-center gap-1 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 font-medium text-[#0F172A]">
-                    <CalendarIcon className="h-3.5 w-3.5 text-[#3730A3]" />
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#77736C]">
+                  <span className="inline-flex items-center gap-1 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1 font-medium text-[#252525]">
+                    <CalendarIcon className="h-3.5 w-3.5 text-[#A98555]" />
                     {selectedPost.scheduledDate || 'Unscheduled'} •{' '}
                     {selectedPost.scheduledTime || '10:00'} ({selectedPost.timezone})
                   </span>
-                  <span className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 font-medium text-[#0F172A]">
+                  <span className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1 font-medium text-[#252525]">
                     {selectedPost.category}
                   </span>
                   {selectedPost.campaignName && (
-                    <span className="rounded-[8px] border border-[#E2E8F0] bg-[#F1F5F9]/60 px-2.5 py-1 font-medium text-[#0F172A]">
+                    <span className="rounded-[8px] border border-[#E9E3D9] bg-[#EFECE5]/60 px-2.5 py-1 font-medium text-[#252525]">
                       {selectedPost.campaignName}
                     </span>
                   )}
@@ -666,7 +666,7 @@ export function CalendarPage({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+                <label className="mb-1.5 block text-xs font-semibold text-[#252525]">
                   Workflow Status
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -682,7 +682,7 @@ export function CalendarPage({
                         onClick={() => handleStatusChange(selectedPost, st)}
                         className={`rounded-[8px] border px-2.5 py-1 text-xs font-semibold transition disabled:opacity-40 ${
                           active
-                            ? 'border-[#3730A3] bg-[#3730A3] text-white'
+                            ? 'border-[#A98555] bg-[#A98555] text-white'
                             : `${STATUS_META[st].bg} ${STATUS_META[st].text} ${STATUS_META[st].border}`
                         }`}
                       >
@@ -694,24 +694,24 @@ export function CalendarPage({
               </div>
 
               <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
                   Caption
                 </div>
-                <p className="mt-1.5 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm whitespace-pre-line text-[#0F172A]">
+                <p className="mt-1.5 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-3.5 text-sm whitespace-pre-line text-[#252525]">
                   {selectedPost.caption || 'No caption written yet.'}
                 </p>
               </div>
 
               {selectedPost.hashtags.length > 0 && (
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
                     Hashtags
                   </div>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {selectedPost.hashtags.map((t) => (
                       <span
                         key={t}
-                        className="rounded-[8px] border border-[#E2E8F0] bg-[#F1F5F9]/60 px-2.5 py-0.5 text-xs font-medium text-[#0F172A]"
+                        className="rounded-[8px] border border-[#E9E3D9] bg-[#EFECE5]/60 px-2.5 py-0.5 text-xs font-medium text-[#252525]"
                       >
                         {t}
                       </span>
@@ -722,10 +722,10 @@ export function CalendarPage({
 
               {selectedPost.mediaUrls.length > 0 && (
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
                     Attached Media
                   </div>
-                  <div className="mt-2 overflow-hidden rounded-[10px] border border-[#E2E8F0]">
+                  <div className="mt-2 overflow-hidden rounded-[10px] border border-[#E9E3D9]">
                     {selectedPost.mediaType === 'video' ? (
                       <video src={selectedPost.mediaUrls[0]} controls className="w-full" />
                     ) : (
@@ -740,7 +740,7 @@ export function CalendarPage({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E9E3D9] p-4">
               <div className="flex items-center gap-2">
                 {canEdit && (
                   <button
@@ -755,7 +755,7 @@ export function CalendarPage({
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(selectedPost)}
-                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 px-3 py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#B91C1C]/20"
+                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3 py-2 text-xs font-semibold text-[#A34B45] hover:bg-[#A34B45]/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" /> Delete
                   </button>

@@ -262,7 +262,7 @@ export function AIGeneratorPage({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {WORKFLOW_CATEGORIES.map((cat) => (
             <div key={cat.group} className="space-y-2">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#77736C]">
                 {cat.group}
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -276,8 +276,8 @@ export function AIGeneratorPage({
                     }}
                     className={`rounded-[7px] px-3 py-1.5 text-xs font-semibold transition ${
                       studioTab === item.id
-                        ? 'bg-[#3730A3] text-white'
-                        : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                        ? 'bg-[#A98555] text-white'
+                        : 'border border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
                     }`}
                   >
                     {item.label}
@@ -293,28 +293,28 @@ export function AIGeneratorPage({
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Compact Input Form */}
         <div className="lux-card space-y-4 p-5 xl:col-span-5">
-          <div className="flex items-start justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+          <div className="flex items-start justify-between gap-2 border-b border-[#E9E3D9] pb-3">
             <div>
-              <h2 className="font-display text-sm font-bold text-[#0F172A]">
+              <h2 className="font-display text-sm font-bold text-[#252525]">
                 {activeWorkflow.label}
               </h2>
-              <p className="mt-0.5 text-xs text-[#64748B]">{activeWorkflow.hint}</p>
+              <p className="mt-0.5 text-xs text-[#77736C]">{activeWorkflow.hint}</p>
             </div>
             <button
               type="button"
               onClick={() => setShowBrandContext((v) => !v)}
               className="lux-btn-secondary inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1 text-[11px]"
             >
-              <SlidersHorizontal className="h-3 w-3 text-[#3730A3]" />
+              <SlidersHorizontal className="h-3 w-3 text-[#A98555]" />
               Brand Context
             </button>
           </div>
 
           {showBrandContext && (
-            <div className="space-y-2.5 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <div className="space-y-2.5 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+                  <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                     Brand Name
                   </label>
                   <input
@@ -325,7 +325,7 @@ export function AIGeneratorPage({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+                  <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                     Industry
                   </label>
                   <input
@@ -337,7 +337,7 @@ export function AIGeneratorPage({
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+                <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                   Target Audience
                 </label>
                 <input
@@ -352,7 +352,7 @@ export function AIGeneratorPage({
 
           <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">Platform</label>
+              <label className="mb-1 block text-[11px] font-medium text-[#252525]">Platform</label>
               <select
                 value={platform}
                 onChange={(e) => setPlatform(e.target.value as Platform)}
@@ -366,7 +366,7 @@ export function AIGeneratorPage({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">Tone</label>
+              <label className="mb-1 block text-[11px] font-medium text-[#252525]">Tone</label>
               <select
                 value={tone}
                 onChange={(e) => setTone(e.target.value as (typeof TONES)[number])}
@@ -380,7 +380,7 @@ export function AIGeneratorPage({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">Language</label>
+              <label className="mb-1 block text-[11px] font-medium text-[#252525]">Language</label>
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as (typeof LANGUAGES)[number])}
@@ -397,7 +397,7 @@ export function AIGeneratorPage({
 
           {studioTab === 'caption' && (
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+              <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                 Caption Focus
               </label>
               <select
@@ -423,7 +423,7 @@ export function AIGeneratorPage({
 
           {studioTab === 'reel_script' && (
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+              <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                 Script Duration
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -434,8 +434,8 @@ export function AIGeneratorPage({
                     onClick={() => setDurationSeconds(sec)}
                     className={`rounded-[7px] border py-1.5 text-xs font-semibold ${
                       durationSeconds === sec
-                        ? 'border-[#3730A3] bg-[#3730A3] text-white'
-                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                        ? 'border-[#A98555] bg-[#A98555] text-white'
+                        : 'border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C]'
                     }`}
                   >
                     {sec}s
@@ -447,7 +447,7 @@ export function AIGeneratorPage({
 
           {studioTab === 'content_ideas' && (
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+              <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                 Planning Horizon
               </label>
               <select
@@ -465,7 +465,7 @@ export function AIGeneratorPage({
 
           {studioTab === 'repurpose' && (
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+              <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                 Target Format
               </label>
               <select
@@ -483,7 +483,7 @@ export function AIGeneratorPage({
 
           {(studioTab === 'repurpose' || studioTab === 'quality_check') && (
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+              <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                 {studioTab === 'quality_check' ? 'Draft Copy to Audit' : 'Source Content'}
               </label>
               <textarea
@@ -498,7 +498,7 @@ export function AIGeneratorPage({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+              <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                 Topic / Campaign Angle
               </label>
               <input
@@ -509,7 +509,7 @@ export function AIGeneratorPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+              <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                 Primary Keyword
               </label>
               <input
@@ -522,7 +522,7 @@ export function AIGeneratorPage({
           </div>
 
           {aiError && (
-            <div className="flex items-start gap-2 rounded-[8px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 px-3 py-2 text-xs text-[#B91C1C]">
+            <div className="flex items-start gap-2 rounded-[8px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3 py-2 text-xs text-[#A34B45]">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{aiError}</span>
             </div>
@@ -552,20 +552,20 @@ export function AIGeneratorPage({
           <div className="lux-card p-5">
             {generating && !result ? (
               <div className="space-y-3 py-8">
-                <div className="h-4 w-48 animate-pulse rounded bg-[#F1F5F9]" />
-                <div className="h-24 w-full animate-pulse rounded bg-[#F8FAFC]" />
-                <div className="h-16 w-3/4 animate-pulse rounded bg-[#F8FAFC]" />
+                <div className="h-4 w-48 animate-pulse rounded bg-[#EFECE5]" />
+                <div className="h-24 w-full animate-pulse rounded bg-[#F6F4EF]" />
+                <div className="h-16 w-3/4 animate-pulse rounded bg-[#F6F4EF]" />
               </div>
             ) : !result ? (
               <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+                <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-3">
                   <div className="flex items-center gap-2">
-                    <Wand2 className="h-4 w-4 text-[#3730A3]" />
-                    <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                    <Wand2 className="h-4 w-4 text-[#A98555]" />
+                    <h3 className="font-display text-sm font-bold text-[#252525]">
                       Quick-Start Prompt Templates
                     </h3>
                   </div>
-                  <span className="text-[11px] text-[#64748B]">Click a starter to prefill</span>
+                  <span className="text-[11px] text-[#77736C]">Click a starter to prefill</span>
                 </div>
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -579,37 +579,37 @@ export function AIGeneratorPage({
                         setTopic(tpl.topic);
                         setTone(tpl.tone);
                       }}
-                      className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-left transition hover:border-[#3730A3]"
+                      className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-left transition hover:border-[#A98555]"
                     >
-                      <div className="text-xs font-semibold text-[#0F172A]">{tpl.title}</div>
-                      <div className="mt-1 line-clamp-2 text-[11px] text-[#64748B]">
+                      <div className="text-xs font-semibold text-[#252525]">{tpl.title}</div>
+                      <div className="mt-1 line-clamp-2 text-[11px] text-[#77736C]">
                         {tpl.topic}
                       </div>
-                      <div className="mt-2 text-[10px] font-semibold text-[#3730A3]">
+                      <div className="mt-2 text-[10px] font-semibold text-[#A98555]">
                         {tpl.platform} • {tpl.tone}
                       </div>
                     </button>
                   ))}
                 </div>
 
-                <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs text-[#64748B]">
-                  <strong className="text-[#0F172A]">Workflow Tip:</strong> Generated drafts are
+                <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3.5 text-xs text-[#77736C]">
+                  <strong className="text-[#252525]">Workflow Tip:</strong> Generated drafts are
                   immediately editable in place, include alternative variations and hashtags, and can
                   be sent straight to the <strong>Post Composer</strong> in one click.
                 </div>
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E9E3D9] pb-3">
                   <div>
-                    <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                    <h3 className="font-display text-sm font-bold text-[#252525]">
                       {result.headline}
                     </h3>
                     <span
                       className={`mt-1 inline-flex items-center rounded px-2 py-0.5 text-[10.5px] font-semibold ${
                         result.provider === 'gemini'
-                          ? 'bg-[#15803D]/15 text-[#15803D]'
-                          : 'bg-[#B45309]/15 text-[#312E81]'
+                          ? 'bg-[#3D6B4F]/15 text-[#3D6B4F]'
+                          : 'bg-[#9E6E2E]/15 text-[#8F6D40]'
                       }`}
                     >
                       {result.provider === 'gemini'
@@ -634,7 +634,7 @@ export function AIGeneratorPage({
                       className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs"
                     >
                       {copied ? (
-                        <Check className="h-3 w-3 text-[#15803D]" />
+                        <Check className="h-3 w-3 text-[#3D6B4F]" />
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}
@@ -646,7 +646,7 @@ export function AIGeneratorPage({
                       onClick={handleSave}
                       className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs"
                     >
-                      <BookmarkPlus className="h-3 w-3 text-[#3730A3]" />
+                      <BookmarkPlus className="h-3 w-3 text-[#A98555]" />
                       {saving ? 'Saving...' : 'Save'}
                     </button>
                     <button
@@ -668,19 +668,19 @@ export function AIGeneratorPage({
                 </div>
 
                 {result.notice && (
-                  <div className="flex items-start gap-2 rounded-[8px] border border-[#B45309]/35 bg-[#B45309]/10 p-2.5 text-xs text-[#312E81]">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3730A3]" />
+                  <div className="flex items-start gap-2 rounded-[8px] border border-[#9E6E2E]/35 bg-[#9E6E2E]/10 p-2.5 text-xs text-[#8F6D40]">
+                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A98555]" />
                     <span>{result.notice}</span>
                   </div>
                 )}
 
                 {result.qualityReport && (
-                  <div className="space-y-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs">
+                  <div className="space-y-2 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3.5 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 font-bold text-[#0F172A]">
-                        <ShieldCheck className="h-4 w-4 text-[#15803D]" /> Quality Scorecard
+                      <span className="inline-flex items-center gap-1.5 font-bold text-[#252525]">
+                        <ShieldCheck className="h-4 w-4 text-[#3D6B4F]" /> Quality Scorecard
                       </span>
-                      <span className="rounded bg-[#3730A3] px-2 py-0.5 font-bold text-white">
+                      <span className="rounded bg-[#A98555] px-2 py-0.5 font-bold text-white">
                         {result.qualityReport.overallScore} / 100
                       </span>
                     </div>
@@ -702,7 +702,7 @@ export function AIGeneratorPage({
                 )}
 
                 <div>
-                  <label className="mb-1 block text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  <label className="mb-1 block text-[10.5px] font-semibold uppercase tracking-wider text-[#77736C]">
                     Edit Generated Output
                   </label>
                   <textarea
@@ -715,7 +715,7 @@ export function AIGeneratorPage({
 
                 {result.suggestedHashtags.length > 0 && (
                   <div>
-                    <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#77736C]">
                       Suggested Hashtags
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -724,7 +724,7 @@ export function AIGeneratorPage({
                           key={tag}
                           type="button"
                           onClick={() => handleCopy(tag)}
-                          className="rounded-[6px] border border-[#E2E8F0] bg-[#F1F5F9]/60 px-2 py-0.5 text-xs font-medium text-[#0F172A]"
+                          className="rounded-[6px] border border-[#E9E3D9] bg-[#EFECE5]/60 px-2 py-0.5 text-xs font-medium text-[#252525]"
                         >
                           {tag}
                         </button>
@@ -735,19 +735,19 @@ export function AIGeneratorPage({
 
                 {result.variations.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#77736C]">
                       Variations
                     </div>
                     {result.variations.map((v, i) => (
                       <div
                         key={i}
-                        className="flex items-start justify-between gap-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 text-xs text-[#0F172A]"
+                        className="flex items-start justify-between gap-2 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-2.5 text-xs text-[#252525]"
                       >
                         <span className="whitespace-pre-line">{v}</span>
                         <button
                           type="button"
                           onClick={() => handleCopy(v)}
-                          className="shrink-0 rounded p-1 text-[#64748B] hover:text-[#0F172A]"
+                          className="shrink-0 rounded p-1 text-[#77736C] hover:text-[#252525]"
                         >
                           <Copy className="h-3.5 w-3.5" />
                         </button>
@@ -764,59 +764,59 @@ export function AIGeneratorPage({
             <button
               type="button"
               onClick={() => setHistoryOpen((o) => !o)}
-              className="flex w-full items-center justify-between px-5 py-3.5 text-left transition hover:bg-[#F8FAFC]"
+              className="flex w-full items-center justify-between px-5 py-3.5 text-left transition hover:bg-[#F6F4EF]"
             >
-              <span className="text-xs font-semibold text-[#0F172A]">
+              <span className="text-xs font-semibold text-[#252525]">
                 Saved AI Generations ({savedItems.length})
               </span>
               {historyOpen ? (
-                <ChevronUp className="h-4 w-4 text-[#64748B]" />
+                <ChevronUp className="h-4 w-4 text-[#77736C]" />
               ) : (
-                <ChevronDown className="h-4 w-4 text-[#64748B]" />
+                <ChevronDown className="h-4 w-4 text-[#77736C]" />
               )}
             </button>
 
             {historyOpen && (
-              <div className="space-y-2 border-t border-[#E2E8F0] p-4">
+              <div className="space-y-2 border-t border-[#E9E3D9] p-4">
                 {savedItems.length === 0 ? (
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[#77736C]">
                     Saved generations will be stored here for quick reuse.
                   </p>
                 ) : (
                   savedItems.map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3"
+                      className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <div className="text-xs font-semibold text-[#0F172A]">
+                        <div className="text-xs font-semibold text-[#252525]">
                           {item.content_type} • {item.platform} ({item.language})
                         </div>
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => setEditableOutput(item.output_text)}
-                            className="rounded px-2 py-0.5 text-[11px] font-medium text-[#3730A3] hover:bg-[#F1F5F9]/60"
+                            className="rounded px-2 py-0.5 text-[11px] font-medium text-[#A98555] hover:bg-[#EFECE5]/60"
                           >
                             Load
                           </button>
                           <button
                             type="button"
                             onClick={() => handleCopy(item.output_text)}
-                            className="p-1 text-[#64748B] hover:text-[#0F172A]"
+                            className="p-1 text-[#77736C] hover:text-[#252525]"
                           >
                             <Copy className="h-3.5 w-3.5" />
                           </button>
                           <button
                             type="button"
                             onClick={() => deleteSaved(item.id)}
-                            className="p-1 text-[#64748B] hover:text-[#B91C1C]"
+                            className="p-1 text-[#77736C] hover:text-[#A34B45]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
-                      <p className="mt-1 line-clamp-2 text-xs text-[#64748B]">{item.output_text}</p>
+                      <p className="mt-1 line-clamp-2 text-xs text-[#77736C]">{item.output_text}</p>
                     </div>
                   ))
                 )}

@@ -239,24 +239,24 @@ export function SchedulingBulkPage({
     <div className="space-y-6">
       {/* Sub-navigation */}
       <div className="lux-card flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="inline-flex rounded-[10px] bg-[#F1F5F9]/65 p-1">
+        <div className="inline-flex rounded-[10px] bg-[#EFECE5]/65 p-1">
           <button
             type="button"
             onClick={() => setTab('queues')}
             className={`inline-flex items-center gap-1.5 rounded-[8px] px-4 py-2 text-xs font-semibold transition ${
-              tab === 'queues' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+              tab === 'queues' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
             }`}
           >
-            <Clock3 className="h-3.5 w-3.5 text-[#3730A3]" /> Smart Queues &amp; Logs
+            <Clock3 className="h-3.5 w-3.5 text-[#A98555]" /> Smart Queues &amp; Logs
           </button>
           <button
             type="button"
             onClick={() => setTab('bulk')}
             className={`inline-flex items-center gap-1.5 rounded-[8px] px-4 py-2 text-xs font-semibold transition ${
-              tab === 'bulk' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+              tab === 'bulk' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
             }`}
           >
-            <FileSpreadsheet className="h-3.5 w-3.5 text-[#3730A3]" /> Bulk CSV Scheduler
+            <FileSpreadsheet className="h-3.5 w-3.5 text-[#A98555]" /> Bulk CSV Scheduler
           </button>
         </div>
 
@@ -265,7 +265,7 @@ export function SchedulingBulkPage({
           onClick={downloadCsvTemplate}
           className="lux-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
         >
-          <Download className="h-3.5 w-3.5 text-[#3730A3]" /> Download CSV Template
+          <Download className="h-3.5 w-3.5 text-[#A98555]" /> Download CSV Template
         </button>
       </div>
 
@@ -274,14 +274,14 @@ export function SchedulingBulkPage({
           {/* Smart Posting Time Card */}
           <div className="lux-card p-5">
             <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F1F5F9]/70 text-[#3730A3]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EFECE5]/70 text-[#A98555]">
                 <Sparkles className="h-4 w-4" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-[#0F172A]">
+                <h3 className="text-sm font-semibold text-[#252525]">
                   Smart Posting Time Recommendations
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
+                <p className="mt-1 text-xs leading-relaxed text-[#77736C]">
                   {smartTime?.message || 'Checking connected historical performance telemetry...'}
                 </p>
               </div>
@@ -298,8 +298,8 @@ export function SchedulingBulkPage({
                   onClick={() => setActiveQueue(q)}
                   className={`rounded-[9px] px-3 py-1.5 text-xs font-semibold transition ${
                     activeQueue === q
-                      ? 'bg-[#3730A3] text-white'
-                      : 'bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                      ? 'bg-[#A98555] text-white'
+                      : 'bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
                   }`}
                 >
                   {q}
@@ -309,26 +309,26 @@ export function SchedulingBulkPage({
 
             <div className="space-y-2.5">
               {queuePosts.length === 0 ? (
-                <p className="rounded-[10px] bg-[#F8FAFC] p-6 text-center text-xs text-[#64748B]">
+                <p className="rounded-[10px] bg-[#F6F4EF] p-6 text-center text-xs text-[#77736C]">
                   No posts currently in {activeQueue}.
                 </p>
               ) : (
                 queuePosts.map((p) => (
                   <div
                     key={p.id}
-                    className="flex flex-col justify-between gap-3 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-3 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-3.5 sm:flex-row sm:items-center"
                   >
                     <div className="flex items-center gap-3">
                       <PlatformIcon platform={p.platform} />
                       <div>
-                        <div className="text-xs font-semibold text-[#0F172A]">{p.title}</div>
-                        <div className="text-[11px] text-[#64748B]">
+                        <div className="text-xs font-semibold text-[#252525]">{p.title}</div>
+                        <div className="text-[11px] text-[#77736C]">
                           {p.scheduledDate || 'Unscheduled'} • {p.scheduledTime || '10:00'} ({p.timezone}) • {p.status}
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Repeat className="h-3.5 w-3.5 text-[#64748B]" />
+                      <Repeat className="h-3.5 w-3.5 text-[#77736C]" />
                       <select
                         value={p.recurrenceRule || ''}
                         onChange={(e) => toggleRecurrence(p, e.target.value)}
@@ -348,11 +348,11 @@ export function SchedulingBulkPage({
 
           {/* Publishing History & Retry */}
           <div className="lux-card p-5">
-            <h3 className="mb-3 text-sm font-semibold text-[#0F172A]">
+            <h3 className="mb-3 text-sm font-semibold text-[#252525]">
               Publishing History &amp; Retry Logs ({logs.length})
             </h3>
             {logs.length === 0 ? (
-              <p className="rounded-[10px] bg-[#F8FAFC] p-6 text-center text-xs text-[#64748B]">
+              <p className="rounded-[10px] bg-[#F6F4EF] p-6 text-center text-xs text-[#77736C]">
                 No publishing attempts recorded yet.
               </p>
             ) : (
@@ -360,16 +360,16 @@ export function SchedulingBulkPage({
                 {logs.map((l) => (
                   <div
                     key={l.id}
-                    className="flex flex-col justify-between gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-2 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs sm:flex-row sm:items-center"
                   >
                     <div>
-                      <div className="font-semibold text-[#0F172A]">
+                      <div className="font-semibold text-[#252525]">
                         {l.post_title || l.post_id} ({l.platform})
                       </div>
-                      <div className="text-[#64748B]">{l.message}</div>
+                      <div className="text-[#77736C]">{l.message}</div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-[7px] border border-[#E2E8F0] bg-white px-2 py-0.5 text-[10px] font-semibold">
+                      <span className="rounded-[7px] border border-[#E9E3D9] bg-white px-2 py-0.5 text-[10px] font-semibold">
                         {l.status}
                       </span>
                       <button
@@ -392,10 +392,10 @@ export function SchedulingBulkPage({
           <div className="lux-card space-y-4 p-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                <h3 className="font-display text-sm font-bold text-[#252525]">
                   Upload CSV for Bulk Scheduling
                 </h3>
-                <p className="mt-0.5 text-xs text-[#64748B]">
+                <p className="mt-0.5 text-xs text-[#77736C]">
                   Columns: Title, Caption, Platform, Date (YYYY-MM-DD), Time (HH:MM), Category, Hashtags
                 </p>
               </div>
@@ -421,10 +421,10 @@ export function SchedulingBulkPage({
 
             {csvRows.length > 0 && (
               <div className="space-y-4">
-                <div className="overflow-x-auto rounded-[10px] border border-[#E2E8F0]">
+                <div className="overflow-x-auto rounded-[10px] border border-[#E9E3D9]">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#F8FAFC] text-[11px] uppercase text-[#64748B]">
-                      <tr className="border-b border-[#E2E8F0]">
+                    <thead className="bg-[#F6F4EF] text-[11px] uppercase text-[#77736C]">
+                      <tr className="border-b border-[#E9E3D9]">
                         <th className="p-2.5">Title</th>
                         <th className="p-2.5">Caption</th>
                         <th className="p-2.5">Platform</th>
@@ -434,7 +434,7 @@ export function SchedulingBulkPage({
                         <th className="p-2.5">Validation</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
+                    <tbody className="divide-y divide-[#E9E3D9]">
                       {csvRows.map((row, idx) => (
                         <tr key={idx}>
                           <td className="p-2">
@@ -519,11 +519,11 @@ export function SchedulingBulkPage({
                           </td>
                           <td className="p-2">
                             {row.error ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B91C1C]">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#A34B45]">
                                 <AlertCircle className="h-3 w-3" /> {row.error}
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D]">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3D6B4F]">
                                 <CheckCircle2 className="h-3 w-3" /> Valid
                               </span>
                             )}
@@ -558,14 +558,14 @@ export function SchedulingBulkPage({
             )}
 
             {importResult && (
-              <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
+              <div className="rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 text-xs">
                 <div className="grid grid-cols-3 gap-3 font-semibold">
-                  <div className="text-[#15803D]">Successfully Imported: {importResult.importedCount}</div>
-                  <div className="text-[#B91C1C]">Failed Imports: {importResult.failedCount}</div>
-                  <div className="text-[#B45309]">Duplicate Records: {importResult.duplicateCount}</div>
+                  <div className="text-[#3D6B4F]">Successfully Imported: {importResult.importedCount}</div>
+                  <div className="text-[#A34B45]">Failed Imports: {importResult.failedCount}</div>
+                  <div className="text-[#9E6E2E]">Duplicate Records: {importResult.duplicateCount}</div>
                 </div>
                 {importResult.errors.length > 0 && (
-                  <ul className="mt-2 space-y-1 text-[#64748B]">
+                  <ul className="mt-2 space-y-1 text-[#77736C]">
                     {importResult.errors.map((e, i) => (
                       <li key={i}>• {e}</li>
                     ))}

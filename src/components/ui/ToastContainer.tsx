@@ -20,16 +20,16 @@ export function ToastContainer({
       {toasts.map((t) => {
         const style =
           t.type === 'error'
-            ? 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
-            : 'border-[#E2E8F0] bg-white text-[#0F172A]';
+            ? 'border-[#E7C9C6] bg-[#FAF1F0] text-[#A34B45]'
+            : 'border-[#E9E3D9] bg-white text-[#252525]';
         const Icon =
           t.type === 'success' ? CheckCircle2 : t.type === 'error' ? AlertCircle : Info;
         const iconColor =
           t.type === 'success'
-            ? 'text-[#15803D]'
+            ? 'text-[#3D6B4F]'
             : t.type === 'error'
-              ? 'text-[#B91C1C]'
-              : 'text-[#3730A3]';
+              ? 'text-[#A34B45]'
+              : 'text-[#A98555]';
 
         return (
           <div
@@ -40,7 +40,7 @@ export function ToastContainer({
             <p className="flex-1 text-xs font-medium">{t.message}</p>
             <button
               onClick={() => onDismiss(t.id)}
-              className="text-[#64748B] hover:text-[#0F172A]"
+              className="text-[#77736C] hover:text-[#252525]"
               aria-label="Dismiss notification"
             >
               <X className="h-4 w-4" />

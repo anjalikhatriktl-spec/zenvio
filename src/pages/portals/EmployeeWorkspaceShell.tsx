@@ -162,8 +162,8 @@ export function EmployeeWorkspaceShell({
   }, [globalQuery, accessibleClients, state.projects, state.tasks, currentUser.id, currentUser.role]);
 
   const SidebarBody = ({ isCollapsed }: { isCollapsed: boolean }) => (
-    <div className="flex h-full flex-col border-r border-[#E2E8F0] bg-white">
-      <div className="shrink-0 border-b border-[#E2E8F0]">
+    <div className="flex h-full flex-col border-r border-[#E9E3D9] bg-white">
+      <div className="shrink-0 border-b border-[#E9E3D9]">
         <div
           className={`flex h-[56px] items-center ${
             isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
@@ -173,10 +173,10 @@ export function EmployeeWorkspaceShell({
             <ZenvioLogo size="sm" collapsed />
             {!isCollapsed && (
               <div>
-                <span className="font-display block text-[14px] font-semibold tracking-[0.14em] text-[#0F172A]">
+                <span className="font-display block text-[14px] font-semibold tracking-[0.14em] text-[#252525]">
                   ZENVIO
                 </span>
-                <span className="block text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#3730A3]">
+                <span className="block text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#A98555]">
                   Employee Workspace
                 </span>
               </div>
@@ -186,7 +186,7 @@ export function EmployeeWorkspaceShell({
             <button
               type="button"
               onClick={() => setCollapsed(true)}
-              className="hidden rounded-[5px] p-1 text-[#64748B] hover:bg-[#F8FAFC] lg:inline-flex"
+              className="hidden rounded-[5px] p-1 text-[#77736C] hover:bg-[#F6F4EF] lg:inline-flex"
               title="Collapse sidebar"
             >
               <PanelLeftClose className="h-4 w-4 stroke-[1.6]" />
@@ -195,7 +195,7 @@ export function EmployeeWorkspaceShell({
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-[5px] p-1 text-[#64748B] lg:hidden"
+            className="rounded-[5px] p-1 text-[#77736C] lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -207,26 +207,26 @@ export function EmployeeWorkspaceShell({
               type="button"
               onClick={() => setCollapsed(false)}
               title={`Assigned Client: ${activeClient.businessName}`}
-              className="mx-auto flex h-9 w-9 items-center justify-center rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A]"
+              className="mx-auto flex h-9 w-9 items-center justify-center rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] text-xs font-semibold text-[#252525]"
             >
-              <PanelLeftOpen className="h-4 w-4 text-[#64748B]" />
+              <PanelLeftOpen className="h-4 w-4 text-[#77736C]" />
             </button>
           ) : (
             <>
               <button
                 type="button"
                 onClick={() => setClientDropOpen((o) => !o)}
-                className="flex w-full items-center justify-between gap-2 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-left transition hover:border-[#D4CFC5]"
+                className="flex w-full items-center justify-between gap-2 rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1.5 text-left transition hover:border-[#D4CFC5]"
               >
                 <div className="min-w-0">
-                  <div className="text-[10px] font-medium uppercase tracking-wider text-[#64748B]">
+                  <div className="text-[10px] font-medium uppercase tracking-wider text-[#77736C]">
                     Assigned Client ({accessibleClients.length})
                   </div>
-                  <div className="truncate text-xs font-semibold text-[#0F172A]">
+                  <div className="truncate text-xs font-semibold text-[#252525]">
                     {activeClient.businessName}
                   </div>
                 </div>
-                <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#64748B]" />
+                <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#77736C]" />
               </button>
 
               {clientDropOpen && (
@@ -244,12 +244,12 @@ export function EmployeeWorkspaceShell({
                           }}
                           className={`flex w-full items-center justify-between rounded-[5px] px-2 py-1.5 text-left text-xs ${
                             active
-                              ? 'bg-[#F1F5F9] font-medium text-[#0F172A]'
-                              : 'text-[#0F172A] hover:bg-[#F8FAFC]'
+                              ? 'bg-[#EFECE5] font-medium text-[#252525]'
+                              : 'text-[#252525] hover:bg-[#F6F4EF]'
                           }`}
                         >
                           <span className="truncate">{c.businessName}</span>
-                          {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#3730A3]" />}
+                          {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#A98555]" />}
                         </button>
                       );
                     })}
@@ -280,18 +280,18 @@ export function EmployeeWorkspaceShell({
                 isCollapsed ? 'justify-center p-2' : 'gap-2.5 px-2.5 py-2 text-[12.5px]'
               } ${
                 isActive
-                  ? 'bg-[#F1F5F9] font-medium text-[#0F172A]'
-                  : 'font-normal text-[#666666] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                  ? 'bg-[#EFECE5] font-medium text-[#252525]'
+                  : 'font-normal text-[#666666] hover:bg-[#F6F4EF] hover:text-[#252525]'
               }`}
             >
               <Icon
                 className={`h-[15px] w-[15px] shrink-0 stroke-[1.6] ${
-                  isActive ? 'text-[#3730A3]' : 'text-[#64748B] group-hover:text-[#0F172A]'
+                  isActive ? 'text-[#A98555]' : 'text-[#77736C] group-hover:text-[#252525]'
                 }`}
               />
               {!isCollapsed && <span className="truncate">{item.label}</span>}
               {isCollapsed && (
-                <span className="pointer-events-none absolute left-full z-50 ml-2.5 hidden rounded-[5px] bg-[#0F172A] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white shadow-md group-hover:block">
+                <span className="pointer-events-none absolute left-full z-50 ml-2.5 hidden rounded-[5px] bg-[#252525] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white shadow-md group-hover:block">
                   {item.label}
                 </span>
               )}
@@ -300,15 +300,15 @@ export function EmployeeWorkspaceShell({
         })}
       </nav>
 
-      <div className={`shrink-0 border-t border-[#E2E8F0] ${isCollapsed ? 'p-2' : 'p-3'}`}>
+      <div className={`shrink-0 border-t border-[#E9E3D9] ${isCollapsed ? 'p-2' : 'p-3'}`}>
         <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5'}`}>
           <UserAvatar fullName={currentUser.fullName} avatarUrl={currentUser.avatarUrl} size="sm" />
           {!isCollapsed && (
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[12px] font-medium text-[#0F172A]">
+              <div className="truncate text-[12px] font-medium text-[#252525]">
                 {currentUser.fullName}
               </div>
-              <div className="truncate text-[10.5px] text-[#64748B]">{currentUser.role}</div>
+              <div className="truncate text-[10.5px] text-[#77736C]">{currentUser.role}</div>
             </div>
           )}
         </div>
@@ -316,7 +316,7 @@ export function EmployeeWorkspaceShell({
           type="button"
           onClick={onLogout}
           title="Logout"
-          className={`mt-2.5 flex w-full items-center rounded-[6px] border border-[#E2E8F0] py-1.5 text-xs font-medium text-[#B91C1C] transition hover:bg-[#FEF2F2] ${
+          className={`mt-2.5 flex w-full items-center rounded-[6px] border border-[#E9E3D9] py-1.5 text-xs font-medium text-[#A34B45] transition hover:bg-[#FAF1F0] ${
             isCollapsed ? 'justify-center px-2' : 'justify-center gap-1.5 px-3'
           }`}
         >
@@ -328,7 +328,7 @@ export function EmployeeWorkspaceShell({
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
+    <div className="flex h-screen overflow-hidden bg-[#F6F4EF]">
       <aside
         className={`hidden shrink-0 transition-[width] duration-150 lg:block ${
           collapsed ? 'w-[64px]' : 'w-[232px]'
@@ -340,7 +340,7 @@ export function EmployeeWorkspaceShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#0F172A]/30 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#252525]/30 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-50 w-[236px] max-w-[85vw]">
@@ -350,24 +350,24 @@ export function EmployeeWorkspaceShell({
       )}
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-[56px] shrink-0 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
+        <header className="flex h-[56px] shrink-0 items-center justify-between gap-3 border-b border-[#E9E3D9] bg-white px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-[6px] border border-[#E2E8F0] p-1.5 text-[#64748B] lg:hidden"
+              className="rounded-[6px] border border-[#E9E3D9] p-1.5 text-[#77736C] lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <div className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
-              <span className="truncate font-medium text-[#0F172A]">{activeClient.businessName}</span>
+            <div className="flex items-center gap-1.5 text-[11px] text-[#77736C]">
+              <span className="truncate font-medium text-[#252525]">{activeClient.businessName}</span>
               <span>/</span>
-              <span className="truncate text-[#3730A3]">{activeLabel}</span>
+              <span className="truncate text-[#A98555]">{activeLabel}</span>
             </div>
           </div>
 
           <div className="relative hidden max-w-xs flex-1 md:block">
-            <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+            <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#77736C]" />
             <input
               type="search"
               value={globalQuery}
@@ -378,7 +378,7 @@ export function EmployeeWorkspaceShell({
             {globalQuery.trim().length > 0 && (
               <div className="lux-card absolute right-0 left-0 z-50 mt-1 p-1.5 shadow-lg">
                 {searchResults.length === 0 ? (
-                  <div className="px-3 py-2 text-xs text-[#64748B]">No assigned matches found.</div>
+                  <div className="px-3 py-2 text-xs text-[#77736C]">No assigned matches found.</div>
                 ) : (
                   searchResults.map((hit) => (
                     <button
@@ -389,13 +389,13 @@ export function EmployeeWorkspaceShell({
                         onNavigate(hit.nav);
                         setGlobalQuery('');
                       }}
-                      className="flex w-full items-center justify-between gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs hover:bg-[#F8FAFC]"
+                      className="flex w-full items-center justify-between gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs hover:bg-[#F6F4EF]"
                     >
                       <div className="min-w-0">
-                        <div className="truncate font-medium text-[#0F172A]">{hit.title}</div>
-                        <div className="truncate text-[10.5px] text-[#64748B]">{hit.sub}</div>
+                        <div className="truncate font-medium text-[#252525]">{hit.title}</div>
+                        <div className="truncate text-[10.5px] text-[#77736C]">{hit.sub}</div>
                       </div>
-                      <span className="shrink-0 rounded bg-[#F1F5F9] px-1.5 py-0.5 text-[10px] font-medium text-[#64748B]">
+                      <span className="shrink-0 rounded bg-[#EFECE5] px-1.5 py-0.5 text-[10px] font-medium text-[#77736C]">
                         {hit.kind}
                       </span>
                     </button>
@@ -406,10 +406,10 @@ export function EmployeeWorkspaceShell({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden text-[11px] font-medium text-[#64748B] xl:inline">
+            <span className="hidden text-[11px] font-medium text-[#77736C] xl:inline">
               {formattedDate}
             </span>
-            <span className="hidden rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[10.5px] font-medium text-[#64748B] sm:inline-flex">
+            <span className="hidden rounded-[5px] border border-[#E9E3D9] bg-[#F6F4EF] px-2 py-1 text-[10.5px] font-medium text-[#77736C] sm:inline-flex">
               {currentUser.role}
             </span>
             <NotificationBellDrawer onNavigate={onNavigate} />
@@ -417,12 +417,12 @@ export function EmployeeWorkspaceShell({
               type="button"
               onClick={onToggleTheme}
               title="Toggle Light / Dark Mode"
-              className="rounded-[6px] border border-[#E2E8F0] bg-white p-1.5 text-[#64748B] hover:bg-[#F8FAFC]"
+              className="rounded-[6px] border border-[#E9E3D9] bg-white p-1.5 text-[#77736C] hover:bg-[#F6F4EF]"
             >
               {themeMode === 'light' ? (
                 <Moon className="h-3.5 w-3.5 stroke-[1.6]" />
               ) : (
-                <Sun className="h-3.5 w-3.5 stroke-[1.6] text-[#3730A3]" />
+                <Sun className="h-3.5 w-3.5 stroke-[1.6] text-[#A98555]" />
               )}
             </button>
             {currentUser.permissions.createPosts && (
@@ -440,9 +440,9 @@ export function EmployeeWorkspaceShell({
 
         <main className="flex flex-1 flex-col justify-between overflow-y-auto p-4 sm:p-6">
           <div className="mx-auto w-full max-w-[1440px]">{children}</div>
-          <footer className="mx-auto mt-8 flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3.5 text-[11px] text-[#64748B]">
+          <footer className="mx-auto mt-8 flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-[#E9E3D9] pt-3.5 text-[11px] text-[#77736C]">
             <div className="flex items-center gap-2">
-              <span className="font-display font-semibold tracking-[0.14em] text-[#0F172A]">
+              <span className="font-display font-semibold tracking-[0.14em] text-[#252525]">
                 ZENVIO
               </span>
               <span>•</span>

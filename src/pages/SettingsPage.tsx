@@ -411,7 +411,7 @@ export function SettingsPage({
                 type="button"
                 onClick={() => setTab(t.id)}
                 className={`inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-xs font-semibold transition ${
-                  tab === t.id ? 'bg-[#3730A3] text-white' : 'bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                  tab === t.id ? 'bg-[#A98555] text-white' : 'bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" /> {t.label}
@@ -433,7 +433,7 @@ export function SettingsPage({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Profile Details & Avatar Card */}
           <form onSubmit={saveProfile} className="lux-card space-y-5 p-6 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E9E3D9] pb-5">
               <div className="flex items-center gap-4">
                 <UserAvatar
                   fullName={fullName || auth.user.full_name}
@@ -441,10 +441,10 @@ export function SettingsPage({
                   size="lg"
                 />
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                  <h3 className="font-display text-sm font-bold text-[#252525]">
                     {auth.user.full_name}
                   </h3>
-                  <p className="text-xs text-[#64748B]">{auth.user.email}</p>
+                  <p className="text-xs text-[#77736C]">{auth.user.email}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
                     <input
                       ref={avatarInputRef}
@@ -467,7 +467,7 @@ export function SettingsPage({
                         type="button"
                         disabled={uploadingAvatar}
                         onClick={handleAvatarRemove}
-                        className="inline-flex items-center gap-1 rounded-[8px] border border-[#E2E8F0] px-2.5 py-1 text-[11px] font-medium text-[#B91C1C] hover:bg-[#B91C1C]/10"
+                        className="inline-flex items-center gap-1 rounded-[8px] border border-[#E9E3D9] px-2.5 py-1 text-[11px] font-medium text-[#A34B45] hover:bg-[#A34B45]/10"
                       >
                         <Trash2 className="h-3 w-3" /> Remove
                       </button>
@@ -475,13 +475,13 @@ export function SettingsPage({
                   </div>
                 </div>
               </div>
-              <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[11px] font-semibold text-[#3730A3]">
+              <span className="rounded-full border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-1 text-[11px] font-semibold text-[#A98555]">
                 {auth.role}
               </span>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Full Name</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Full Name</label>
               <input
                 required
                 value={fullName}
@@ -491,7 +491,7 @@ export function SettingsPage({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Job Title</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Job Title</label>
               <input
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
@@ -510,7 +510,7 @@ export function SettingsPage({
               <button
                 type="button"
                 onClick={onLogout}
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#B91C1C]/40 px-3.5 py-2 text-xs font-semibold text-[#B91C1C] transition hover:bg-[#B91C1C]/10"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#A34B45]/40 px-3.5 py-2 text-xs font-semibold text-[#A34B45] transition hover:bg-[#A34B45]/10"
               >
                 <LogOut className="h-3.5 w-3.5" /> Log Out
               </button>
@@ -521,25 +521,25 @@ export function SettingsPage({
           <div className="lux-card space-y-4 p-6 lg:col-span-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-[#3730A3]" />
-                <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                <Mail className="h-4 w-4 text-[#A98555]" />
+                <h3 className="font-display text-sm font-bold text-[#252525]">
                   Email &amp; Verification
                 </h3>
               </div>
               {auth.user.email_verified ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#15803D]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#15803D]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#3D6B4F]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#3D6B4F]">
                   <CheckCircle2 className="h-3 w-3" /> Verified
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#B45309]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#9A7132]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#9E6E2E]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#9A7132]">
                   <AlertCircle className="h-3 w-3" /> Unverified
                 </span>
               )}
             </div>
 
-            <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-              <div className="text-[11px] text-[#64748B]">Account Email Address</div>
-              <div className="mt-0.5 font-medium text-[#0F172A]">{auth.user.email}</div>
+            <div className="rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-3.5">
+              <div className="text-[11px] text-[#77736C]">Account Email Address</div>
+              <div className="mt-0.5 font-medium text-[#252525]">{auth.user.email}</div>
             </div>
 
             {!auth.user.email_verified && !verifyOpen && (
@@ -556,18 +556,18 @@ export function SettingsPage({
             {verifyOpen && (
               <form
                 onSubmit={handleConfirmEmailVerification}
-                className="space-y-3 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
+                className="space-y-3 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-3.5"
               >
                 {verifyPreviewCode && (
-                  <div className="flex items-center justify-between rounded-[8px] border border-[#3730A3]/30 bg-white px-3 py-2 text-xs">
-                    <span className="text-[#64748B]">
+                  <div className="flex items-center justify-between rounded-[8px] border border-[#A98555]/30 bg-white px-3 py-2 text-xs">
+                    <span className="text-[#77736C]">
                       Local verification code:{' '}
-                      <strong className="font-mono text-[#3730A3]">{verifyPreviewCode}</strong>
+                      <strong className="font-mono text-[#A98555]">{verifyPreviewCode}</strong>
                     </span>
                     <button
                       type="button"
                       onClick={() => setVerifyCode(verifyPreviewCode)}
-                      className="font-semibold text-[#3730A3]"
+                      className="font-semibold text-[#A98555]"
                     >
                       Fill
                     </button>
@@ -611,11 +611,11 @@ export function SettingsPage({
             ) : emailChangeStep === 'form' ? (
               <form
                 onSubmit={handleRequestEmailChange}
-                className="space-y-3 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4"
+                className="space-y-3 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-4"
               >
-                <div className="text-xs font-semibold text-[#0F172A]">Update Email Address</div>
+                <div className="text-xs font-semibold text-[#252525]">Update Email Address</div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+                  <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                     New Email Address
                   </label>
                   <input
@@ -628,7 +628,7 @@ export function SettingsPage({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-[#0F172A]">
+                  <label className="mb-1 block text-[11px] font-medium text-[#252525]">
                     Current Password
                   </label>
                   <input
@@ -656,21 +656,21 @@ export function SettingsPage({
             ) : (
               <form
                 onSubmit={handleConfirmEmailChange}
-                className="space-y-3 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4"
+                className="space-y-3 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-4"
               >
-                <div className="text-xs font-semibold text-[#0F172A]">
+                <div className="text-xs font-semibold text-[#252525]">
                   Verify New Email ({newEmail})
                 </div>
                 {emailChangePreviewCode && (
-                  <div className="flex items-center justify-between rounded-[8px] border border-[#3730A3]/30 bg-white px-3 py-2 text-xs">
-                    <span className="text-[#64748B]">
+                  <div className="flex items-center justify-between rounded-[8px] border border-[#A98555]/30 bg-white px-3 py-2 text-xs">
+                    <span className="text-[#77736C]">
                       Code:{' '}
-                      <strong className="font-mono text-[#3730A3]">{emailChangePreviewCode}</strong>
+                      <strong className="font-mono text-[#A98555]">{emailChangePreviewCode}</strong>
                     </span>
                     <button
                       type="button"
                       onClick={() => setEmailChangeCode(emailChangePreviewCode)}
-                      className="font-semibold text-[#3730A3]"
+                      className="font-semibold text-[#A98555]"
                     >
                       Fill
                     </button>
@@ -705,28 +705,28 @@ export function SettingsPage({
 
       {tab === 'workspace' && (
         <form onSubmit={saveWorkspace} className="lux-card max-w-2xl space-y-4 p-6">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">Workspace Configuration</h3>
+          <h3 className="font-display text-sm font-bold text-[#252525]">Workspace Configuration</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Workspace Name</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Workspace Name</label>
               <input required disabled={!auth.permissions.manageWorkspace} value={wsName} onChange={(e) => setWsName(e.target.value)} className="lux-input w-full px-3.5 py-2 text-sm" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Industry</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Industry</label>
               <input disabled={!auth.permissions.manageWorkspace} value={industry} onChange={(e) => setIndustry(e.target.value)} className="lux-input w-full px-3.5 py-2 text-sm" />
             </div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Monthly Post Goal</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Monthly Post Goal</label>
               <input type="number" min={1} disabled={!auth.permissions.manageWorkspace} value={monthlyGoal} onChange={(e) => setMonthlyGoal(Number(e.target.value))} className="lux-input w-full px-3.5 py-2 text-sm" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Timezone</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Timezone</label>
               <input disabled={!auth.permissions.manageWorkspace} value={timezone} onChange={(e) => setTimezone(e.target.value)} className="lux-input w-full px-3.5 py-2 text-sm" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Default AI Tone</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Default AI Tone</label>
               <select disabled={!auth.permissions.manageWorkspace} value={defaultTone} onChange={(e) => setDefaultTone(e.target.value)} className="lux-input w-full px-3 py-2 text-sm">
                 {['Professional', 'Friendly', 'Funny', 'Educational', 'Promotional', 'Conversational'].map((t) => (
                   <option key={t} value={t}>{t}</option>
@@ -744,13 +744,13 @@ export function SettingsPage({
 
       {tab === 'brand' && (
         <form onSubmit={saveBrand} className="lux-card max-w-xl space-y-4 p-6">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">Brand &amp; White-Label Reporting</h3>
+          <h3 className="font-display text-sm font-bold text-[#252525]">Brand &amp; White-Label Reporting</h3>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0F172A]">White-Label Agency Name</label>
+            <label className="mb-1 block text-xs font-medium text-[#252525]">White-Label Agency Name</label>
             <input value={whiteLabelName} onChange={(e) => setWhiteLabelName(e.target.value)} className="lux-input w-full px-3.5 py-2 text-sm" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0F172A]">Report Footer Note</label>
+            <label className="mb-1 block text-xs font-medium text-[#252525]">Report Footer Note</label>
             <input value={reportFooter} onChange={(e) => setReportFooter(e.target.value)} className="lux-input w-full px-3.5 py-2 text-sm" />
           </div>
           <button type="submit" className="lux-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs">
@@ -761,7 +761,7 @@ export function SettingsPage({
 
       {tab === 'notifications' && (
         <div className="lux-card max-w-xl space-y-4 p-6">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">Notification &amp; Reminder Preferences</h3>
+          <h3 className="font-display text-sm font-bold text-[#252525]">Notification &amp; Reminder Preferences</h3>
           <div className="space-y-2.5 text-xs">
             {[
               ['upcoming_posts', 'Upcoming scheduled post reminders'],
@@ -774,13 +774,13 @@ export function SettingsPage({
               ['expired_connections', 'Expired social OAuth connection alerts'],
               ['campaign_deadlines', 'Campaign deadline reminders'],
             ].map(([k, label]) => (
-              <label key={k} className="flex items-center justify-between rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
-                <span className="font-medium text-[#0F172A]">{label}</span>
+              <label key={k} className="flex items-center justify-between rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] px-3.5 py-2.5">
+                <span className="font-medium text-[#252525]">{label}</span>
                 <input
                   type="checkbox"
                   checked={Boolean(notifPrefs[k])}
                   onChange={(e) => setNotifPrefs((prev) => ({ ...prev, [k]: e.target.checked }))}
-                  className="h-4 w-4 accent-[#3730A3]"
+                  className="h-4 w-4 accent-[#A98555]"
                 />
               </label>
             ))}
@@ -793,25 +793,25 @@ export function SettingsPage({
 
       {tab === 'integrations' && (
         <div className="lux-card space-y-4 p-6">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">API Integrations &amp; Diagnostics</h3>
+          <h3 className="font-display text-sm font-bold text-[#252525]">API Integrations &amp; Diagnostics</h3>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
-              <div className="flex items-center justify-between font-semibold text-[#0F172A]">
+            <div className="rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 text-xs">
+              <div className="flex items-center justify-between font-semibold text-[#252525]">
                 <span>Gemini AI Server Integration</span>
-                <span className="rounded bg-[#F1F5F9] px-2 py-0.5 text-[10px]">
+                <span className="rounded bg-[#EFECE5] px-2 py-0.5 text-[10px]">
                   {systemStatus?.geminiConfigured ? 'GEMINI_API_KEY Active' : 'Smart Studio Fallback'}
                 </span>
               </div>
-              <p className="mt-2 text-[#64748B]">
+              <p className="mt-2 text-[#77736C]">
                 Keys remain server-side only in <code className="font-mono">.env</code>. Model: <code className="font-mono">{systemStatus?.geminiModel || 'gemini-2.5-flash'}</code>.
               </p>
             </div>
-            <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
-              <div className="flex items-center justify-between font-semibold text-[#0F172A]">
+            <div className="rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 text-xs">
+              <div className="flex items-center justify-between font-semibold text-[#252525]">
                 <span>Database Engine</span>
-                <span className="rounded bg-[#15803D]/15 px-2 py-0.5 text-[10px] text-[#15803D]">Connected</span>
+                <span className="rounded bg-[#3D6B4F]/15 px-2 py-0.5 text-[10px] text-[#3D6B4F]">Connected</span>
               </div>
-              <p className="mt-2 text-[#64748B]">{systemStatus?.databaseEngine || 'SQLite local persistence'}</p>
+              <p className="mt-2 text-[#77736C]">{systemStatus?.databaseEngine || 'SQLite local persistence'}</p>
             </div>
           </div>
         </div>
@@ -821,11 +821,11 @@ export function SettingsPage({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <form onSubmit={handleChangePassword} className="lux-card space-y-4 p-6 lg:col-span-6">
             <div className="flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-[#3730A3]" />
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">Change Password</h3>
+              <KeyRound className="h-4 w-4 text-[#A98555]" />
+              <h3 className="font-display text-sm font-bold text-[#252525]">Change Password</h3>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">
+              <label className="mb-1 block text-xs font-medium text-[#252525]">
                 Current Password
               </label>
               <div className="relative">
@@ -839,14 +839,14 @@ export function SettingsPage({
                 <button
                   type="button"
                   onClick={() => setShowCurrentPw((s) => !s)}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[#64748B]"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[#77736C]"
                 >
                   {showCurrentPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">New Password</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">New Password</label>
               <div className="relative">
                 <input
                   type={showNewPw ? 'text' : 'password'}
@@ -858,7 +858,7 @@ export function SettingsPage({
                 <button
                   type="button"
                   onClick={() => setShowNewPw((s) => !s)}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[#64748B]"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[#77736C]"
                 >
                   {showNewPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -866,7 +866,7 @@ export function SettingsPage({
               <PasswordStrengthMeter password={newPassword} />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">
+              <label className="mb-1 block text-xs font-medium text-[#252525]">
                 Confirm New Password
               </label>
               <div className="relative">
@@ -880,7 +880,7 @@ export function SettingsPage({
                 <button
                   type="button"
                   onClick={() => setShowConfirmPw((s) => !s)}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[#64748B]"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[#77736C]"
                 >
                   {showConfirmPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -893,13 +893,13 @@ export function SettingsPage({
 
           <div className="space-y-6 lg:col-span-6">
             <form onSubmit={saveProfile} className="lux-card space-y-4 p-6">
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">Security Controls</h3>
-              <label className="flex items-center justify-between rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
+              <h3 className="font-display text-sm font-bold text-[#252525]">Security Controls</h3>
+              <label className="flex items-center justify-between rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 text-xs">
                 <div>
-                  <div className="font-semibold text-[#0F172A]">
+                  <div className="font-semibold text-[#252525]">
                     Two-Factor Authentication Preference
                   </div>
-                  <div className="text-[#64748B]">
+                  <div className="text-[#77736C]">
                     Require verification step for sensitive workspace actions
                   </div>
                 </div>
@@ -907,10 +907,10 @@ export function SettingsPage({
                   type="checkbox"
                   checked={twoFactor}
                   onChange={(e) => setTwoFactor(e.target.checked)}
-                  className="h-4 w-4 accent-[#3730A3]"
+                  className="h-4 w-4 accent-[#A98555]"
                 />
               </label>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#77736C]">
                 Passwords are hashed using Node.js <code className="font-mono">scrypt</code> with
                 per-user salts, and sessions use revocable HttpOnly cookies.
               </p>
@@ -921,7 +921,7 @@ export function SettingsPage({
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#B91C1C]/40 px-3.5 py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#B91C1C]/10"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#A34B45]/40 px-3.5 py-2 text-xs font-semibold text-[#A34B45] hover:bg-[#A34B45]/10"
                 >
                   <LogOut className="h-3.5 w-3.5" /> Log Out
                 </button>
@@ -930,28 +930,28 @@ export function SettingsPage({
 
             <div className="lux-card space-y-3 p-6">
               <div className="flex items-center gap-2">
-                <Monitor className="h-4 w-4 text-[#3730A3]" />
-                <h3 className="font-display text-sm font-bold text-[#0F172A]">Active Sessions</h3>
+                <Monitor className="h-4 w-4 text-[#A98555]" />
+                <h3 className="font-display text-sm font-bold text-[#252525]">Active Sessions</h3>
               </div>
               <div className="space-y-2">
                 {sessions.length === 0 ? (
-                  <p className="text-xs text-[#64748B]">Current session active.</p>
+                  <p className="text-xs text-[#77736C]">Current session active.</p>
                 ) : (
                   sessions.map((s) => (
                     <div
                       key={s.id}
-                      className="flex items-center justify-between gap-3 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs"
+                      className="flex items-center justify-between gap-3 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] px-3.5 py-2.5 text-xs"
                     >
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 font-semibold text-[#0F172A]">
+                        <div className="flex items-center gap-2 font-semibold text-[#252525]">
                           <span className="truncate">{s.user_agent || 'Browser Session'}</span>
                           {s.isCurrent && (
-                            <span className="rounded bg-[#15803D]/15 px-1.5 py-0.5 text-[10px] text-[#15803D]">
+                            <span className="rounded bg-[#3D6B4F]/15 px-1.5 py-0.5 text-[10px] text-[#3D6B4F]">
                               Current
                             </span>
                           )}
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#64748B]">
+                        <div className="mt-0.5 text-[11px] text-[#77736C]">
                           {s.remember_me ? 'Remember Me (30d)' : 'Browser Session'} • Started{' '}
                           {s.created_at}
                         </div>
@@ -960,7 +960,7 @@ export function SettingsPage({
                         <button
                           type="button"
                           onClick={() => handleRevokeSession(s.token_jti)}
-                          className="shrink-0 rounded-[8px] border border-[#E2E8F0] px-2.5 py-1 text-[11px] font-medium text-[#B91C1C] hover:bg-[#B91C1C]/10"
+                          className="shrink-0 rounded-[8px] border border-[#E9E3D9] px-2.5 py-1 text-[11px] font-medium text-[#A34B45] hover:bg-[#A34B45]/10"
                         >
                           Revoke
                         </button>
@@ -976,8 +976,8 @@ export function SettingsPage({
 
       {tab === 'theme' && (
         <div className="lux-card max-w-xl space-y-4 p-6">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">Appearance &amp; Theme</h3>
-          <p className="text-xs text-[#64748B]">
+          <h3 className="font-display text-sm font-bold text-[#252525]">Appearance &amp; Theme</h3>
+          <p className="text-xs text-[#77736C]">
             Elegant Minimal Luxury (Warm Ivory &amp; Muted Bronze) is the default experience. Switch between Light and Dark Luxury modes anytime.
           </p>
           <div className="grid grid-cols-2 gap-4">
@@ -985,26 +985,26 @@ export function SettingsPage({
               type="button"
               onClick={() => onSetTheme('light')}
               className={`flex items-center gap-3 rounded-[12px] border p-4 text-left transition ${
-                themeMode === 'light' ? 'border-[#3730A3] bg-[#F8FAFC]' : 'border-[#E2E8F0] bg-white'
+                themeMode === 'light' ? 'border-[#A98555] bg-[#F6F4EF]' : 'border-[#E9E3D9] bg-white'
               }`}
             >
-              <Sun className="h-5 w-5 text-[#3730A3]" />
+              <Sun className="h-5 w-5 text-[#A98555]" />
               <div>
-                <div className="text-xs font-bold text-[#0F172A]">Light Luxury (Default)</div>
-                <div className="text-[11px] text-[#64748B]">Warm Ivory #F8FAFC</div>
+                <div className="text-xs font-bold text-[#252525]">Light Luxury (Default)</div>
+                <div className="text-[11px] text-[#77736C]">Warm Ivory #F6F4EF</div>
               </div>
             </button>
             <button
               type="button"
               onClick={() => onSetTheme('dark')}
               className={`flex items-center gap-3 rounded-[12px] border p-4 text-left transition ${
-                themeMode === 'dark' ? 'border-[#3730A3] bg-[#24221E]' : 'border-[#E2E8F0] bg-white'
+                themeMode === 'dark' ? 'border-[#A98555] bg-[#24221E]' : 'border-[#E9E3D9] bg-white'
               }`}
             >
-              <Moon className="h-5 w-5 text-[#3730A3]" />
+              <Moon className="h-5 w-5 text-[#A98555]" />
               <div>
-                <div className="text-xs font-bold text-[#0F172A]">Dark Luxury</div>
-                <div className="text-[11px] text-[#64748B]">Obsidian Charcoal</div>
+                <div className="text-xs font-bold text-[#252525]">Dark Luxury</div>
+                <div className="text-[11px] text-[#77736C]">Obsidian Charcoal</div>
               </div>
             </button>
           </div>
@@ -1015,7 +1015,7 @@ export function SettingsPage({
 
       {tab === 'billing' && (
         <div className="lux-card max-w-2xl space-y-4 p-6">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">Billing &amp; Subscription</h3>
+          <h3 className="font-display text-sm font-bold text-[#252525]">Billing &amp; Subscription</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {[
               { tier: 'Starter Solo', price: '$19/mo', desc: '1 Workspace, 5 Social Channels' },
@@ -1025,12 +1025,12 @@ export function SettingsPage({
               <div
                 key={p.tier}
                 className={`rounded-[11px] border p-4 ${
-                  planTier === p.tier ? 'border-[#3730A3] bg-[#F8FAFC]' : 'border-[#E2E8F0] bg-white'
+                  planTier === p.tier ? 'border-[#A98555] bg-[#F6F4EF]' : 'border-[#E9E3D9] bg-white'
                 }`}
               >
-                <div className="text-xs font-bold text-[#0F172A]">{p.tier}</div>
-                <div className="mt-1 font-display text-lg font-bold text-[#3730A3]">{p.price}</div>
-                <p className="mt-1 text-[11px] text-[#64748B]">{p.desc}</p>
+                <div className="text-xs font-bold text-[#252525]">{p.tier}</div>
+                <div className="mt-1 font-display text-lg font-bold text-[#A98555]">{p.price}</div>
+                <p className="mt-1 text-[11px] text-[#77736C]">{p.desc}</p>
                 <button
                   type="button"
                   onClick={() => {

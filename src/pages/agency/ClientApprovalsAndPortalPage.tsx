@@ -69,7 +69,7 @@ export function ClientApprovalsView({
         subtitle="Review content drafts, track revision timestamps, or preview inside the isolated Client Portal."
         actions={
           <>
-            <div className="flex rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+            <div className="flex rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5 text-xs">
               {(['Pending', 'All'] as const).map((f) => (
                 <button
                   key={f}
@@ -79,7 +79,7 @@ export function ClientApprovalsView({
                     setPage(1);
                   }}
                   className={`rounded-[5px] px-3 py-1 font-medium ${
-                    filter === f ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                    filter === f ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
                   }`}
                 >
                   {f === 'Pending' ? 'Pending Review' : 'All Posts'}
@@ -91,14 +91,14 @@ export function ClientApprovalsView({
               onClick={() => enterClientPortal(activeClient.id)}
               className="lux-btn-secondary inline-flex items-center gap-1.5 text-xs"
             >
-              <ExternalLink className="h-3.5 w-3.5 text-[#3730A3]" /> Client Portal View
+              <ExternalLink className="h-3.5 w-3.5 text-[#A98555]" /> Client Portal View
             </button>
           </>
         }
       />
 
       <div className="relative max-w-xs">
-        <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+        <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#77736C]" />
         <input
           value={search}
           onChange={(e) => {
@@ -122,13 +122,13 @@ export function ClientApprovalsView({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-[#0F172A]">{post.title}</span>
+                    <span className="text-sm font-semibold text-[#252525]">{post.title}</span>
                     <StatusBadge label={post.status} />
-                    <span className="text-[11px] text-[#64748B]">
+                    <span className="text-[11px] text-[#77736C]">
                       {post.platform} • {post.contentType} • {post.scheduledDate || 'Unscheduled'} • Updated {post.updatedAt}
                     </span>
                   </div>
-                  <p className="mt-2 whitespace-pre-line rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-[#0F172A]">
+                  <p className="mt-2 whitespace-pre-line rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs text-[#252525]">
                     {post.caption}
                   </p>
                 </div>
@@ -145,14 +145,14 @@ export function ClientApprovalsView({
                     <button
                       type="button"
                       onClick={() => decide(post, 'Changes Requested')}
-                      className="inline-flex items-center gap-1 rounded-[7px] border border-[#B45309]/45 bg-[#B45309]/15 px-3 py-1.5 text-xs font-semibold text-[#312E81]"
+                      className="inline-flex items-center gap-1 rounded-[7px] border border-[#9E6E2E]/45 bg-[#9E6E2E]/15 px-3 py-1.5 text-xs font-semibold text-[#8F6D40]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" /> Request Changes
                     </button>
                     <button
                       type="button"
                       onClick={() => decide(post, 'Rejected')}
-                      className="inline-flex items-center gap-1 rounded-[7px] border border-[#B91C1C]/45 bg-[#B91C1C]/15 px-3 py-1.5 text-xs font-semibold text-[#B91C1C]"
+                      className="inline-flex items-center gap-1 rounded-[7px] border border-[#A34B45]/45 bg-[#A34B45]/15 px-3 py-1.5 text-xs font-semibold text-[#A34B45]"
                     >
                       <XCircle className="h-3.5 w-3.5" /> Reject
                     </button>
@@ -162,18 +162,18 @@ export function ClientApprovalsView({
 
               {/* Comments & Revision History */}
               {post.comments.length > 0 && (
-                <div className="space-y-1.5 border-t border-[#E2E8F0] pt-2.5">
-                  <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <div className="space-y-1.5 border-t border-[#E9E3D9] pt-2.5">
+                  <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#77736C]">
                     Revision &amp; Comment History
                   </div>
                   {post.comments.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between gap-2 rounded bg-[#F8FAFC] px-3 py-1.5 text-xs">
+                    <div key={c.id} className="flex items-center justify-between gap-2 rounded bg-[#F6F4EF] px-3 py-1.5 text-xs">
                       <div>
-                        <strong className="text-[#0F172A]">{c.authorName}</strong>{' '}
-                        <span className="text-[11px] text-[#3730A3]">({c.decision})</span>:{' '}
-                        <span className="text-[#64748B]">{c.comment}</span>
+                        <strong className="text-[#252525]">{c.authorName}</strong>{' '}
+                        <span className="text-[11px] text-[#A98555]">({c.decision})</span>:{' '}
+                        <span className="text-[#77736C]">{c.comment}</span>
                       </div>
-                      <span className="shrink-0 text-[10px] text-[#64748B]">{c.createdAt}</span>
+                      <span className="shrink-0 text-[10px] text-[#77736C]">{c.createdAt}</span>
                     </div>
                   ))}
                 </div>
@@ -268,25 +268,25 @@ export function SeparateClientPortal({
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      <header className="border-b border-[#E2E8F0] bg-white px-4 py-3.5 sm:px-8">
+    <div className="min-h-screen bg-[#F6F4EF] text-[#252525]">
+      <header className="border-b border-[#E9E3D9] bg-white px-4 py-3.5 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[7px] bg-[#0F172A] text-xs font-semibold text-[#3730A3]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[7px] bg-[#252525] text-xs font-semibold text-[#A98555]">
               {activeClient.businessName.slice(0, 2).toUpperCase()}
             </div>
             <div>
-              <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3730A3]">
+              <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A98555]">
                 ZENVIO Client Portal • Private Workspace
               </div>
-              <h1 className="font-display text-base font-semibold text-[#0F172A]">
+              <h1 className="font-display text-base font-semibold text-[#252525]">
                 {activeClient.businessName}
               </h1>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex flex-wrap rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+            <div className="flex flex-wrap rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5 text-xs">
               {(
                 [
                   ['approvals', 'Approvals'],
@@ -302,7 +302,7 @@ export function SeparateClientPortal({
                   type="button"
                   onClick={() => setTab(id)}
                   className={`rounded-[6px] px-2.5 py-1.5 font-semibold ${
-                    tab === id ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                    tab === id ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
                   }`}
                 >
                   {label}
@@ -330,12 +330,12 @@ export function SeparateClientPortal({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-[#0F172A]">{post.title}</span>
-                      <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[10.5px] font-semibold">
+                      <span className="text-sm font-bold text-[#252525]">{post.title}</span>
+                      <span className="rounded bg-[#F5F0E7] px-2 py-0.5 text-[10.5px] font-semibold">
                         {post.status}
                       </span>
                     </div>
-                    <div className="mt-0.5 text-xs text-[#64748B]">
+                    <div className="mt-0.5 text-xs text-[#77736C]">
                       {post.platform} • {post.contentType} • Target Date:{' '}
                       {post.scheduledDate || 'Unscheduled'}
                     </div>
@@ -357,7 +357,7 @@ export function SeparateClientPortal({
                         reviewPost(post.id, 'Changes Requested', feedback[post.id] || '');
                         notify('info', `Requested changes on "${post.title}"`);
                       }}
-                      className="inline-flex items-center gap-1 rounded-[7px] border border-[#B45309]/45 bg-[#B45309]/15 px-3 py-1.5 text-xs font-semibold text-[#312E81]"
+                      className="inline-flex items-center gap-1 rounded-[7px] border border-[#9E6E2E]/45 bg-[#9E6E2E]/15 px-3 py-1.5 text-xs font-semibold text-[#8F6D40]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" /> Request Changes
                     </button>
@@ -367,24 +367,24 @@ export function SeparateClientPortal({
                         reviewPost(post.id, 'Rejected', feedback[post.id] || '');
                         notify('info', `Rejected "${post.title}"`);
                       }}
-                      className="inline-flex items-center gap-1 rounded-[7px] border border-[#B91C1C]/45 bg-[#B91C1C]/15 px-3 py-1.5 text-xs font-semibold text-[#B91C1C]"
+                      className="inline-flex items-center gap-1 rounded-[7px] border border-[#A34B45]/45 bg-[#A34B45]/15 px-3 py-1.5 text-xs font-semibold text-[#A34B45]"
                     >
                       <XCircle className="h-3.5 w-3.5" /> Reject
                     </button>
                   </div>
                 </div>
 
-                <p className="whitespace-pre-line rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs text-[#0F172A]">
+                <p className="whitespace-pre-line rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3.5 text-xs text-[#252525]">
                   {post.caption}
                 </p>
 
                 {post.comments.length > 0 && (
-                  <div className="space-y-1 border-t border-[#E2E8F0] pt-2">
+                  <div className="space-y-1 border-t border-[#E9E3D9] pt-2">
                     {post.comments.map((c) => (
-                      <div key={c.id} className="flex items-center justify-between gap-2 text-xs text-[#64748B]">
+                      <div key={c.id} className="flex items-center justify-between gap-2 text-xs text-[#77736C]">
                         <div>
-                          <strong className="text-[#0F172A]">{c.authorName}</strong>{' '}
-                          <span className="text-[#3730A3]">({c.decision})</span>: {c.comment}
+                          <strong className="text-[#252525]">{c.authorName}</strong>{' '}
+                          <span className="text-[#A98555]">({c.decision})</span>: {c.comment}
                         </div>
                         <span className="shrink-0 text-[10px]">{c.createdAt}</span>
                       </div>
@@ -420,8 +420,8 @@ export function SeparateClientPortal({
         {tab === 'calendar' && (
           <div className="lux-card space-y-4 p-5">
             <div className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-[#3730A3]" />
-              <h2 className="font-display text-sm font-bold text-[#0F172A]">
+              <CalendarDays className="h-4 w-4 text-[#A98555]" />
+              <h2 className="font-display text-sm font-bold text-[#252525]">
                 Scheduled &amp; Published Content Calendar
               </h2>
             </div>
@@ -442,11 +442,11 @@ export function SeparateClientPortal({
                       <td className="text-xs">
                         {p.scheduledDate || 'TBD'} • {p.scheduledTime}
                       </td>
-                      <td className="font-semibold text-[#0F172A]">{p.title}</td>
+                      <td className="font-semibold text-[#252525]">{p.title}</td>
                       <td className="text-xs">{p.platform}</td>
-                      <td className="text-xs text-[#64748B]">{p.contentType}</td>
+                      <td className="text-xs text-[#77736C]">{p.contentType}</td>
                       <td>
-                        <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[10.5px] font-semibold">
+                        <span className="rounded bg-[#F5F0E7] px-2 py-0.5 text-[10.5px] font-semibold">
                           {p.status}
                         </span>
                       </td>
@@ -460,20 +460,20 @@ export function SeparateClientPortal({
 
         {tab === 'files' && (
           <div className="lux-card space-y-4 p-5">
-            <h2 className="font-display text-sm font-bold text-[#0F172A]">
+            <h2 className="font-display text-sm font-bold text-[#252525]">
               {activeClient.businessName} — Shared Files &amp; Media ({activeClientMedia.length})
             </h2>
             {activeClientMedia.length === 0 ? (
-              <p className="text-xs text-[#64748B]">No files shared for {activeClient.businessName} yet.</p>
+              <p className="text-xs text-[#77736C]">No files shared for {activeClient.businessName} yet.</p>
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {activeClientMedia.map((m) => (
-                  <div key={m.id} className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
+                  <div key={m.id} className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs">
                     {m.kind === 'image' && m.url ? (
                       <img src={m.url} alt={m.name} className="mb-2 h-28 w-full rounded object-cover" />
                     ) : null}
-                    <div className="font-semibold text-[#0F172A]">{m.name}</div>
-                    <div className="mt-0.5 text-[11px] text-[#64748B]">
+                    <div className="font-semibold text-[#252525]">{m.name}</div>
+                    <div className="mt-0.5 text-[11px] text-[#77736C]">
                       {m.folder} • {m.sizeLabel} • Uploaded {m.createdAt}
                     </div>
                   </div>
@@ -486,33 +486,33 @@ export function SeparateClientPortal({
         {tab === 'conversations' && (
           <div className="lux-card space-y-4 p-5">
             <div>
-              <h2 className="font-display text-sm font-bold text-[#0F172A]">
+              <h2 className="font-display text-sm font-bold text-[#252525]">
                 Agency–Client Conversations ({activeClient.businessName})
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#77736C]">
                 Only client-shared threads are visible here; internal agency notes stay strictly private.
               </p>
             </div>
             {clientVisibleThreads.length === 0 ? (
-              <p className="text-xs text-[#64748B]">No client conversation threads yet.</p>
+              <p className="text-xs text-[#77736C]">No client conversation threads yet.</p>
             ) : (
               <div className="space-y-4">
                 {clientVisibleThreads.map((th) => (
-                  <div key={th.id} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
+                  <div key={th.id} className="rounded-xl border border-[#E9E3D9] bg-[#F6F4EF] p-4 space-y-3">
                     <div className="flex items-center justify-between text-xs">
-                      <strong className="text-[#0F172A]">{th.title}</strong>
-                      <span className="text-[10.5px] text-[#64748B]">Updated {th.updatedAt}</span>
+                      <strong className="text-[#252525]">{th.title}</strong>
+                      <span className="text-[10.5px] text-[#77736C]">Updated {th.updatedAt}</span>
                     </div>
                     <div className="space-y-2">
                       {th.messages
                         .filter((m) => m.visibility === 'Client Visible')
                         .map((m) => (
-                          <div key={m.id} className="rounded-lg border border-[#E2E8F0] bg-white p-2.5 text-xs">
-                            <div className="flex justify-between text-[10.5px] text-[#64748B]">
-                              <strong className="text-[#0F172A]">{m.senderName} ({m.senderRole})</strong>
+                          <div key={m.id} className="rounded-lg border border-[#E9E3D9] bg-white p-2.5 text-xs">
+                            <div className="flex justify-between text-[10.5px] text-[#77736C]">
+                              <strong className="text-[#252525]">{m.senderName} ({m.senderRole})</strong>
                               <span>{m.createdAt}</span>
                             </div>
-                            <p className="mt-1 text-[#0F172A]">{m.body}</p>
+                            <p className="mt-1 text-[#252525]">{m.body}</p>
                           </div>
                         ))}
                     </div>
@@ -546,15 +546,15 @@ export function SeparateClientPortal({
         {tab === 'invoices' && (
           <div className="lux-card space-y-4 p-5">
             <div>
-              <h2 className="font-display text-sm font-bold text-[#0F172A]">
+              <h2 className="font-display text-sm font-bold text-[#252525]">
                 Billing &amp; Retainer Invoices (Sample Data)
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#77736C]">
                 Private billing records scoped exclusively to {activeClient.businessName}.
               </p>
             </div>
             {activeClientInvoices.length === 0 ? (
-              <p className="text-xs text-[#64748B]">No sample invoices issued yet.</p>
+              <p className="text-xs text-[#77736C]">No sample invoices issued yet.</p>
             ) : (
               <div className="lux-table-wrap">
                 <table className="lux-table">
@@ -570,12 +570,12 @@ export function SeparateClientPortal({
                   <tbody>
                     {activeClientInvoices.map((inv) => (
                       <tr key={inv.id}>
-                        <td className="font-mono font-semibold text-[#0F172A]">{inv.invoiceNumber}</td>
+                        <td className="font-mono font-semibold text-[#252525]">{inv.invoiceNumber}</td>
                         <td className="text-xs">{inv.retainerLabel}</td>
-                        <td className="text-xs text-[#64748B]">{inv.dueDate}</td>
+                        <td className="text-xs text-[#77736C]">{inv.dueDate}</td>
                         <td className="text-xs font-bold">₹{inv.totalAmount.toLocaleString()}</td>
                         <td>
-                          <span className="rounded bg-[#F1F5F9] px-2 py-0.5 text-[10.5px] font-semibold">
+                          <span className="rounded bg-[#EFECE5] px-2 py-0.5 text-[10.5px] font-semibold">
                             {inv.status}
                           </span>
                         </td>
@@ -592,10 +592,10 @@ export function SeparateClientPortal({
           <div className="lux-card space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-sm font-bold text-[#0F172A]">
+                <h2 className="font-display text-sm font-bold text-[#252525]">
                   {activeClient.businessName} — Monthly Performance Report (Sample Data)
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#77736C]">
                   Preview &amp; download monthly progress until external OAuth insights are connected.
                 </p>
               </div>
@@ -617,31 +617,31 @@ export function SeparateClientPortal({
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 text-xs">
-              <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="text-[#64748B]">Posts Published</div>
+              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="text-[#77736C]">Posts Published</div>
                 <div className="text-lg font-bold">{analytics.postsPublished}</div>
               </div>
-              <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="text-[#64748B]">Total Reach</div>
+              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="text-[#77736C]">Total Reach</div>
                 <div className="text-lg font-bold">{analytics.totalReach.toLocaleString()}</div>
               </div>
-              <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="text-[#64748B]">Engagement</div>
+              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="text-[#77736C]">Engagement</div>
                 <div className="text-lg font-bold">{analytics.engagement.toLocaleString()}</div>
               </div>
-              <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="text-[#64748B]">Follower Growth</div>
+              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="text-[#77736C]">Follower Growth</div>
                 <div className="text-lg font-bold">+{analytics.followerGrowth}</div>
               </div>
-              <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="text-[#64748B]">Monthly Goal</div>
-                <div className="text-lg font-bold text-[#3730A3]">
+              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="text-[#77736C]">Monthly Goal</div>
+                <div className="text-lg font-bold text-[#A98555]">
                   {analytics.monthlyCompletionPct}%
                 </div>
               </div>
             </div>
 
-            <div className="flex gap-2 border-t border-[#E2E8F0] pt-3">
+            <div className="flex gap-2 border-t border-[#E9E3D9] pt-3">
               <input
                 value={generalFeedback}
                 onChange={(e) => setGeneralFeedback(e.target.value)}
@@ -663,8 +663,8 @@ export function SeparateClientPortal({
           </div>
         )}
       </main>
-      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] px-4 py-4 text-[11px] text-[#64748B] sm:px-8">
-        <span className="font-display font-bold tracking-[0.16em] text-[#0F172A]">ZENVIO</span>
+      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-t border-[#E9E3D9] px-4 py-4 text-[11px] text-[#77736C] sm:px-8">
+        <span className="font-display font-bold tracking-[0.16em] text-[#252525]">ZENVIO</span>
         <span>One Platform. Total Control. • Private Client Review Portal</span>
       </footer>
     </div>

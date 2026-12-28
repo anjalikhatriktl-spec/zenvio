@@ -31,14 +31,14 @@ export function UserAvatar({
         src={avatarUrl}
         alt={fullName}
         onError={() => setImgError(true)}
-        className={`${dims} shrink-0 rounded-full border border-[#E2E8F0] object-cover`}
+        className={`${dims} shrink-0 rounded-full border border-[#E9E3D9] object-cover`}
       />
     );
   }
 
   return (
     <div
-      className={`${dims} flex shrink-0 items-center justify-center rounded-full bg-[#0F172A] font-semibold text-[#F8FAFC]`}
+      className={`${dims} flex shrink-0 items-center justify-center rounded-full bg-[#40372F] font-semibold text-[#F6F4EF]`}
     >
       {getInitials(fullName)}
     </div>

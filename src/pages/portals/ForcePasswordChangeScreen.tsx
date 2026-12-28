@@ -55,13 +55,13 @@ export function ForcePasswordChangeScreen({
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-between bg-[#F8FAFC] px-4 py-8 text-[#0F172A]">
+    <div className="flex min-h-screen flex-col items-center justify-between bg-[#F6F4EF] px-4 py-8 text-[#252525]">
       <div />
 
       <div className="w-full max-w-[460px] space-y-5">
         <div className="flex flex-col items-center text-center">
           <ZenvioLogo size="lg" showTagline />
-          <div className="mt-4 inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#3730A3]">
+          <div className="mt-4 inline-flex items-center gap-1.5 rounded-[5px] border border-[#E9E3D9] bg-white px-2.5 py-1 text-[11px] font-medium text-[#A98555]">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>First-Login Security Step</span>
           </div>
@@ -69,18 +69,18 @@ export function ForcePasswordChangeScreen({
 
         <div className="lux-card space-y-4 p-6 sm:p-7">
           <div>
-            <h1 className="font-display text-lg font-semibold text-[#0F172A]">
+            <h1 className="font-display text-lg font-semibold text-[#252525]">
               Update Temporary Password
             </h1>
-            <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-              Welcome <strong className="text-[#0F172A]">{userName}</strong> ({roleLabel}). Before accessing <span className="font-medium text-[#0F172A]">{userEmail}</span>, please replace your administrator-issued temporary password with a private password.
+            <p className="mt-1 text-xs leading-relaxed text-[#77736C]">
+              Welcome <strong className="text-[#252525]">{userName}</strong> ({roleLabel}). Before accessing <span className="font-medium text-[#252525]">{userEmail}</span>, please replace your administrator-issued temporary password with a private password.
             </p>
           </div>
 
           {error && (
             <div
               role="alert"
-              className="rounded-[6px] border border-[#EFD2D0] bg-[#FEF2F2] px-3 py-2.5 text-xs font-medium text-[#B91C1C]"
+              className="rounded-[6px] border border-[#E7C9C6] bg-[#FAF1F0] px-3 py-2.5 text-xs font-medium text-[#A34B45]"
             >
               {error}
             </div>
@@ -88,22 +88,22 @@ export function ForcePasswordChangeScreen({
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+              <label className="mb-1.5 block text-xs font-medium text-[#252525]">
                 Temporary Password
               </label>
-              <div className="flex h-[44px] w-full items-center rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] pl-3.5 pr-2 transition focus-within:border-[#3730A3] focus-within:ring-2 focus-within:ring-[#3730A3]/15">
+              <div className="flex h-[44px] w-full items-center rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] pl-3.5 pr-2 transition focus-within:border-[#A98555] focus-within:ring-2 focus-within:ring-[#A98555]/15">
                 <input
                   type={showCurrent ? 'text' : 'password'}
                   required
                   value={currentTempPw}
                   onChange={(e) => setCurrentTempPw(e.target.value)}
                   placeholder="Enter temporary password"
-                  className="h-full min-w-0 flex-1 bg-transparent text-[13.5px] leading-normal text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
+                  className="h-full min-w-0 flex-1 bg-transparent text-[13.5px] leading-normal text-[#252525] placeholder:text-[#9A958C] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrent((v) => !v)}
-                  className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-[#64748B] hover:bg-[#EEF2FF] hover:text-[#0F172A]"
+                  className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-[#77736C] hover:bg-[#F5F0E7] hover:text-[#252525]"
                 >
                   {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -111,22 +111,22 @@ export function ForcePasswordChangeScreen({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+              <label className="mb-1.5 block text-xs font-medium text-[#252525]">
                 New Private Password
               </label>
-              <div className="flex h-[44px] w-full items-center rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] pl-3.5 pr-2 transition focus-within:border-[#3730A3] focus-within:ring-2 focus-within:ring-[#3730A3]/15">
+              <div className="flex h-[44px] w-full items-center rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] pl-3.5 pr-2 transition focus-within:border-[#A98555] focus-within:ring-2 focus-within:ring-[#A98555]/15">
                 <input
                   type={showNew ? 'text' : 'password'}
                   required
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Minimum 8 characters with letters & numbers"
-                  className="h-full min-w-0 flex-1 bg-transparent text-[13.5px] leading-normal text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
+                  className="h-full min-w-0 flex-1 bg-transparent text-[13.5px] leading-normal text-[#252525] placeholder:text-[#9A958C] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNew((v) => !v)}
-                  className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-[#64748B] hover:bg-[#EEF2FF] hover:text-[#0F172A]"
+                  className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-[#77736C] hover:bg-[#F5F0E7] hover:text-[#252525]"
                 >
                   {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -137,7 +137,7 @@ export function ForcePasswordChangeScreen({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+              <label className="mb-1.5 block text-xs font-medium text-[#252525]">
                 Confirm New Password
               </label>
               <input
@@ -146,7 +146,7 @@ export function ForcePasswordChangeScreen({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter new password"
-                className="h-[44px] w-full rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[13.5px] leading-normal text-[#0F172A] placeholder:text-[#94A3B8] transition focus:border-[#3730A3] focus:ring-2 focus:ring-[#3730A3]/15 focus:outline-none"
+                className="h-[44px] w-full rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] px-3.5 text-[13.5px] leading-normal text-[#252525] placeholder:text-[#9A958C] transition focus:border-[#A98555] focus:ring-2 focus:ring-[#A98555]/15 focus:outline-none"
               />
             </div>
 
@@ -162,15 +162,15 @@ export function ForcePasswordChangeScreen({
           <button
             type="button"
             onClick={onLogout}
-            className="flex w-full items-center justify-center gap-1.5 rounded-[6px] border border-[#E2E8F0] py-2 text-xs font-medium text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+            className="flex w-full items-center justify-center gap-1.5 rounded-[6px] border border-[#E9E3D9] py-2 text-xs font-medium text-[#77736C] hover:bg-[#F6F4EF] hover:text-[#252525]"
           >
             <LogOut className="h-3.5 w-3.5" /> Cancel &amp; Return to Sign In
           </button>
         </div>
       </div>
 
-      <footer className="mt-6 text-center text-[11px] text-[#64748B]">
-        <span className="font-display font-semibold tracking-[0.14em] text-[#0F172A]">ZENVIO</span>{' '}
+      <footer className="mt-6 text-center text-[11px] text-[#77736C]">
+        <span className="font-display font-semibold tracking-[0.14em] text-[#252525]">ZENVIO</span>{' '}
         • Mandatory Security Enforcement (Mock Prototype)
       </footer>
     </div>

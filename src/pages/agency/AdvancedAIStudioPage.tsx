@@ -235,16 +235,16 @@ export function AdvancedAIStudioPage({
   return (
     <div className="space-y-5">
       {/* Honest Demo Notice + Client AI Memory Bar */}
-      <div className="lux-card flex flex-wrap items-center justify-between gap-3 border-[#B45309]/40 bg-[#EEF2FF] px-4 py-3 text-xs">
+      <div className="lux-card flex flex-wrap items-center justify-between gap-3 border-[#9E6E2E]/40 bg-[#F5F0E7] px-4 py-3 text-xs">
         <div className="flex items-start gap-2">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#3730A3]" />
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#A98555]" />
           <div>
-            <strong className="text-[#0F172A]">
+            <strong className="text-[#252525]">
               {aiConfigured
                 ? 'Live Google Gemini AI Studio Connected:'
                 : 'Local Demo AI & Script Studio (No External AI API Connected):'}
             </strong>{' '}
-            <span className="text-[#64748B]">
+            <span className="text-[#77736C]">
               Outputs use isolated <strong>Client AI Memory</strong>{' '}
               {aiConfigured ? 'powered by server-side Google Gemini' : '+ structured prompt templates'} for{' '}
               <strong>{activeClient.businessName}</strong> only.
@@ -269,7 +269,7 @@ export function AdvancedAIStudioPage({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {(['Video & Scripts', 'Copy & Captions', 'Strategy & Research'] as const).map((cat) => (
             <div key={cat} className="space-y-1.5">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#77736C]">
                 {cat}
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -280,8 +280,8 @@ export function AdvancedAIStudioPage({
                     onClick={() => setWorkflow(w.id)}
                     className={`rounded-[7px] px-2.5 py-1.5 text-xs font-semibold transition ${
                       workflow === w.id
-                        ? 'bg-[#3730A3] text-white'
-                        : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                        ? 'bg-[#A98555] text-white'
+                        : 'border border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
                     }`}
                   >
                     {w.code}. {w.label}
@@ -297,16 +297,16 @@ export function AdvancedAIStudioPage({
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Left Inputs + Auto Client AI Memory */}
         <div className="lux-card space-y-3.5 p-5 xl:col-span-5">
-          <div className="border-b border-[#E2E8F0] pb-3">
-            <h2 className="font-display text-sm font-bold text-[#0F172A]">
+          <div className="border-b border-[#E9E3D9] pb-3">
+            <h2 className="font-display text-sm font-bold text-[#252525]">
               {activeWf.code}. {activeWf.label}
             </h2>
-            <p className="mt-0.5 text-xs text-[#64748B]">{activeWf.description}</p>
+            <p className="mt-0.5 text-xs text-[#77736C]">{activeWf.description}</p>
           </div>
 
           {/* Client-Specific AI Memory Card (Read-only auto-loaded per client) */}
-          <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[11px] text-[#64748B]">
-            <div className="font-semibold text-[#0F172A]">
+          <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-[11px] text-[#77736C]">
+            <div className="font-semibold text-[#252525]">
               Active Client Memory: {activeClient.businessName}
             </div>
             <div className="mt-1 grid grid-cols-2 gap-1">
@@ -463,11 +463,11 @@ export function AdvancedAIStudioPage({
           <div className="lux-card p-5">
             {!output ? (
               <div className="space-y-3 py-8 text-center">
-                <Sparkles className="mx-auto h-7 w-7 text-[#3730A3]" />
-                <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                <Sparkles className="mx-auto h-7 w-7 text-[#A98555]" />
+                <h3 className="font-display text-sm font-bold text-[#252525]">
                   Ready to Generate for {activeClient.businessName}
                 </h3>
-                <p className="mx-auto max-w-md text-xs text-[#64748B]">
+                <p className="mx-auto max-w-md text-xs text-[#77736C]">
                   Click <strong>Generate {activeWf.label}</strong> to build full scene-by-scene Reel
                   scripts, 15s/30s/45s/60s video ad scripts, or client-specific campaigns using only{' '}
                   {activeClient.businessName}&apos;s brand memory.
@@ -475,17 +475,17 @@ export function AdvancedAIStudioPage({
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E9E3D9] pb-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                      <h3 className="font-display text-sm font-bold text-[#252525]">
                         {output.headline}
                       </h3>
-                      <span className="rounded border border-[#C7D2FE] bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-semibold text-[#3730A3]">
+                      <span className="rounded border border-[#DFD1BA] bg-[#F5F0E7] px-2 py-0.5 text-[10px] font-semibold text-[#A98555]">
                         AI Draft Suggestion (Unsaved)
                       </span>
                     </div>
-                    <p className="text-[11px] font-medium text-[#3730A3]">{output.modeNotice}</p>
+                    <p className="text-[11px] font-medium text-[#A98555]">{output.modeNotice}</p>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     <button
@@ -501,7 +501,7 @@ export function AdvancedAIStudioPage({
                       onClick={() => copyText(editableText)}
                       className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs"
                     >
-                      {copied ? <Check className="h-3 w-3 text-[#15803D]" /> : <Copy className="h-3 w-3" />}
+                      {copied ? <Check className="h-3 w-3 text-[#3D6B4F]" /> : <Copy className="h-3 w-3" />}
                       Copy
                     </button>
                     <button
@@ -509,7 +509,7 @@ export function AdvancedAIStudioPage({
                       onClick={() => void handleSaveToClient()}
                       className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs"
                     >
-                      <BookmarkPlus className="h-3 w-3 text-[#3730A3]" /> Save
+                      <BookmarkPlus className="h-3 w-3 text-[#A98555]" /> Save
                     </button>
                     <button
                       type="button"
@@ -530,17 +530,17 @@ export function AdvancedAIStudioPage({
 
                 {/* Detailed Reel Script Scene Table */}
                 {output.reelBreakdown && (
-                  <div className="space-y-3 rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
-                    <div className="flex items-center gap-1.5 font-bold text-[#0F172A]">
-                      <Film className="h-4 w-4 text-[#3730A3]" /> Scene-by-Scene Production Sheet
+                  <div className="space-y-3 rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 text-xs">
+                    <div className="flex items-center gap-1.5 font-bold text-[#252525]">
+                      <Film className="h-4 w-4 text-[#A98555]" /> Scene-by-Scene Production Sheet
                     </div>
-                    <div className="rounded bg-white p-2.5 border border-[#E2E8F0]">
+                    <div className="rounded bg-white p-2.5 border border-[#E9E3D9]">
                       <strong>Opening Hook:</strong> {output.reelBreakdown.openingHook}
                     </div>
                     <div className="space-y-2">
                       {output.reelBreakdown.scenes.map((sc, i) => (
-                        <div key={i} className="rounded-[7px] border border-[#E2E8F0] bg-white p-3 space-y-1">
-                          <div className="font-bold text-[#3730A3]">
+                        <div key={i} className="rounded-[7px] border border-[#E9E3D9] bg-white p-3 space-y-1">
+                          <div className="font-bold text-[#A98555]">
                             Scene {i + 1} ({sc.timeRange}) — Text: &ldquo;{sc.onScreenText}&rdquo;
                           </div>
                           <div><strong>Spoken Dialogue:</strong> {sc.spokenDialogue}</div>
@@ -549,7 +549,7 @@ export function AdvancedAIStudioPage({
                         </div>
                       ))}
                     </div>
-                    <div className="text-[11px] text-[#64748B]">
+                    <div className="text-[11px] text-[#77736C]">
                       <strong>BGM:</strong> {output.reelBreakdown.bgmDirection} |{' '}
                       <strong>Subtitles:</strong> {output.reelBreakdown.subtitleSuggestions[0]}
                     </div>
@@ -558,10 +558,10 @@ export function AdvancedAIStudioPage({
 
                 {/* 15s / 30s / 45s / 60s Ad Versions Tabs */}
                 {output.adVersions && (
-                  <div className="space-y-3 rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
+                  <div className="space-y-3 rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 font-bold text-[#0F172A]">
-                        <Megaphone className="h-4 w-4 text-[#3730A3]" /> Ad Script Variations
+                      <div className="flex items-center gap-1.5 font-bold text-[#252525]">
+                        <Megaphone className="h-4 w-4 text-[#A98555]" /> Ad Script Variations
                       </div>
                       <div className="flex gap-1">
                         {(['15s', '30s', '45s', '60s'] as const).map((d) => (
@@ -571,8 +571,8 @@ export function AdvancedAIStudioPage({
                             onClick={() => setAdDurationTab(d)}
                             className={`rounded px-2.5 py-1 text-[11px] font-semibold ${
                               adDurationTab === d
-                                ? 'bg-[#3730A3] text-white'
-                                : 'border border-[#E2E8F0] bg-white text-[#64748B]'
+                                ? 'bg-[#A98555] text-white'
+                                : 'border border-[#E9E3D9] bg-white text-[#77736C]'
                             }`}
                           >
                             {d} Ad
@@ -584,7 +584,7 @@ export function AdvancedAIStudioPage({
                       const v = output.adVersions.find((x) => x.duration === adDurationTab);
                       if (!v) return null;
                       return (
-                        <div className="space-y-1.5 rounded border border-[#E2E8F0] bg-white p-3">
+                        <div className="space-y-1.5 rounded border border-[#E9E3D9] bg-white p-3">
                           <div><strong>Hook:</strong> {v.hook}</div>
                           <div><strong>Problem:</strong> {v.problem}</div>
                           <div><strong>Intro:</strong> {v.productIntro}</div>
@@ -614,18 +614,18 @@ export function AdvancedAIStudioPage({
                   ).map(([field, label, rows]) => (
                     <div
                       key={field}
-                      className={`rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 ${
+                      className={`rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 ${
                         field === 'mainScript' || field === 'voiceover' ? 'sm:col-span-2' : ''
                       }`}
                     >
                       <div className="mb-1.5 flex items-center justify-between">
-                        <label className="text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B]">
+                        <label className="text-[10.5px] font-semibold uppercase tracking-wider text-[#77736C]">
                           {label}
                         </label>
                         <button
                           type="button"
                           onClick={() => void copyText(sections[field])}
-                          className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[10px] font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+                          className="inline-flex items-center gap-1 rounded border border-[#E9E3D9] bg-white px-2 py-0.5 text-[10px] font-medium text-[#252525] hover:bg-[#EFECE5]"
                         >
                           <Copy className="h-2.5 w-2.5" /> Copy
                         </button>
@@ -644,7 +644,7 @@ export function AdvancedAIStudioPage({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  <label className="mb-1 block text-[10.5px] font-semibold uppercase tracking-wider text-[#77736C]">
                     Combined Editable Deliverable
                   </label>
                   <textarea
@@ -663,7 +663,7 @@ export function AdvancedAIStudioPage({
             <button
               type="button"
               onClick={() => setSavedOpen((o) => !o)}
-              className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+              className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-[#252525] hover:bg-[#F6F4EF]"
             >
               <span>
                 Saved AI Outputs for {activeClient.businessName} ({activeClientSavedAI.length})
@@ -671,34 +671,34 @@ export function AdvancedAIStudioPage({
               {savedOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </button>
             {savedOpen && (
-              <div className="space-y-2 border-t border-[#E2E8F0] p-4">
+              <div className="space-y-2 border-t border-[#E9E3D9] p-4">
                 {activeClientSavedAI.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs"
+                    className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[#0F172A]">
+                      <span className="font-semibold text-[#252525]">
                         {item.title} • {item.language}
                       </span>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setEditableText(item.content)}
-                          className="text-[11px] font-semibold text-[#3730A3]"
+                          className="text-[11px] font-semibold text-[#A98555]"
                         >
                           Load
                         </button>
                         <button
                           type="button"
                           onClick={() => deleteAIOutput(item.id)}
-                          className="text-[#64748B] hover:text-[#B91C1C]"
+                          className="text-[#77736C] hover:text-[#A34B45]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
-                    <p className="mt-1 line-clamp-2 text-[11px] text-[#64748B]">{item.content}</p>
+                    <p className="mt-1 line-clamp-2 text-[11px] text-[#77736C]">{item.content}</p>
                   </div>
                 ))}
               </div>

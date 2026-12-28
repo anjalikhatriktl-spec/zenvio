@@ -173,16 +173,16 @@ export function ClientPortalShell({
   }
 
   const SidebarBody = () => (
-    <div className="flex h-full flex-col border-r border-[#E2E8F0] bg-white">
-      <div className="shrink-0 border-b border-[#E2E8F0] px-4 py-3.5">
+    <div className="flex h-full flex-col border-r border-[#E9E3D9] bg-white">
+      <div className="shrink-0 border-b border-[#E9E3D9] px-4 py-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ZenvioLogo size="sm" collapsed />
             <div>
-              <span className="font-display block text-[14px] font-semibold tracking-[0.14em] text-[#0F172A]">
+              <span className="font-display block text-[14px] font-semibold tracking-[0.14em] text-[#252525]">
                 ZENVIO
               </span>
-              <span className="block text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#3730A3]">
+              <span className="block text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#A98555]">
                 Client Portal
               </span>
             </div>
@@ -190,20 +190,20 @@ export function ClientPortalShell({
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-[5px] p-1 text-[#64748B] lg:hidden"
+            className="rounded-[5px] p-1 text-[#77736C] lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-3 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2">
-          <div className="text-[10px] font-medium uppercase tracking-wider text-[#64748B]">
+        <div className="mt-3 rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-2">
+          <div className="text-[10px] font-medium uppercase tracking-wider text-[#77736C]">
             Client Workspace
           </div>
-          <div className="truncate text-xs font-semibold text-[#0F172A]">
+          <div className="truncate text-xs font-semibold text-[#252525]">
             {activeClient.businessName}
           </div>
-          <div className="truncate text-[10.5px] text-[#64748B]">{activeClient.industry}</div>
+          <div className="truncate text-[10.5px] text-[#77736C]">{activeClient.industry}</div>
         </div>
       </div>
 
@@ -218,20 +218,20 @@ export function ClientPortalShell({
               onClick={() => selectTab(item.id)}
               className={`flex w-full items-center justify-between rounded-[6px] px-2.5 py-2 text-[12.5px] transition-colors ${
                 active
-                  ? 'bg-[#F1F5F9] font-medium text-[#0F172A]'
-                  : 'font-normal text-[#666666] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                  ? 'bg-[#EFECE5] font-medium text-[#252525]'
+                  : 'font-normal text-[#666666] hover:bg-[#F6F4EF] hover:text-[#252525]'
               }`}
             >
               <span className="flex items-center gap-2.5">
                 <Icon
                   className={`h-[15px] w-[15px] stroke-[1.6] ${
-                    active ? 'text-[#3730A3]' : 'text-[#64748B]'
+                    active ? 'text-[#A98555]' : 'text-[#77736C]'
                   }`}
                 />
                 {item.label}
               </span>
               {item.id === 'approvals' && pendingApprovals.length > 0 && (
-                <span className="rounded-full bg-[#3730A3] px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums">
+                <span className="rounded-full bg-[#A98555] px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums">
                   {pendingApprovals.length}
                 </span>
               )}
@@ -240,30 +240,30 @@ export function ClientPortalShell({
         })}
       </nav>
 
-      <div className="shrink-0 space-y-2 border-t border-[#E2E8F0] p-3">
+      <div className="shrink-0 space-y-2 border-t border-[#E9E3D9] p-3">
         {isPreviewMode && (
           <button
             type="button"
             onClick={exitClientPortal}
-            className="flex w-full items-center justify-center gap-1.5 rounded-[6px] border border-[#3730A3]/40 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+            className="flex w-full items-center justify-center gap-1.5 rounded-[6px] border border-[#A98555]/40 bg-[#F6F4EF] px-2.5 py-1.5 text-xs font-medium text-[#252525] hover:bg-[#EFECE5]"
           >
-            <ArrowLeft className="h-3.5 w-3.5 text-[#3730A3]" />
+            <ArrowLeft className="h-3.5 w-3.5 text-[#A98555]" />
             Back to Agency View
           </button>
         )}
         <div className="flex items-center gap-2.5">
           <UserAvatar fullName={currentUser.fullName} avatarUrl={currentUser.avatarUrl} size="sm" />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[12px] font-medium text-[#0F172A]">
+            <div className="truncate text-[12px] font-medium text-[#252525]">
               {currentUser.fullName}
             </div>
-            <div className="truncate text-[10.5px] text-[#64748B]">{currentUser.email}</div>
+            <div className="truncate text-[10.5px] text-[#77736C]">{currentUser.email}</div>
           </div>
         </div>
         <button
           type="button"
           onClick={onLogout}
-          className="flex w-full items-center justify-center gap-1.5 rounded-[6px] border border-[#E2E8F0] py-1.5 text-xs font-medium text-[#B91C1C] hover:bg-[#FEF2F2]"
+          className="flex w-full items-center justify-center gap-1.5 rounded-[6px] border border-[#E9E3D9] py-1.5 text-xs font-medium text-[#A34B45] hover:bg-[#FAF1F0]"
         >
           <LogOut className="h-3.5 w-3.5" /> Logout
         </button>
@@ -272,7 +272,7 @@ export function ClientPortalShell({
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
+    <div className="flex h-screen overflow-hidden bg-[#F6F4EF]">
       <aside className="hidden w-[232px] shrink-0 lg:block">
         <SidebarBody />
       </aside>
@@ -280,7 +280,7 @@ export function ClientPortalShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#0F172A]/30 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#252525]/30 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-50 w-[236px] max-w-[85vw]">
@@ -290,19 +290,19 @@ export function ClientPortalShell({
       )}
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-[56px] shrink-0 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
+        <header className="flex h-[56px] shrink-0 items-center justify-between gap-3 border-b border-[#E9E3D9] bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-[6px] border border-[#E2E8F0] p-1.5 text-[#64748B] lg:hidden"
+              className="rounded-[6px] border border-[#E9E3D9] p-1.5 text-[#77736C] lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <div className="text-xs text-[#64748B]">
-              <span className="font-semibold text-[#0F172A]">{activeClient.businessName}</span>
+            <div className="text-xs text-[#77736C]">
+              <span className="font-semibold text-[#252525]">{activeClient.businessName}</span>
               <span className="mx-1.5">/</span>
-              <span className="text-[#3730A3]">
+              <span className="text-[#A98555]">
                 {CLIENT_SIDEBAR_ITEMS.find((i) => i.id === tab)?.label || 'Overview'}
               </span>
             </div>
@@ -310,20 +310,20 @@ export function ClientPortalShell({
 
           <div className="flex items-center gap-2">
             {accountManager && (
-              <span className="hidden rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] text-[#64748B] sm:inline-flex">
-                Account Lead: <strong className="ml-1 text-[#0F172A]">{accountManager.fullName}</strong>
+              <span className="hidden rounded-[5px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1 text-[11px] text-[#77736C] sm:inline-flex">
+                Account Lead: <strong className="ml-1 text-[#252525]">{accountManager.fullName}</strong>
               </span>
             )}
             <button
               type="button"
               onClick={onToggleTheme}
               title="Toggle Light / Dark Mode"
-              className="rounded-[6px] border border-[#E2E8F0] bg-white p-1.5 text-[#64748B] hover:bg-[#F8FAFC]"
+              className="rounded-[6px] border border-[#E9E3D9] bg-white p-1.5 text-[#77736C] hover:bg-[#F6F4EF]"
             >
               {themeMode === 'light' ? (
                 <Moon className="h-3.5 w-3.5 stroke-[1.6]" />
               ) : (
-                <Sun className="h-3.5 w-3.5 stroke-[1.6] text-[#3730A3]" />
+                <Sun className="h-3.5 w-3.5 stroke-[1.6] text-[#A98555]" />
               )}
             </button>
           </div>
@@ -351,7 +351,7 @@ export function ClientPortalShell({
                   }
                 />
 
-                <div className="lux-card grid grid-cols-2 divide-y divide-[#E2E8F0] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                <div className="lux-card grid grid-cols-2 divide-y divide-[#E9E3D9] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
                   {[
                     { label: 'Active Projects', value: activeClientProjects.length },
                     { label: 'Pending Approvals', value: pendingApprovals.length },
@@ -359,8 +359,8 @@ export function ClientPortalShell({
                     { label: 'Shared Files', value: activeClientMedia.length },
                   ].map((k) => (
                     <div key={k.label} className="px-4 py-3.5">
-                      <div className="text-[11px] font-medium text-[#64748B]">{k.label}</div>
-                      <div className="font-display mt-1 text-xl font-semibold text-[#0F172A] tabular-nums">
+                      <div className="text-[11px] font-medium text-[#77736C]">{k.label}</div>
+                      <div className="font-display mt-1 text-xl font-semibold text-[#252525] tabular-nums">
                         {k.value}
                       </div>
                     </div>
@@ -371,21 +371,21 @@ export function ClientPortalShell({
                   <div className="space-y-5 lg:col-span-7">
                     {/* Current Projects & Progress */}
                     <div className="lux-card overflow-hidden">
-                      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
-                        <h3 className="font-display text-sm font-semibold text-[#0F172A]">
+                      <div className="flex items-center justify-between border-b border-[#E9E3D9] px-4 py-3">
+                        <h3 className="font-display text-sm font-semibold text-[#252525]">
                           Current Projects &amp; Progress
                         </h3>
                         <button
                           type="button"
                           onClick={() => selectTab('projects')}
-                          className="text-xs font-medium text-[#3730A3] hover:underline"
+                          className="text-xs font-medium text-[#A98555] hover:underline"
                         >
                           All Projects →
                         </button>
                       </div>
-                      <div className="divide-y divide-[#E2E8F0]">
+                      <div className="divide-y divide-[#E9E3D9]">
                         {activeClientProjects.length === 0 ? (
-                          <p className="p-4 text-xs text-[#64748B]">No active projects yet.</p>
+                          <p className="p-4 text-xs text-[#77736C]">No active projects yet.</p>
                         ) : (
                           activeClientProjects.map((p) => {
                             const doneMs = p.milestones.filter((m) => m.completed).length;
@@ -395,17 +395,17 @@ export function ClientPortalShell({
                             return (
                               <div key={p.id} className="space-y-1.5 px-4 py-3 text-xs">
                                 <div className="flex items-center justify-between">
-                                  <span className="font-medium text-[#0F172A]">{p.name}</span>
+                                  <span className="font-medium text-[#252525]">{p.name}</span>
                                   <StatusBadge label={p.status} />
                                 </div>
                                 <div className="flex items-center gap-2">
-                                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F1F5F9]">
+                                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EFECE5]">
                                     <div
-                                      className="h-full rounded-full bg-[#3730A3]"
+                                      className="h-full rounded-full bg-[#A98555]"
                                       style={{ width: `${pct}%` }}
                                     />
                                   </div>
-                                  <span className="text-[11px] text-[#64748B] tabular-nums">
+                                  <span className="text-[11px] text-[#77736C] tabular-nums">
                                     {doneMs}/{p.milestones.length} milestones ({pct}%)
                                   </span>
                                 </div>
@@ -418,27 +418,27 @@ export function ClientPortalShell({
 
                     {/* Pending Content Approvals + Upcoming Deliverables */}
                     <div className="lux-card overflow-hidden">
-                      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
-                        <h3 className="font-display text-sm font-semibold text-[#0F172A]">
+                      <div className="flex items-center justify-between border-b border-[#E9E3D9] px-4 py-3">
+                        <h3 className="font-display text-sm font-semibold text-[#252525]">
                           Pending Content Approvals &amp; Upcoming Deliverables
                         </h3>
                         <button
                           type="button"
                           onClick={() => selectTab('approvals')}
-                          className="text-xs font-medium text-[#3730A3] hover:underline"
+                          className="text-xs font-medium text-[#A98555] hover:underline"
                         >
                           Open Approvals →
                         </button>
                       </div>
-                      <div className="divide-y divide-[#E2E8F0]">
+                      <div className="divide-y divide-[#E9E3D9]">
                         {activeClientPosts.slice(0, 5).map((post) => (
                           <div
                             key={post.id}
                             className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
                           >
                             <div className="min-w-0">
-                              <div className="truncate font-medium text-[#0F172A]">{post.title}</div>
-                              <div className="mt-0.5 text-[11px] text-[#64748B]">
+                              <div className="truncate font-medium text-[#252525]">{post.title}</div>
+                              <div className="mt-0.5 text-[11px] text-[#77736C]">
                                 {post.platform} • {post.contentType} • {post.scheduledDate}
                               </div>
                             </div>
@@ -453,27 +453,27 @@ export function ClientPortalShell({
                     {/* Latest Report Snapshot */}
                     <div className="lux-card space-y-3 p-4">
                       <div className="flex items-center justify-between">
-                        <h3 className="font-display text-sm font-semibold text-[#0F172A]">
+                        <h3 className="font-display text-sm font-semibold text-[#252525]">
                           Latest Performance Summary (Sample)
                         </h3>
                         <button
                           type="button"
                           onClick={() => selectTab('reports')}
-                          className="text-xs font-medium text-[#3730A3] hover:underline"
+                          className="text-xs font-medium text-[#A98555] hover:underline"
                         >
                           Full Report →
                         </button>
                       </div>
                       <div className="grid grid-cols-2 gap-2.5 text-xs">
-                        <div className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
-                          <div className="text-[11px] text-[#64748B]">Total Reach (Sample)</div>
-                          <div className="font-display mt-0.5 text-base font-semibold text-[#0F172A] tabular-nums">
+                        <div className="rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] p-2.5">
+                          <div className="text-[11px] text-[#77736C]">Total Reach (Sample)</div>
+                          <div className="font-display mt-0.5 text-base font-semibold text-[#252525] tabular-nums">
                             {analytics.totalReach.toLocaleString()}
                           </div>
                         </div>
-                        <div className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
-                          <div className="text-[11px] text-[#64748B]">Engagement (Sample)</div>
-                          <div className="font-display mt-0.5 text-base font-semibold text-[#0F172A] tabular-nums">
+                        <div className="rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] p-2.5">
+                          <div className="text-[11px] text-[#77736C]">Engagement (Sample)</div>
+                          <div className="font-display mt-0.5 text-base font-semibold text-[#252525] tabular-nums">
                             {analytics.engagement.toLocaleString()}
                           </div>
                         </div>
@@ -482,29 +482,29 @@ export function ClientPortalShell({
 
                     {/* Recent Messages */}
                     <div className="lux-card overflow-hidden">
-                      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
-                        <h3 className="font-display text-sm font-semibold text-[#0F172A]">
+                      <div className="flex items-center justify-between border-b border-[#E9E3D9] px-4 py-3">
+                        <h3 className="font-display text-sm font-semibold text-[#252525]">
                           Recent Messages
                         </h3>
                         <button
                           type="button"
                           onClick={() => selectTab('messages')}
-                          className="text-xs font-medium text-[#3730A3] hover:underline"
+                          className="text-xs font-medium text-[#A98555] hover:underline"
                         >
                           Inbox →
                         </button>
                       </div>
-                      <div className="divide-y divide-[#E2E8F0]">
+                      <div className="divide-y divide-[#E9E3D9]">
                         {clientVisibleThreads.length === 0 ? (
-                          <p className="p-4 text-xs text-[#64748B]">No client conversations yet.</p>
+                          <p className="p-4 text-xs text-[#77736C]">No client conversations yet.</p>
                         ) : (
                           clientVisibleThreads.slice(0, 3).map((th) => {
                             const last = th.messages[th.messages.length - 1];
                             return (
                               <div key={th.id} className="px-4 py-3 text-xs">
-                                <div className="font-medium text-[#0F172A]">{th.title}</div>
+                                <div className="font-medium text-[#252525]">{th.title}</div>
                                 {last && (
-                                  <div className="mt-0.5 truncate text-[11px] text-[#64748B]">
+                                  <div className="mt-0.5 truncate text-[11px] text-[#77736C]">
                                     {last.senderName}: {last.body}
                                   </div>
                                 )}
@@ -539,17 +539,17 @@ export function ClientPortalShell({
                         <div key={proj.id} className="lux-card space-y-3 p-4">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <h3 className="font-display text-sm font-semibold text-[#0F172A]">
+                              <h3 className="font-display text-sm font-semibold text-[#252525]">
                                 {proj.name}
                               </h3>
-                              <p className="mt-0.5 text-xs text-[#64748B]">{proj.description}</p>
+                              <p className="mt-0.5 text-xs text-[#77736C]">{proj.description}</p>
                             </div>
                             <StatusBadge label={proj.status} />
                           </div>
-                          <div className="text-[11px] text-[#64748B]">
-                            Lead: <strong className="text-[#0F172A]">{lead?.fullName || 'Agency'}</strong> • Due {proj.dueDate}
+                          <div className="text-[11px] text-[#77736C]">
+                            Lead: <strong className="text-[#252525]">{lead?.fullName || 'Agency'}</strong> • Due {proj.dueDate}
                           </div>
-                          <div className="space-y-1.5 border-t border-[#E2E8F0] pt-2.5">
+                          <div className="space-y-1.5 border-t border-[#E9E3D9] pt-2.5">
                             {proj.milestones.map((ms) => (
                               <div
                                 key={ms.id}
@@ -557,12 +557,12 @@ export function ClientPortalShell({
                               >
                                 <span
                                   className={
-                                    ms.completed ? 'text-[#64748B] line-through' : 'text-[#0F172A]'
+                                    ms.completed ? 'text-[#77736C] line-through' : 'text-[#252525]'
                                   }
                                 >
                                   {ms.title}
                                 </span>
-                                <span className="text-[11px] text-[#64748B] tabular-nums">
+                                <span className="text-[11px] text-[#77736C] tabular-nums">
                                   {ms.dueDate}
                                 </span>
                               </div>
@@ -597,17 +597,17 @@ export function ClientPortalShell({
                     <tbody>
                       {activeClientPosts.map((p) => (
                         <tr key={p.id}>
-                          <td className="text-xs font-medium text-[#0F172A] tabular-nums">
+                          <td className="text-xs font-medium text-[#252525] tabular-nums">
                             {p.scheduledDate} • {p.scheduledTime}
                           </td>
                           <td>
-                            <div className="font-medium text-[#0F172A]">{p.title}</div>
-                            <div className="max-w-md truncate text-[11px] text-[#64748B]">
+                            <div className="font-medium text-[#252525]">{p.title}</div>
+                            <div className="max-w-md truncate text-[11px] text-[#77736C]">
                               {p.caption}
                             </div>
                           </td>
-                          <td className="text-xs text-[#64748B]">{p.platform}</td>
-                          <td className="text-xs text-[#64748B]">{p.contentType}</td>
+                          <td className="text-xs text-[#77736C]">{p.platform}</td>
+                          <td className="text-xs text-[#77736C]">{p.contentType}</td>
                           <td>
                             <StatusBadge label={p.status} />
                           </td>
@@ -638,12 +638,12 @@ export function ClientPortalShell({
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
                             <div className="flex items-center gap-2">
-                              <h3 className="font-display text-sm font-semibold text-[#0F172A]">
+                              <h3 className="font-display text-sm font-semibold text-[#252525]">
                                 {post.title}
                               </h3>
                               <StatusBadge label={post.status} />
                             </div>
-                            <div className="mt-0.5 text-xs text-[#64748B]">
+                            <div className="mt-0.5 text-xs text-[#77736C]">
                               {post.platform} • {post.contentType} • Target {post.scheduledDate}{' '}
                               {post.scheduledTime}
                             </div>
@@ -651,13 +651,13 @@ export function ClientPortalShell({
                         </div>
 
                         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                          <div className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-[#0F172A] lg:col-span-7">
-                            <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                          <div className="rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs text-[#252525] lg:col-span-7">
+                            <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
                               Caption Preview
                             </div>
                             <p className="whitespace-pre-wrap leading-relaxed">{post.caption}</p>
                             {post.hashtags.length > 0 && (
-                              <div className="mt-2 text-[11px] text-[#3730A3]">
+                              <div className="mt-2 text-[11px] text-[#A98555]">
                                 {post.hashtags.join(' ')}
                               </div>
                             )}
@@ -665,11 +665,11 @@ export function ClientPortalShell({
 
                           <div className="space-y-2.5 lg:col-span-5">
                             {post.comments.length > 0 && (
-                              <div className="max-h-28 space-y-1.5 overflow-y-auto rounded-[6px] border border-[#E2E8F0] p-2.5 text-[11px]">
+                              <div className="max-h-28 space-y-1.5 overflow-y-auto rounded-[6px] border border-[#E9E3D9] p-2.5 text-[11px]">
                                 {post.comments.map((c) => (
                                   <div key={c.id}>
-                                    <strong className="text-[#0F172A]">{c.authorName}:</strong>{' '}
-                                    <span className="text-[#64748B]">{c.comment}</span>
+                                    <strong className="text-[#252525]">{c.authorName}:</strong>{' '}
+                                    <span className="text-[#77736C]">{c.comment}</span>
                                   </div>
                                 ))}
                               </div>
@@ -698,7 +698,7 @@ export function ClientPortalShell({
                                   setApprovalComments((p) => ({ ...p, [post.id]: '' }));
                                   notify('success', `"${post.title}" approved.`);
                                 }}
-                                className="inline-flex items-center gap-1 rounded-[6px] bg-[#15803D] px-2.5 py-1.5 text-xs font-medium text-white hover:opacity-90"
+                                className="inline-flex items-center gap-1 rounded-[6px] bg-[#3D6B4F] px-2.5 py-1.5 text-xs font-medium text-white hover:opacity-90"
                               >
                                 <CheckCircle2 className="h-3.5 w-3.5" /> Approve
                               </button>
@@ -713,7 +713,7 @@ export function ClientPortalShell({
                                   setApprovalComments((p) => ({ ...p, [post.id]: '' }));
                                   notify('info', `Revision requested for "${post.title}".`);
                                 }}
-                                className="inline-flex items-center gap-1 rounded-[6px] border border-[#3730A3]/50 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-medium text-[#8C6A3E]"
+                                className="inline-flex items-center gap-1 rounded-[6px] border border-[#A98555]/50 bg-[#F6F4EF] px-2.5 py-1.5 text-xs font-medium text-[#8C6A3E]"
                               >
                                 <RotateCcw className="h-3.5 w-3.5" /> Request Changes
                               </button>
@@ -728,7 +728,7 @@ export function ClientPortalShell({
                                   setApprovalComments((p) => ({ ...p, [post.id]: '' }));
                                   notify('error', `Rejected "${post.title}".`);
                                 }}
-                                className="inline-flex items-center gap-1 rounded-[6px] border border-[#B91C1C]/40 bg-white px-2.5 py-1.5 text-xs font-medium text-[#B91C1C]"
+                                className="inline-flex items-center gap-1 rounded-[6px] border border-[#A34B45]/40 bg-white px-2.5 py-1.5 text-xs font-medium text-[#A34B45]"
                               >
                                 <XCircle className="h-3.5 w-3.5" /> Reject
                               </button>
@@ -776,7 +776,7 @@ export function ClientPortalShell({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {activeClientMedia.map((asset) => (
                     <div key={asset.id} className="lux-card overflow-hidden">
-                      <div className="flex h-36 items-center justify-center bg-[#F8FAFC] border-b border-[#E2E8F0]">
+                      <div className="flex h-36 items-center justify-center bg-[#F6F4EF] border-b border-[#E9E3D9]">
                         {asset.kind === 'image' && asset.url ? (
                           <img
                             src={asset.url}
@@ -784,21 +784,21 @@ export function ClientPortalShell({
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <FolderOpen className="h-8 w-8 text-[#3730A3]" />
+                          <FolderOpen className="h-8 w-8 text-[#A98555]" />
                         )}
                       </div>
                       <div className="p-3 text-xs">
-                        <div className="truncate font-semibold text-[#0F172A]">{asset.name}</div>
-                        <div className="mt-1 flex items-center justify-between text-[11px] text-[#64748B]">
+                        <div className="truncate font-semibold text-[#252525]">{asset.name}</div>
+                        <div className="mt-1 flex items-center justify-between text-[11px] text-[#77736C]">
                           <span>{asset.folder}</span>
                           <span>{asset.sizeLabel}</span>
                         </div>
                         {(asset.downloadUrl || asset.url) && (
-                          <div className="mt-2 pt-2 border-t border-[#E2E8F0] flex justify-end">
+                          <div className="mt-2 pt-2 border-t border-[#E9E3D9] flex justify-end">
                             <a
                               href={asset.downloadUrl || asset.url}
                               download={asset.name}
-                              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#3730A3] hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A98555] hover:underline"
                             >
                               <Download className="h-3 w-3" /> Download
                             </a>
@@ -827,7 +827,7 @@ export function ClientPortalShell({
                     </button>
                   }
                 />
-                <div className="lux-card grid grid-cols-2 divide-y divide-[#E2E8F0] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                <div className="lux-card grid grid-cols-2 divide-y divide-[#E9E3D9] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
                   {[
                     { label: 'Posts Published', value: analytics.postsPublished },
                     { label: 'Total Reach', value: analytics.totalReach.toLocaleString() },
@@ -835,8 +835,8 @@ export function ClientPortalShell({
                     { label: 'Follower Growth', value: `+${analytics.followerGrowth}` },
                   ].map((m) => (
                     <div key={m.label} className="px-4 py-3.5">
-                      <div className="text-[11px] text-[#64748B]">{m.label} (Sample)</div>
-                      <div className="font-display mt-1 text-xl font-semibold text-[#0F172A] tabular-nums">
+                      <div className="text-[11px] text-[#77736C]">{m.label} (Sample)</div>
+                      <div className="font-display mt-1 text-xl font-semibold text-[#252525] tabular-nums">
                         {m.value}
                       </div>
                     </div>
@@ -845,7 +845,7 @@ export function ClientPortalShell({
 
                 {activeClientInvoices.length > 0 && (
                   <div className="lux-table-wrap">
-                    <div className="border-b border-[#E2E8F0] px-4 py-3 text-sm font-semibold text-[#0F172A]">
+                    <div className="border-b border-[#E9E3D9] px-4 py-3 text-sm font-semibold text-[#252525]">
                       Retainer Statements (Sample Billing)
                     </div>
                     <table className="lux-table">
@@ -861,10 +861,10 @@ export function ClientPortalShell({
                       <tbody>
                         {activeClientInvoices.map((inv) => (
                           <tr key={inv.id}>
-                            <td className="font-medium text-[#0F172A]">{inv.invoiceNumber}</td>
-                            <td className="text-xs text-[#64748B]">{inv.retainerLabel}</td>
-                            <td className="text-xs text-[#64748B]">{inv.dueDate}</td>
-                            <td className="text-xs font-medium text-[#0F172A]">
+                            <td className="font-medium text-[#252525]">{inv.invoiceNumber}</td>
+                            <td className="text-xs text-[#77736C]">{inv.retainerLabel}</td>
+                            <td className="text-xs text-[#77736C]">{inv.dueDate}</td>
+                            <td className="text-xs font-medium text-[#252525]">
                               ₹{inv.totalAmount.toLocaleString()}
                             </td>
                             <td>
@@ -925,20 +925,20 @@ export function ClientPortalShell({
                 <div className="space-y-3">
                   {clientVisibleThreads.map((th) => (
                     <div key={th.id} className="lux-card space-y-2.5 p-4">
-                      <div className="font-display text-sm font-semibold text-[#0F172A]">
+                      <div className="font-display text-sm font-semibold text-[#252525]">
                         {th.title}
                       </div>
                       <div className="space-y-2">
                         {th.messages.map((m) => (
                           <div
                             key={m.id}
-                            className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs"
+                            className="rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs"
                           >
-                            <div className="flex justify-between text-[11px] text-[#64748B]">
-                              <strong className="text-[#0F172A]">{m.senderName}</strong>
+                            <div className="flex justify-between text-[11px] text-[#77736C]">
+                              <strong className="text-[#252525]">{m.senderName}</strong>
                               <span>{m.createdAt}</span>
                             </div>
-                            <p className="mt-1 text-[#0F172A]">{m.body}</p>
+                            <p className="mt-1 text-[#252525]">{m.body}</p>
                           </div>
                         ))}
                       </div>
@@ -1009,14 +1009,14 @@ export function ClientPortalShell({
                     clientTickets.map((tk) => (
                       <div key={tk.id} className="lux-card space-y-1.5 p-4 text-xs">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#0F172A]">{tk.subject}</span>
+                          <span className="font-semibold text-[#252525]">{tk.subject}</span>
                           <StatusBadge label={tk.status} />
                         </div>
-                        <div className="text-[11px] text-[#64748B]">
+                        <div className="text-[11px] text-[#77736C]">
                           {tk.agencyName} • Priority: {tk.priority} • Created {tk.createdAt}
                         </div>
                         {tk.lastReply && (
-                          <div className="rounded-[5px] bg-[#F8FAFC] p-2 text-[11px] text-[#0F172A]">
+                          <div className="rounded-[5px] bg-[#F6F4EF] p-2 text-[11px] text-[#252525]">
                             Support response: {tk.lastReply}
                           </div>
                         )}
@@ -1028,9 +1028,9 @@ export function ClientPortalShell({
             )}
           </div>
 
-          <footer className="mx-auto mt-8 flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3.5 text-[11px] text-[#64748B]">
+          <footer className="mx-auto mt-8 flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-2 border-t border-[#E9E3D9] pt-3.5 text-[11px] text-[#77736C]">
             <div className="flex items-center gap-2">
-              <span className="font-display font-semibold tracking-[0.14em] text-[#0F172A]">
+              <span className="font-display font-semibold tracking-[0.14em] text-[#252525]">
                 ZENVIO
               </span>
               <span>•</span>

@@ -160,8 +160,8 @@ export function InboxPage({
   return (
     <div className="space-y-4">
       {apiNotice && (
-        <div className="lux-card flex items-start gap-2.5 p-3.5 text-xs text-[#64748B]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#3730A3]" />
+        <div className="lux-card flex items-start gap-2.5 p-3.5 text-xs text-[#77736C]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#A98555]" />
           <span>{apiNotice}</span>
         </div>
       )}
@@ -176,8 +176,8 @@ export function InboxPage({
               onClick={() => setFilter(f)}
               className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold transition ${
                 filter === f
-                  ? 'bg-[#3730A3] text-white'
-                  : 'bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#A98555] text-white'
+                  : 'bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
               }`}
             >
               {f}
@@ -186,7 +186,7 @@ export function InboxPage({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="absolute top-2 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+            <Search className="absolute top-2 left-2.5 h-3.5 w-3.5 text-[#77736C]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -212,10 +212,10 @@ export function InboxPage({
       {/* Inbox Split View */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Conversation List */}
-        <div className="lux-card divide-y divide-[#E2E8F0] overflow-hidden lg:col-span-4">
+        <div className="lux-card divide-y divide-[#E9E3D9] overflow-hidden lg:col-span-4">
           {conversations.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#64748B]">
-              <Inbox className="mx-auto mb-2 h-8 w-8 text-[#CBD5E1]" />
+            <div className="p-8 text-center text-xs text-[#77736C]">
+              <Inbox className="mx-auto mb-2 h-8 w-8 text-[#D8CFC0]" />
               No conversations match this filter.
             </div>
           ) : (
@@ -230,24 +230,24 @@ export function InboxPage({
                     setNotesDraft(c.internal_notes || '');
                   }}
                   className={`w-full p-4 text-left transition ${
-                    selected ? 'bg-[#F1F5F9]/55' : 'hover:bg-[#F8FAFC]'
+                    selected ? 'bg-[#EFECE5]/55' : 'hover:bg-[#F6F4EF]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
                       <PlatformIcon platform={c.platform} size="sm" />
                       <div>
-                        <div className="text-xs font-semibold text-[#0F172A]">{c.sender_name}</div>
-                        <div className="text-[10px] text-[#64748B]">
+                        <div className="text-xs font-semibold text-[#252525]">{c.sender_name}</div>
+                        <div className="text-[10px] text-[#77736C]">
                           {c.kind} • {c.sender_handle}
                         </div>
                       </div>
                     </div>
-                    <span className="rounded bg-[#F8FAFC] px-1.5 py-0.5 text-[10px] font-semibold text-[#64748B]">
+                    <span className="rounded bg-[#F6F4EF] px-1.5 py-0.5 text-[10px] font-semibold text-[#77736C]">
                       {c.status}
                     </span>
                   </div>
-                  <p className="mt-2 line-clamp-2 text-xs text-[#64748B]">{c.preview_text}</p>
+                  <p className="mt-2 line-clamp-2 text-xs text-[#77736C]">{c.preview_text}</p>
                 </button>
               );
             })
@@ -257,19 +257,19 @@ export function InboxPage({
         {/* Thread Detail + Actions */}
         <div className="lux-card flex flex-col justify-between p-5 lg:col-span-8">
           {!activeConv ? (
-            <div className="py-16 text-center text-xs text-[#64748B]">
+            <div className="py-16 text-center text-xs text-[#77736C]">
               Select a conversation to view messages and reply.
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9E3D9] pb-3.5">
                 <div className="flex items-center gap-3">
                   <PlatformIcon platform={activeConv.platform} />
                   <div>
-                    <div className="text-sm font-bold text-[#0F172A]">
+                    <div className="text-sm font-bold text-[#252525]">
                       {activeConv.sender_name} ({activeConv.sender_handle})
                     </div>
-                    <div className="text-xs text-[#64748B]">
+                    <div className="text-xs text-[#77736C]">
                       {activeConv.kind} on &ldquo;{activeConv.post_title || 'Channel'}&rdquo;
                     </div>
                   </div>
@@ -286,7 +286,7 @@ export function InboxPage({
                     }
                     className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs disabled:opacity-45"
                   >
-                    <Heart className="h-3.5 w-3.5 text-[#B91C1C]" /> Like
+                    <Heart className="h-3.5 w-3.5 text-[#A34B45]" /> Like
                   </button>
                   <select
                     value={activeConv.assigned_to}
@@ -303,7 +303,7 @@ export function InboxPage({
                   <button
                     type="button"
                     onClick={() => updateConv({ status: 'Resolved' }, 'Marked as resolved')}
-                    className="inline-flex items-center gap-1 rounded-[9px] bg-[#15803D] px-3 py-1.5 text-xs font-semibold text-white"
+                    className="inline-flex items-center gap-1 rounded-[9px] bg-[#3D6B4F] px-3 py-1.5 text-xs font-semibold text-white"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" /> Resolve
                   </button>
@@ -311,17 +311,17 @@ export function InboxPage({
               </div>
 
               {/* Message Thread */}
-              <div className="max-h-64 space-y-2.5 overflow-y-auto rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <div className="max-h-64 space-y-2.5 overflow-y-auto rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-4">
                 {activeConv.messages.map((m) => (
                   <div
                     key={m.id}
                     className={`max-w-[85%] rounded-[10px] p-3 text-xs ${
                       m.sender_type === 'team'
-                        ? 'ml-auto bg-[#F1F5F9] text-[#0F172A]'
-                        : 'border border-[#E2E8F0] bg-white text-[#0F172A]'
+                        ? 'ml-auto bg-[#EFECE5] text-[#252525]'
+                        : 'border border-[#E9E3D9] bg-white text-[#252525]'
                     }`}
                   >
-                    <div className="mb-1 text-[10px] font-semibold text-[#64748B]">
+                    <div className="mb-1 text-[10px] font-semibold text-[#77736C]">
                       {m.sender_name}
                     </div>
                     <p>{m.body}</p>
@@ -333,15 +333,15 @@ export function InboxPage({
               <form onSubmit={handleSendReply} className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#64748B]">
-                      <Bookmark className="h-3 w-3 text-[#3730A3]" /> Saved Replies:
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#77736C]">
+                      <Bookmark className="h-3 w-3 text-[#A98555]" /> Saved Replies:
                     </span>
                     {savedReplies.map((sr) => (
                       <button
                         key={sr.id}
                         type="button"
                         onClick={() => setReplyBody(sr.body)}
-                        className="rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium text-[#0F172A] hover:border-[#3730A3]"
+                        className="rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] px-2 py-0.5 text-[11px] font-medium text-[#252525] hover:border-[#A98555]"
                       >
                         {sr.title}
                       </button>
@@ -350,7 +350,7 @@ export function InboxPage({
                   <button
                     type="button"
                     onClick={() => setShowTplForm((v) => !v)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3730A3]"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#A98555]"
                   >
                     <Plus className="h-3 w-3" /> New Template
                   </button>
@@ -372,7 +372,7 @@ export function InboxPage({
               {showTplForm && (
                 <form
                   onSubmit={createSavedReply}
-                  className="space-y-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3"
+                  className="space-y-2 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-3"
                 >
                   <input
                     value={newTplTitle}
@@ -394,15 +394,15 @@ export function InboxPage({
               )}
 
               {/* Internal Notes */}
-              <div className="border-t border-[#E2E8F0] pt-3">
+              <div className="border-t border-[#E9E3D9] pt-3">
                 <div className="mb-1.5 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F172A]">
-                    <MessageSquarePlus className="h-3.5 w-3.5 text-[#3730A3]" /> Internal Team Notes
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#252525]">
+                    <MessageSquarePlus className="h-3.5 w-3.5 text-[#A98555]" /> Internal Team Notes
                   </span>
                   <button
                     type="button"
                     onClick={() => updateConv({ internalNotes: notesDraft }, 'Saved internal note')}
-                    className="text-xs font-semibold text-[#3730A3]"
+                    className="text-xs font-semibold text-[#A98555]"
                   >
                     Save Note
                   </button>

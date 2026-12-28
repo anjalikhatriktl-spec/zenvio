@@ -135,8 +135,6 @@ export function AgencyDashboardPage({
       sublabel: `${accessibleClients.length} client workspace${accessibleClients.length === 1 ? '' : 's'}`,
       nav: 'clients' as AgencyNavId,
       icon: Building2,
-      iconWrap: 'bg-[#EEF2FF] text-[#312E81] border border-[#E0E7FF]',
-      accentBar: 'bg-[#312E81]',
     },
     {
       label: 'Scheduled Posts',
@@ -144,8 +142,6 @@ export function AgencyDashboardPage({
       sublabel: `${upcomingContent.length} queued in selected range`,
       nav: 'calendar' as AgencyNavId,
       icon: CalendarClock,
-      iconWrap: 'bg-[#F1F5F9] text-[#1E293B] border border-[#E2E8F0]',
-      accentBar: 'bg-[#1E293B]',
     },
     {
       label: 'Pending Approvals',
@@ -153,8 +149,6 @@ export function AgencyDashboardPage({
       sublabel: pendingApprovals.length > 0 ? 'Awaiting review or sign-off' : 'All content reviewed',
       nav: 'approvals' as AgencyNavId,
       icon: FileCheck2,
-      iconWrap: 'bg-[#FBF7F0] text-[#9A7440] border border-[#EFE4D2]',
-      accentBar: 'bg-[#B08D57]',
     },
     {
       label: 'Pending Tasks',
@@ -162,20 +156,18 @@ export function AgencyDashboardPage({
       sublabel: overdueTasksCount > 0 ? `${overdueTasksCount} past due date` : 'On schedule',
       nav: 'tasks' as AgencyNavId,
       icon: CheckSquare,
-      iconWrap: 'bg-[#F5F3FF] text-[#4338CA] border border-[#EDE9FE]',
-      accentBar: 'bg-[#6366F1]',
     },
   ];
 
   return (
     <div className="space-y-6 pb-2">
-      {/* Premium Welcome Header */}
-      <div className="flex flex-col gap-4 border-b border-[#E8E6E1] pb-5 sm:flex-row sm:items-center sm:justify-between">
+      {/* Warm Minimal Welcome Header */}
+      <div className="flex flex-col gap-4 border-b border-[#E9E3D9] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-[22px] font-semibold tracking-tight text-[#1E293B]">
+          <h1 className="font-display text-[22px] font-medium tracking-tight text-[#252525]">
             Welcome back, {firstName}
           </h1>
-          <p className="mt-1 text-[13px] text-[#64748B]">
+          <p className="mt-1 text-[13px] text-[#77736C]">
             Here&apos;s what&apos;s happening in your agency.
           </p>
         </div>
@@ -184,7 +176,7 @@ export function AgencyDashboardPage({
             value={activeClient.id}
             onChange={(e) => setActiveClientId(e.target.value)}
             aria-label="Select workspace"
-            className="lux-input h-9 w-auto bg-white py-1.5 pr-7 text-xs font-medium text-[#1E293B] shadow-2xs"
+            className="lux-input h-9 w-auto bg-white py-1.5 pr-7 text-xs font-medium text-[#252525]"
           >
             {accessibleClients.map((c) => (
               <option key={c.id} value={c.id}>
@@ -196,7 +188,7 @@ export function AgencyDashboardPage({
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value as 'today' | '7d' | '30d' | '90d')}
             aria-label="Dashboard date filter"
-            className="lux-input h-9 w-auto bg-white py-1.5 pr-7 text-xs text-[#475569] shadow-2xs"
+            className="lux-input h-9 w-auto bg-white py-1.5 pr-7 text-xs text-[#77736C]"
           >
             <option value="today">Today</option>
             <option value="7d">Last 7 Days</option>
@@ -207,7 +199,7 @@ export function AgencyDashboardPage({
             <button
               type="button"
               onClick={onQuickCreatePost}
-              className="lux-btn-primary inline-flex h-9 items-center gap-1.5 px-3.5 text-xs font-medium shadow-xs"
+              className="lux-btn-primary inline-flex h-9 items-center gap-1.5 px-3.5 text-xs font-medium"
             >
               <Plus className="h-3.5 w-3.5 stroke-[2]" /> New Post
             </button>
@@ -215,7 +207,7 @@ export function AgencyDashboardPage({
         </div>
       </div>
 
-      {/* 4 Premium Core Statistics Cards */}
+      {/* 4 Warm Minimal Key Statistics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpiCards.map((metric) => {
           const Icon = metric.icon;
@@ -224,28 +216,26 @@ export function AgencyDashboardPage({
               key={metric.label}
               type="button"
               onClick={() => onNavigate(metric.nav)}
-              className="lux-card group relative overflow-hidden px-4 py-4 text-left transition-all duration-150 hover:border-[#D4D1CA] hover:shadow-sm"
+              className="lux-card group relative overflow-hidden px-4 py-4 text-left transition-all duration-150 hover:border-[#D8CFC0]"
             >
               <span
                 aria-hidden="true"
-                className={`absolute top-0 right-0 left-0 h-[2px] opacity-80 transition-opacity group-hover:opacity-100 ${metric.accentBar}`}
+                className="absolute top-0 right-0 left-0 h-[2px] bg-[#A98555]/45 transition-colors group-hover:bg-[#A98555]"
               />
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-[12px] font-medium text-[#64748B]">{metric.label}</div>
-                  <div className="font-display mt-1.5 text-[26px] leading-none font-semibold tracking-tight text-[#1E293B] tabular-nums">
+                  <div className="text-[12px] font-medium text-[#77736C]">{metric.label}</div>
+                  <div className="font-display mt-1.5 text-[26px] leading-none font-semibold tracking-tight text-[#252525] tabular-nums">
                     {metric.value}
                   </div>
                 </div>
-                <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] ${metric.iconWrap}`}
-                >
-                  <Icon className="h-4 w-4 stroke-[1.75]" />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border border-[#E9E3D9] bg-[#FAF8F4] text-[#77736C] transition-colors group-hover:border-[#DFD1BA] group-hover:bg-[#F5F0E7] group-hover:text-[#A98555]">
+                  <Icon className="h-4 w-4 stroke-[1.6]" />
                 </span>
               </div>
-              <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#64748B]">
+              <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#77736C]">
                 <span className="truncate">{metric.sublabel}</span>
-                <ArrowUpRight className="h-3 w-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-70" />
+                <ArrowUpRight className="h-3 w-3 shrink-0 text-[#A98555] opacity-0 transition-opacity group-hover:opacity-100" />
               </div>
             </button>
           );
@@ -254,19 +244,19 @@ export function AgencyDashboardPage({
 
       {/* Project Overview (Latest 5, 4 Columns) */}
       <div className="lux-card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#E8E6E1] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#E9E3D9] px-5 py-3.5">
           <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#EEF2FF] text-[#312E81]">
-              <FolderKanban className="h-3.5 w-3.5 stroke-[1.75]" />
+            <span className="flex h-6 w-6 items-center justify-center rounded-[6px] border border-[#E9E3D9] bg-[#FAF8F4] text-[#A98555]">
+              <FolderKanban className="h-3.5 w-3.5 stroke-[1.6]" />
             </span>
-            <h3 className="font-display text-[14px] font-semibold text-[#1E293B]">
+            <h3 className="font-display text-[14px] font-medium text-[#252525]">
               Project Overview
             </h3>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('projects')}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#312E81] transition-colors hover:text-[#1E1B4B] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#A98555] transition-colors hover:text-[#40372F] hover:underline"
           >
             View all <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
@@ -308,15 +298,15 @@ export function AgencyDashboardPage({
                         setActiveClientId(p.clientId);
                         onNavigate('projects');
                       }}
-                      className={`cursor-pointer transition-colors hover:bg-[#F5F4F0]/80 ${
-                        idx % 2 === 1 ? 'bg-[#FAF9F6]/60' : 'bg-white'
+                      className={`cursor-pointer transition-colors hover:bg-[#F5F0E7]/50 ${
+                        idx % 2 === 1 ? 'bg-[#FAF8F4]/70' : 'bg-white'
                       }`}
                     >
                       <td className="py-3 pl-5">
-                        <div className="font-medium text-[#1E293B]">{p.name}</div>
+                        <div className="font-medium text-[#252525]">{p.name}</div>
                       </td>
-                      <td className="py-3 text-xs text-[#64748B]">{client?.businessName || '—'}</td>
-                      <td className="py-3 text-xs text-[#64748B] tabular-nums">{p.dueDate}</td>
+                      <td className="py-3 text-xs text-[#77736C]">{client?.businessName || '—'}</td>
+                      <td className="py-3 text-xs text-[#77736C] tabular-nums">{p.dueDate}</td>
                       <td className="py-3 pr-5 text-right">
                         <StatusBadge label={p.status} />
                       </td>
@@ -333,26 +323,26 @@ export function AgencyDashboardPage({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Upcoming Content */}
         <div className="lux-card flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E8E6E1] px-5 py-3.5">
+          <div className="flex items-center justify-between border-b border-[#E9E3D9] px-5 py-3.5">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#F1F5F9] text-[#1E293B]">
-                <CalendarClock className="h-3.5 w-3.5 stroke-[1.75]" />
+              <span className="flex h-6 w-6 items-center justify-center rounded-[6px] border border-[#E9E3D9] bg-[#FAF8F4] text-[#A98555]">
+                <CalendarClock className="h-3.5 w-3.5 stroke-[1.6]" />
               </span>
-              <h3 className="font-display text-[14px] font-semibold text-[#1E293B]">
+              <h3 className="font-display text-[14px] font-medium text-[#252525]">
                 Upcoming Content
               </h3>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('calendar')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#312E81] transition-colors hover:text-[#1E1B4B] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#A98555] transition-colors hover:text-[#40372F] hover:underline"
             >
               Calendar <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="divide-y divide-[#E8E6E1]">
+          <div className="divide-y divide-[#E9E3D9]">
             {upcomingContent.length === 0 ? (
-              <div className="p-5 text-xs text-[#64748B]">
+              <div className="p-5 text-xs text-[#77736C]">
                 No scheduled content in this date range.
               </div>
             ) : (
@@ -369,21 +359,21 @@ export function AgencyDashboardPage({
                       setActiveClientId(post.clientId);
                       onNavigate('calendar');
                     }}
-                    className="flex w-full items-center justify-between gap-3 px-5 py-3 text-left text-xs transition-colors hover:bg-[#FAF9F6]"
+                    className="flex w-full items-center justify-between gap-3 px-5 py-3 text-left text-xs transition-colors hover:bg-[#FAF8F4]"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       {hasImageThumb ? (
                         <img
                           src={post.mediaUrl}
                           alt={post.title}
-                          className="h-9 w-9 shrink-0 rounded-[7px] border border-[#E8E6E1] object-cover"
+                          className="h-9 w-9 shrink-0 rounded-[7px] border border-[#E9E3D9] object-cover"
                         />
                       ) : (
                         <PlatformIcon platform={toIconPlatform(post.platform)} size="md" />
                       )}
                       <div className="min-w-0">
-                        <div className="truncate font-medium text-[#1E293B]">{post.title}</div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]">
+                        <div className="truncate font-medium text-[#252525]">{post.title}</div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#77736C]">
                           {hasImageThumb && (
                             <PlatformIcon platform={toIconPlatform(post.platform)} size="sm" />
                           )}
@@ -408,26 +398,26 @@ export function AgencyDashboardPage({
 
         {/* Recent Activity */}
         <div className="lux-card flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E8E6E1] px-5 py-3.5">
+          <div className="flex items-center justify-between border-b border-[#E9E3D9] px-5 py-3.5">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#FBF7F0] text-[#9A7440]">
-                <Clock className="h-3.5 w-3.5 stroke-[1.75]" />
+              <span className="flex h-6 w-6 items-center justify-center rounded-[6px] border border-[#E9E3D9] bg-[#FAF8F4] text-[#A98555]">
+                <Clock className="h-3.5 w-3.5 stroke-[1.6]" />
               </span>
-              <h3 className="font-display text-[14px] font-semibold text-[#1E293B]">
+              <h3 className="font-display text-[14px] font-medium text-[#252525]">
                 Recent Activity
               </h3>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('approvals')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#312E81] transition-colors hover:text-[#1E1B4B] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#A98555] transition-colors hover:text-[#40372F] hover:underline"
             >
               Approvals <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="divide-y divide-[#E8E6E1]">
+          <div className="divide-y divide-[#E9E3D9]">
             {state.activity.length === 0 ? (
-              <div className="p-5 text-xs text-[#64748B]">No recent activity recorded.</div>
+              <div className="p-5 text-xs text-[#77736C]">No recent activity recorded.</div>
             ) : (
               state.activity.slice(0, 5).map((a) => {
                 const actor = state.team.find(
@@ -436,14 +426,14 @@ export function AgencyDashboardPage({
                 const actionLower = a.action.toLowerCase();
                 const dotColor =
                   actionLower.includes('approve') || actionLower.includes('publish')
-                    ? 'bg-[#15803D]'
+                    ? 'bg-[#3D6B4F]'
                     : actionLower.includes('review') || actionLower.includes('request')
-                      ? 'bg-[#B08D57]'
-                      : 'bg-[#312E81]';
+                      ? 'bg-[#A98555]'
+                      : 'bg-[#40372F]';
                 return (
                   <div
                     key={a.id}
-                    className="flex items-center justify-between gap-3 px-5 py-3 text-xs transition-colors hover:bg-[#FAF9F6]"
+                    className="flex items-center justify-between gap-3 px-5 py-3 text-xs transition-colors hover:bg-[#FAF8F4]"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="relative shrink-0">
@@ -458,12 +448,12 @@ export function AgencyDashboardPage({
                         />
                       </div>
                       <div className="min-w-0">
-                        <div className="truncate text-[#1E293B]">
+                        <div className="truncate text-[#252525]">
                           <span className="font-medium">{a.actorName}</span>{' '}
-                          <span className="text-[#64748B]">{a.action}</span>{' '}
-                          <span className="font-medium text-[#312E81]">{a.target}</span>
+                          <span className="text-[#77736C]">{a.action}</span>{' '}
+                          <span className="font-medium text-[#8C6A3E]">{a.target}</span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#64748B] tabular-nums">
+                        <div className="mt-0.5 text-[11px] text-[#77736C] tabular-nums">
                           {a.createdAt}
                         </div>
                       </div>
@@ -569,10 +559,10 @@ export function TasksProjectsPage({
     <div className="space-y-5">
       <div className="lux-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <h2 className="font-display text-base font-bold text-[#0F172A]">
+          <h2 className="font-display text-base font-bold text-[#252525]">
             Tasks &amp; Agency Deliverables
           </h2>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#77736C]">
             Assign design, video editing, and content tasks across clients and track progress.
           </p>
         </div>
@@ -601,10 +591,10 @@ export function TasksProjectsPage({
 
       {showCreate && canAssignTasks && (
         <form onSubmit={submitTask} className="lux-card space-y-4 p-5">
-          <div className="font-display text-sm font-bold text-[#0F172A]">Assign New Task</div>
+          <div className="font-display text-sm font-bold text-[#252525]">Assign New Task</div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Task Name *</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Task Name *</label>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -613,7 +603,7 @@ export function TasksProjectsPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Client</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Client</label>
               <select
                 value={clientId}
                 onChange={(e) => setClientId(e.target.value)}
@@ -627,7 +617,7 @@ export function TasksProjectsPage({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Assigned Member</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Assigned Member</label>
               <select
                 value={assignedMemberId}
                 onChange={(e) => setAssignedMemberId(e.target.value)}
@@ -641,7 +631,7 @@ export function TasksProjectsPage({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Priority</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Priority</label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as TaskPriority)}
@@ -655,7 +645,7 @@ export function TasksProjectsPage({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Due Date</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Due Date</label>
               <input
                 type="date"
                 value={dueDate}
@@ -664,7 +654,7 @@ export function TasksProjectsPage({
               />
             </div>
             <div className="sm:col-span-3">
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Description / Brief</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Description / Brief</label>
               <textarea
                 rows={2}
                 value={description}
@@ -674,9 +664,9 @@ export function TasksProjectsPage({
               />
             </div>
             <div className="sm:col-span-3">
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Attachments</label>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A]">
-                <Paperclip className="h-3.5 w-3.5 text-[#3730A3]" /> Attach Files
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Attachments</label>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-1.5 text-xs font-semibold text-[#252525]">
+                <Paperclip className="h-3.5 w-3.5 text-[#A98555]" /> Attach Files
                 <input type="file" multiple className="hidden" onChange={handleAttachmentSelect} />
               </label>
               {attachments.length > 0 && (
@@ -684,7 +674,7 @@ export function TasksProjectsPage({
                   {attachments.map((att) => (
                     <span
                       key={att.id}
-                      className="rounded-md border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] text-[#64748B]"
+                      className="rounded-md border border-[#E9E3D9] bg-white px-2 py-1 text-[11px] text-[#77736C]"
                     >
                       {att.name} ({att.sizeLabel})
                     </span>
@@ -715,8 +705,8 @@ export function TasksProjectsPage({
                 onClick={() => setStatusFilter(s)}
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
                   statusFilter === s
-                    ? 'bg-[#0F172A] text-[#F8FAFC]'
-                    : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                    ? 'bg-[#252525] text-[#F6F4EF]'
+                    : 'border border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C]'
                 }`}
               >
                 {s}
@@ -726,7 +716,7 @@ export function TasksProjectsPage({
 
           <div className="space-y-3">
             {visibleTasks.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-6 text-center text-xs text-[#64748B]">
+              <div className="rounded-lg border border-dashed border-[#E9E3D9] bg-[#F6F4EF] p-6 text-center text-xs text-[#77736C]">
                 No tasks match this filter.
               </div>
             ) : (
@@ -734,30 +724,30 @@ export function TasksProjectsPage({
                 const client = state.clients.find((c) => c.id === t.clientId);
                 const member = state.team.find((m) => m.id === t.assignedMemberId);
                 return (
-                  <div key={t.id} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                  <div key={t.id} className="rounded-xl border border-[#E9E3D9] bg-[#F6F4EF] p-4">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-bold text-[#0F172A]">{t.title}</span>
-                          <span className="rounded bg-[#F1F5F9] px-2 py-0.5 text-[10.5px] font-semibold text-[#0F172A]">
+                          <span className="text-sm font-bold text-[#252525]">{t.title}</span>
+                          <span className="rounded bg-[#EFECE5] px-2 py-0.5 text-[10.5px] font-semibold text-[#252525]">
                             {t.priority}
                           </span>
                         </div>
-                        <div className="mt-1 text-xs text-[#64748B]">
-                          Client: <strong className="text-[#0F172A]">{client?.businessName || 'Client'}</strong> • Assignee:{' '}
-                          <strong className="text-[#0F172A]">{member?.fullName || 'Team'}</strong> • Due: {t.dueDate}
+                        <div className="mt-1 text-xs text-[#77736C]">
+                          Client: <strong className="text-[#252525]">{client?.businessName || 'Client'}</strong> • Assignee:{' '}
+                          <strong className="text-[#252525]">{member?.fullName || 'Team'}</strong> • Due: {t.dueDate}
                         </div>
                         {t.description && (
-                          <p className="mt-2 text-xs text-[#64748B]">{t.description}</p>
+                          <p className="mt-2 text-xs text-[#77736C]">{t.description}</p>
                         )}
                         {t.attachments.length > 0 && (
                           <div className="mt-2 flex flex-wrap gap-1.5">
                             {t.attachments.map((att) => (
                               <span
                                 key={att.id}
-                                className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] text-[#64748B]"
+                                className="inline-flex items-center gap-1 rounded border border-[#E9E3D9] bg-white px-2 py-0.5 text-[11px] text-[#77736C]"
                               >
-                                <Paperclip className="h-3 w-3 text-[#3730A3]" /> {att.name} ({att.sizeLabel})
+                                <Paperclip className="h-3 w-3 text-[#A98555]" /> {att.name} ({att.sizeLabel})
                               </span>
                             ))}
                           </div>
@@ -788,20 +778,20 @@ export function TasksProjectsPage({
 
         {/* Team Activity Timeline */}
         <div className="lux-card space-y-3 p-5 lg:col-span-4">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">
-            <Clock className="mr-1.5 inline h-4 w-4 text-[#3730A3]" />
+          <h3 className="font-display text-sm font-bold text-[#252525]">
+            <Clock className="mr-1.5 inline h-4 w-4 text-[#A98555]" />
             Team Activity Timeline
           </h3>
           <div className="space-y-3">
             {state.activity.slice(0, 14).map((act) => (
-              <div key={act.id} className="relative border-l-2 border-[#E2E8F0] pl-3 text-xs">
-                <div className="font-semibold text-[#0F172A]">
-                  {act.actorName} <span className="font-normal text-[#64748B]">({act.actorRole})</span>
+              <div key={act.id} className="relative border-l-2 border-[#E9E3D9] pl-3 text-xs">
+                <div className="font-semibold text-[#252525]">
+                  {act.actorName} <span className="font-normal text-[#77736C]">({act.actorRole})</span>
                 </div>
-                <div className="text-[#0F172A]">
-                  {act.action}: <span className="text-[#3730A3]">{act.target}</span>
+                <div className="text-[#252525]">
+                  {act.action}: <span className="text-[#A98555]">{act.target}</span>
                 </div>
-                <div className="text-[10.5px] text-[#64748B]">{act.createdAt}</div>
+                <div className="text-[10.5px] text-[#77736C]">{act.createdAt}</div>
               </div>
             ))}
           </div>
@@ -861,10 +851,10 @@ export function ClientCampaignsPage({
     <div className="space-y-5">
       <div className="lux-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3730A3]">
+          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A98555]">
             Campaigns • {activeClient.businessName}
           </div>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#77736C]">
             Client-isolated promotional and brand awareness campaigns.
           </p>
         </div>
@@ -883,15 +873,15 @@ export function ClientCampaignsPage({
         <form onSubmit={handleCreate} className="lux-card space-y-3 p-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Campaign Name *</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Campaign Name *</label>
               <input value={name} onChange={(e) => setName(e.target.value)} className="lux-input" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Objective</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Objective</label>
               <input value={objective} onChange={(e) => setObjective(e.target.value)} className="lux-input" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Budget</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Budget</label>
               <input
                 value={budgetLabel}
                 onChange={(e) => setBudgetLabel(e.target.value)}
@@ -900,7 +890,7 @@ export function ClientCampaignsPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Status</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Status</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as 'Active' | 'Planned' | 'Completed')}
@@ -912,11 +902,11 @@ export function ClientCampaignsPage({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Start Date</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Start Date</label>
               <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="lux-input" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">End Date</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">End Date</label>
               <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="lux-input" />
             </div>
           </div>
@@ -933,7 +923,7 @@ export function ClientCampaignsPage({
                     )
                   }
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                    active ? 'bg-[#0F172A] text-[#F8FAFC]' : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                    active ? 'bg-[#252525] text-[#F6F4EF]' : 'border border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C]'
                   }`}
                 >
                   {ch}
@@ -959,19 +949,19 @@ export function ClientCampaignsPage({
             <div key={c.id} className="lux-card space-y-2 p-5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#0F172A]">{c.name}</h3>
-                  <p className="text-xs text-[#64748B]">{c.objective}</p>
+                  <h3 className="font-display text-sm font-bold text-[#252525]">{c.name}</h3>
+                  <p className="text-xs text-[#77736C]">{c.objective}</p>
                 </div>
-                <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A]">
+                <span className="rounded-full bg-[#EFECE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#252525]">
                   {c.status}
                 </span>
               </div>
-              <div className="text-xs text-[#64748B]">
-                {c.startDate} → {c.endDate} • Budget: <strong className="text-[#0F172A]">{c.budgetLabel}</strong>
+              <div className="text-xs text-[#77736C]">
+                {c.startDate} → {c.endDate} • Budget: <strong className="text-[#252525]">{c.budgetLabel}</strong>
               </div>
-              <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-2 text-xs">
-                <span className="text-[#64748B]">{c.platforms.join(', ')}</span>
-                <span className="font-semibold text-[#3730A3]">{linkedPosts} linked posts</span>
+              <div className="flex items-center justify-between border-t border-[#E9E3D9] pt-2 text-xs">
+                <span className="text-[#77736C]">{c.platforms.join(', ')}</span>
+                <span className="font-semibold text-[#A98555]">{linkedPosts} linked posts</span>
               </div>
             </div>
           );
@@ -1055,17 +1045,17 @@ export function ClientMediaPage({
     <div className="space-y-5">
       <div className="lux-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3730A3]">
+          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A98555]">
             Media Library • {activeClient.businessName}
           </div>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#77736C]">
             Client-specific brand creatives, reel assets, and campaign PDFs stored in the agency workspace.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#77736C]" />
             <input
               type="text"
               value={searchQuery}
@@ -1098,18 +1088,18 @@ export function ClientMediaPage({
             </label>
           )}
 
-          <div className="flex rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
+          <div className="flex rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`rounded-[6px] p-1.5 ${viewMode === 'grid' ? 'bg-white text-[#0F172A]' : 'text-[#64748B]'}`}
+              className={`rounded-[6px] p-1.5 ${viewMode === 'grid' ? 'bg-white text-[#252525]' : 'text-[#77736C]'}`}
             >
               <Grid className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className={`rounded-[6px] p-1.5 ${viewMode === 'list' ? 'bg-white text-[#0F172A]' : 'text-[#64748B]'}`}
+              className={`rounded-[6px] p-1.5 ${viewMode === 'list' ? 'bg-white text-[#252525]' : 'text-[#77736C]'}`}
             >
               <List className="h-3.5 w-3.5" />
             </button>
@@ -1125,8 +1115,8 @@ export function ClientMediaPage({
             onClick={() => setFolderFilter(f)}
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
               folderFilter === f
-                ? 'bg-[#0F172A] text-[#F8FAFC]'
-                : 'border border-[#E2E8F0] bg-white text-[#64748B]'
+                ? 'bg-[#252525] text-[#F6F4EF]'
+                : 'border border-[#E9E3D9] bg-white text-[#77736C]'
             }`}
           >
             {f}
@@ -1138,16 +1128,16 @@ export function ClientMediaPage({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {filtered.map((m) => (
             <div key={m.id} className="lux-card overflow-hidden">
-              <div className="flex h-36 items-center justify-center bg-[#F1F5F9]/50">
+              <div className="flex h-36 items-center justify-center bg-[#EFECE5]/50">
                 {m.kind === 'image' && m.url ? (
                   <img src={m.url} alt={m.name} className="h-full w-full object-cover" />
                 ) : m.kind === 'pdf' ? (
-                  <div className="flex flex-col items-center gap-1 px-3 text-center text-xs font-semibold text-[#64748B]">
-                    <FileText className="h-6 w-6 text-[#3730A3]" />
+                  <div className="flex flex-col items-center gap-1 px-3 text-center text-xs font-semibold text-[#77736C]">
+                    <FileText className="h-6 w-6 text-[#A98555]" />
                     <span>PDF • {m.name}</span>
                   </div>
                 ) : (
-                  <div className="px-3 text-center text-xs font-semibold text-[#64748B]">
+                  <div className="px-3 text-center text-xs font-semibold text-[#77736C]">
                     {m.kind.toUpperCase()} • {m.name}
                   </div>
                 )}
@@ -1174,9 +1164,9 @@ export function ClientMediaPage({
                     </button>
                   </div>
                 ) : (
-                  <div className="truncate text-xs font-bold text-[#0F172A]">{m.name}</div>
+                  <div className="truncate text-xs font-bold text-[#252525]">{m.name}</div>
                 )}
-                <div className="text-[11px] text-[#64748B]">
+                <div className="text-[11px] text-[#77736C]">
                   {m.folder} • {m.sizeLabel}
                 </div>
                 <div className="flex items-center gap-1.5 pt-1">
@@ -1192,7 +1182,7 @@ export function ClientMediaPage({
                       href={m.downloadUrl || m.url}
                       download={m.name}
                       title="Download asset"
-                      className="rounded border border-[#E2E8F0] p-1.5 text-[#0F172A] hover:bg-[#F8FAFC]"
+                      className="rounded border border-[#E9E3D9] p-1.5 text-[#252525] hover:bg-[#F6F4EF]"
                     >
                       <Download className="h-3.5 w-3.5" />
                     </a>
@@ -1206,7 +1196,7 @@ export function ClientMediaPage({
                           setRenameValue(m.name);
                         }}
                         title="Rename asset"
-                        className="rounded border border-[#E2E8F0] p-1.5 text-[#64748B] hover:bg-[#F8FAFC]"
+                        className="rounded border border-[#E9E3D9] p-1.5 text-[#77736C] hover:bg-[#F6F4EF]"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                       </button>
@@ -1216,7 +1206,7 @@ export function ClientMediaPage({
                           deleteMediaAsset(m.id);
                           notify('info', `Removed ${m.name}.`);
                         }}
-                        className="rounded border border-[#E2E8F0] p-1.5 text-[#B91C1C] hover:bg-[#F8FAFC]"
+                        className="rounded border border-[#E9E3D9] p-1.5 text-[#A34B45] hover:bg-[#F6F4EF]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1242,16 +1232,16 @@ export function ClientMediaPage({
             <tbody>
               {filtered.map((m) => (
                 <tr key={m.id}>
-                  <td className="font-semibold text-[#0F172A]">{m.name}</td>
-                  <td className="text-xs text-[#64748B]">{m.folder}</td>
-                  <td className="text-xs text-[#64748B]">{m.kind} ({m.sizeLabel})</td>
-                  <td className="text-xs text-[#64748B]">{m.uploadedBy}</td>
+                  <td className="font-semibold text-[#252525]">{m.name}</td>
+                  <td className="text-xs text-[#77736C]">{m.folder}</td>
+                  <td className="text-xs text-[#77736C]">{m.kind} ({m.sizeLabel})</td>
+                  <td className="text-xs text-[#77736C]">{m.uploadedBy}</td>
                   <td>
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => onUseInPost(m)}
-                        className="text-xs font-semibold text-[#3730A3] hover:underline"
+                        className="text-xs font-semibold text-[#A98555] hover:underline"
                       >
                         Use in Post
                       </button>
@@ -1259,7 +1249,7 @@ export function ClientMediaPage({
                         <a
                           href={m.downloadUrl || m.url}
                           download={m.name}
-                          className="text-xs font-medium text-[#0F172A] hover:underline"
+                          className="text-xs font-medium text-[#252525] hover:underline"
                         >
                           Download
                         </a>
@@ -1273,14 +1263,14 @@ export function ClientMediaPage({
                               setRenameValue(m.name);
                               setViewMode('grid');
                             }}
-                            className="text-xs text-[#64748B] hover:underline"
+                            className="text-xs text-[#77736C] hover:underline"
                           >
                             Rename
                           </button>
                           <button
                             type="button"
                             onClick={() => deleteMediaAsset(m.id)}
-                            className="text-xs text-[#B91C1C] hover:underline"
+                            className="text-xs text-[#A34B45] hover:underline"
                           >
                             Delete
                           </button>
@@ -1447,9 +1437,9 @@ export function ClientAnalyticsReportsPage({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B45309]/40 bg-[#F8FAFC] px-4 py-3 text-xs">
-        <div className="flex items-center gap-2 text-[#0F172A]">
-          <AlertCircle className="h-4 w-4 text-[#B45309]" />
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#9E6E2E]/40 bg-[#F6F4EF] px-4 py-3 text-xs">
+        <div className="flex items-center gap-2 text-[#252525]">
+          <AlertCircle className="h-4 w-4 text-[#9E6E2E]" />
           <span>
             <strong>
               {liveStatus?.liveMetricsAvailable
@@ -1477,7 +1467,7 @@ export function ClientAnalyticsReportsPage({
             onClick={() => setPreviewOpen((v) => !v)}
             className="lux-btn-secondary inline-flex items-center gap-1.5 text-xs"
           >
-            <BarChart3 className="h-3.5 w-3.5 text-[#3730A3]" />
+            <BarChart3 className="h-3.5 w-3.5 text-[#A98555]" />
             {previewOpen ? 'Hide Report Preview' : 'Preview Client Report'}
           </button>
           <button
@@ -1498,7 +1488,7 @@ export function ClientAnalyticsReportsPage({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex rounded-[8px] border border-[#E2E8F0] bg-white p-0.5 text-xs">
+        <div className="flex rounded-[8px] border border-[#E9E3D9] bg-white p-0.5 text-xs">
           {(
             [
               ['client', 'Client Performance'],
@@ -1511,7 +1501,7 @@ export function ClientAnalyticsReportsPage({
               type="button"
               onClick={() => setReportTab(id)}
               className={`rounded-[6px] px-3 py-1.5 font-semibold ${
-                reportTab === id ? 'bg-[#EEF2FF] text-[#0F172A]' : 'text-[#64748B]'
+                reportTab === id ? 'bg-[#F5F0E7] text-[#252525]' : 'text-[#77736C]'
               }`}
             >
               {label}
@@ -1527,24 +1517,24 @@ export function ClientAnalyticsReportsPage({
             <h3 className="font-display text-sm font-semibold text-[#252525]">
               Task Status Distribution
             </h3>
-            <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#F1EFEA]">
+            <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#EFECE5]">
               <div
-                className="bg-[#6B7280]"
+                className="bg-[#77736C]"
                 style={{ width: `${(taskDist['To Do'] / taskDist.total) * 100}%` }}
                 title="To Do"
               />
               <div
-                className="bg-[#3730A3]"
+                className="bg-[#A98555]"
                 style={{ width: `${(taskDist['In Progress'] / taskDist.total) * 100}%` }}
                 title="In Progress"
               />
               <div
-                className="bg-[#B45309]"
+                className="bg-[#9E6E2E]"
                 style={{ width: `${(taskDist['Under Review'] / taskDist.total) * 100}%` }}
                 title="Under Review"
               />
               <div
-                className="bg-[#15803D]"
+                className="bg-[#3D6B4F]"
                 style={{ width: `${(taskDist.Completed / taskDist.total) * 100}%` }}
                 title="Completed"
               />
@@ -1552,17 +1542,17 @@ export function ClientAnalyticsReportsPage({
             <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
               {(
                 [
-                  ['To Do', taskDist['To Do'], 'bg-[#6B7280]'],
-                  ['In Progress', taskDist['In Progress'], 'bg-[#3730A3]'],
-                  ['Under Review', taskDist['Under Review'], 'bg-[#B45309]'],
-                  ['Completed', taskDist.Completed, 'bg-[#15803D]'],
+                  ['To Do', taskDist['To Do'], 'bg-[#77736C]'],
+                  ['In Progress', taskDist['In Progress'], 'bg-[#A98555]'],
+                  ['Under Review', taskDist['Under Review'], 'bg-[#9E6E2E]'],
+                  ['Completed', taskDist.Completed, 'bg-[#3D6B4F]'],
                 ] as const
               ).map(([label, count, dot]) => (
                 <div
                   key={label}
-                  className="flex items-center justify-between rounded-[6px] border border-[#E6E4DF] bg-[#FAF9F6] px-2.5 py-1.5"
+                  className="flex items-center justify-between rounded-[6px] border border-[#E9E3D9] bg-[#FAF9F6] px-2.5 py-1.5"
                 >
-                  <span className="flex items-center gap-1.5 text-[11px] text-[#6B7280]">
+                  <span className="flex items-center gap-1.5 text-[11px] text-[#77736C]">
                     <span className={`h-2 w-2 rounded-full ${dot}`} />
                     {label}
                   </span>
@@ -1574,7 +1564,7 @@ export function ClientAnalyticsReportsPage({
 
           <div className="lux-card lux-table-wrap space-y-3 p-5">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">
+              <h3 className="font-display text-sm font-bold text-[#252525]">
                 Agency Project Progress Report (Workspace Prototype Data)
               </h3>
               <button type="button" onClick={() => window.print()} className="lux-btn-secondary text-xs">
@@ -1596,13 +1586,13 @@ export function ClientAnalyticsReportsPage({
               <tbody>
                 {projectRows.map((r) => (
                   <tr key={r.id}>
-                    <td className="font-semibold text-[#0F172A]">{r.name}</td>
+                    <td className="font-semibold text-[#252525]">{r.name}</td>
                     <td className="text-xs">{r.clientName}</td>
                     <td className="text-xs">{r.status}</td>
                     <td className="text-xs">{r.tasksSummary}</td>
                     <td className="text-xs">{r.milestonesSummary}</td>
-                    <td className="text-xs font-bold text-[#3730A3]">{r.pct}%</td>
-                    <td className="text-xs text-[#64748B]">{r.dueDate}</td>
+                    <td className="text-xs font-bold text-[#A98555]">{r.pct}%</td>
+                    <td className="text-xs text-[#77736C]">{r.dueDate}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1614,18 +1604,18 @@ export function ClientAnalyticsReportsPage({
       {reportTab === 'productivity' && (
         <div className="space-y-5">
           <div className="lux-card p-5">
-            <h3 className="font-display mb-3 text-sm font-bold text-[#0F172A]">
+            <h3 className="font-display mb-3 text-sm font-bold text-[#252525]">
               Team Deliverable &amp; Content Volume (Sample / Workspace Data)
             </h3>
             <div className="h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={employeeStats}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#77736C' }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#77736C' }} />
                   <Tooltip />
-                  <Bar dataKey="postsCreated" name="Posts Assigned" fill="#3730A3" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="assigned" name="Tasks Assigned" fill="#0F172A" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="postsCreated" name="Posts Assigned" fill="#A98555" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="assigned" name="Tasks Assigned" fill="#252525" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -1646,12 +1636,12 @@ export function ClientAnalyticsReportsPage({
               <tbody>
                 {employeeStats.map((e) => (
                   <tr key={e.id}>
-                    <td className="font-semibold text-[#0F172A]">{e.name}</td>
-                    <td className="text-xs text-[#64748B]">{e.role}</td>
+                    <td className="font-semibold text-[#252525]">{e.name}</td>
+                    <td className="text-xs text-[#77736C]">{e.role}</td>
                     <td className="text-xs">{e.assigned}</td>
-                    <td className="text-xs font-semibold text-[#15803D]">{e.completed}</td>
+                    <td className="text-xs font-semibold text-[#3D6B4F]">{e.completed}</td>
                     <td className="text-xs">{e.open}</td>
-                    <td className="text-xs font-bold text-[#3730A3]">{e.postsCreated}</td>
+                    <td className="text-xs font-bold text-[#A98555]">{e.postsCreated}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1664,12 +1654,12 @@ export function ClientAnalyticsReportsPage({
       <>
       {/* Workspace Client Performance Comparison relocated from Dashboard */}
       <div className="lux-card overflow-hidden">
-        <div className="border-b border-[#E6E4DF] px-4 py-3">
+        <div className="border-b border-[#E9E3D9] px-4 py-3">
           <h3 className="font-display text-sm font-semibold text-[#252525]">
             Workspace Client Performance Overview
           </h3>
         </div>
-        <div className="grid grid-cols-1 divide-y divide-[#E6E4DF] md:grid-cols-12 md:divide-x md:divide-y-0">
+        <div className="grid grid-cols-1 divide-y divide-[#E9E3D9] md:grid-cols-12 md:divide-x md:divide-y-0">
           <div className="overflow-x-auto md:col-span-7">
             <table className="lux-table">
               <thead>
@@ -1686,12 +1676,12 @@ export function ClientAnalyticsReportsPage({
                   <tr key={row.id}>
                     <td>
                       <div className="font-medium text-[#252525]">{row.name}</div>
-                      <div className="text-[10.5px] text-[#6B7280]">{row.industry}</div>
+                      <div className="text-[10.5px] text-[#77736C]">{row.industry}</div>
                     </td>
                     <td className="tabular-nums">{row.scheduled}</td>
                     <td className="tabular-nums">{row.pending}</td>
                     <td className="tabular-nums">{row.openTasks}</td>
-                    <td className="tabular-nums text-[#6B7280]">
+                    <td className="tabular-nums text-[#77736C]">
                       {row.totalPosts}/{row.goal}
                     </td>
                   </tr>
@@ -1702,12 +1692,12 @@ export function ClientAnalyticsReportsPage({
           <div className="h-44 p-3 md:col-span-5">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={workspaceClientOverview} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E6E4DF" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#6B7280' }} tickFormatter={(v: string) => v.split(' ')[0]} />
-                <YAxis tick={{ fontSize: 10, fill: '#6B7280' }} allowDecimals={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#77736C' }} tickFormatter={(v: string) => v.split(' ')[0]} />
+                <YAxis tick={{ fontSize: 10, fill: '#77736C' }} allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="totalPosts" name="Posts" fill="#3730A3" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="openTasks" name="Open Tasks" fill="#94A3B8" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="totalPosts" name="Posts" fill="#A98555" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="openTasks" name="Open Tasks" fill="#9A958C" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -1724,10 +1714,10 @@ export function ClientAnalyticsReportsPage({
           { label: 'Monthly Completion', value: `${analytics.monthlyCompletionPct}%` },
         ].map((k) => (
           <div key={k.label} className="lux-card p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
               {k.label} (Sample)
             </div>
-            <div className="font-display mt-1 text-2xl font-bold text-[#0F172A]">{k.value}</div>
+            <div className="font-display mt-1 text-2xl font-bold text-[#252525]">{k.value}</div>
           </div>
         ))}
       </div>
@@ -1735,36 +1725,36 @@ export function ClientAnalyticsReportsPage({
       {/* Charts */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="lux-card p-5">
-          <h3 className="font-display mb-3 text-sm font-bold text-[#0F172A]">
+          <h3 className="font-display mb-3 text-sm font-bold text-[#252525]">
             Weekly Reach &amp; Engagement (Sample Data)
           </h3>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={analytics.weeklySeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#77736C' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#77736C' }} />
                 <Tooltip />
-                <Area type="monotone" dataKey="reach" stroke="#3730A3" fill="#F1F5F9" strokeWidth={2} />
-                <Area type="monotone" dataKey="engagement" stroke="#0F172A" fill="#0F172A22" strokeWidth={2} />
+                <Area type="monotone" dataKey="reach" stroke="#A98555" fill="#EFECE5" strokeWidth={2} />
+                <Area type="monotone" dataKey="engagement" stroke="#252525" fill="#25252522" strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         <div className="lux-card p-5">
-          <h3 className="font-display mb-3 text-sm font-bold text-[#0F172A]">
+          <h3 className="font-display mb-3 text-sm font-bold text-[#252525]">
             Platform Performance (Sample Data)
           </h3>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={analytics.platformBreakdown}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="platform" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" />
+                <XAxis dataKey="platform" tick={{ fontSize: 11, fill: '#77736C' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#77736C' }} />
                 <Tooltip />
-                <Bar dataKey="reach" fill="#3730A3" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="engagement" fill="#0F172A" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="reach" fill="#A98555" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="engagement" fill="#252525" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -1774,7 +1764,7 @@ export function ClientAnalyticsReportsPage({
       {/* Best Performing & Campaign Summary */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="lux-card space-y-3 p-5">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">
+          <h3 className="font-display text-sm font-bold text-[#252525]">
             Best Performing Content (Sample)
           </h3>
           <div className="lux-table-wrap">
@@ -1790,10 +1780,10 @@ export function ClientAnalyticsReportsPage({
               <tbody>
                 {analytics.bestPosts.map((bp, i) => (
                   <tr key={i}>
-                    <td className="font-semibold text-[#0F172A]">{bp.title}</td>
-                    <td className="text-xs text-[#64748B]">{bp.platform}</td>
-                    <td className="text-xs font-medium text-[#0F172A]">{bp.reach.toLocaleString()}</td>
-                    <td className="text-xs font-semibold text-[#15803D]">{bp.engagementRate}</td>
+                    <td className="font-semibold text-[#252525]">{bp.title}</td>
+                    <td className="text-xs text-[#77736C]">{bp.platform}</td>
+                    <td className="text-xs font-medium text-[#252525]">{bp.reach.toLocaleString()}</td>
+                    <td className="text-xs font-semibold text-[#3D6B4F]">{bp.engagementRate}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1802,19 +1792,19 @@ export function ClientAnalyticsReportsPage({
         </div>
 
         <div className="lux-card space-y-3 p-5">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">
+          <h3 className="font-display text-sm font-bold text-[#252525]">
             Campaign Performance ({activeClient.businessName})
           </h3>
           <div className="space-y-2">
             {activeClientCampaigns.map((c) => (
-              <div key={c.id} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
+              <div key={c.id} className="rounded-lg border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs">
                 <div className="flex items-center justify-between">
-                  <strong className="text-[#0F172A]">{c.name}</strong>
-                  <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10.5px] font-semibold">
+                  <strong className="text-[#252525]">{c.name}</strong>
+                  <span className="rounded-full bg-[#EFECE5] px-2 py-0.5 text-[10.5px] font-semibold">
                     {c.status}
                   </span>
                 </div>
-                <div className="mt-1 text-[#64748B]">
+                <div className="mt-1 text-[#77736C]">
                   {c.objective} • {c.budgetLabel}
                 </div>
               </div>
@@ -1824,13 +1814,13 @@ export function ClientAnalyticsReportsPage({
       </div>
 
       {previewOpen && (
-        <div className="lux-card space-y-4 border-2 border-[#3730A3]/40 p-6">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+        <div className="lux-card space-y-4 border-2 border-[#A98555]/40 p-6">
+          <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-3">
             <div>
-              <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3730A3]">
+              <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A98555]">
                 Client Monthly Performance Report Preview (Sample Data)
               </div>
-              <h3 className="font-display text-lg font-bold text-[#0F172A]">
+              <h3 className="font-display text-lg font-bold text-[#252525]">
                 {activeClient.businessName} — Executive Summary
               </h3>
             </div>
@@ -1838,12 +1828,12 @@ export function ClientAnalyticsReportsPage({
               Print / Save PDF
             </button>
           </div>
-          <p className="text-xs leading-relaxed text-[#64748B]">
-            Prepared for <strong className="text-[#0F172A]">{activeClient.contactPerson}</strong> ({activeClient.email}). This month {activeClient.businessName} achieved{' '}
-            <strong className="text-[#0F172A]">{analytics.totalReach.toLocaleString()}</strong> total reach across{' '}
-            <strong className="text-[#0F172A]">{analytics.postsPublished}</strong> published posts with{' '}
-            <strong className="text-[#0F172A]">+{analytics.followerGrowth}</strong> follower growth and{' '}
-            <strong className="text-[#0F172A]">{analytics.monthlyCompletionPct}%</strong> calendar completion.
+          <p className="text-xs leading-relaxed text-[#77736C]">
+            Prepared for <strong className="text-[#252525]">{activeClient.contactPerson}</strong> ({activeClient.email}). This month {activeClient.businessName} achieved{' '}
+            <strong className="text-[#252525]">{analytics.totalReach.toLocaleString()}</strong> total reach across{' '}
+            <strong className="text-[#252525]">{analytics.postsPublished}</strong> published posts with{' '}
+            <strong className="text-[#252525]">+{analytics.followerGrowth}</strong> follower growth and{' '}
+            <strong className="text-[#252525]">{analytics.monthlyCompletionPct}%</strong> calendar completion.
           </p>
         </div>
       )}
@@ -2146,7 +2136,7 @@ export function AgencySettingsPage({
         title="Workspace Settings"
         subtitle="Configure agency details, integration readiness, workflow automations, profile settings, and role preview."
         actions={
-          <div className="flex flex-wrap rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+          <div className="flex flex-wrap rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5 text-xs">
             {(
               [
                 ['workspace', 'General & APIs'],
@@ -2161,7 +2151,7 @@ export function AgencySettingsPage({
                 type="button"
                 onClick={() => setTab(id)}
                 className={`rounded-[5px] px-3 py-1.5 font-medium ${
-                  tab === id ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                  tab === id ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
                 }`}
               >
                 {label}
@@ -2174,17 +2164,17 @@ export function AgencySettingsPage({
       {tab === 'workspace' && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <form onSubmit={saveWorkspace} className="lux-card space-y-4 p-5">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">Agency Workspace Configuration</h3>
+            <h3 className="font-display text-sm font-bold text-[#252525]">Agency Workspace Configuration</h3>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Agency Name</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Agency Name</label>
               <input value={agencyName} onChange={(e) => setAgencyName(e.target.value)} className="lux-input" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Tagline</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Tagline</label>
               <input value={agencyTagline} onChange={(e) => setAgencyTagline(e.target.value)} className="lux-input" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Default Timezone</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Default Timezone</label>
               <input value={timezone} onChange={(e) => setTimezone(e.target.value)} className="lux-input" />
             </div>
             <button type="submit" className="lux-btn-primary text-xs">
@@ -2193,15 +2183,15 @@ export function AgencySettingsPage({
           </form>
 
           <div className="lux-card space-y-3 p-5">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
+            <h3 className="font-display text-sm font-bold text-[#252525]">
               Live Infrastructure &amp; Integration Status
             </h3>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#77736C]">
               Real-time server adapter status. Configure optional connectors inside the{' '}
               <button
                 type="button"
                 onClick={() => setTab('integrations')}
-                className="font-semibold text-[#3730A3] hover:underline"
+                className="font-semibold text-[#A98555] hover:underline"
               >
                 Integrations
               </button>{' '}
@@ -2249,9 +2239,9 @@ export function AgencySettingsPage({
               ].map((conn) => (
                 <div
                   key={conn.name}
-                  className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
+                  className="flex items-center justify-between rounded-lg border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2"
                 >
-                  <span className="font-semibold text-[#0F172A]">{conn.name}</span>
+                  <span className="font-semibold text-[#252525]">{conn.name}</span>
                   <StatusBadge label={conn.status} tone={conn.ok ? 'success' : 'neutral'} />
                 </div>
               ))}
@@ -2263,12 +2253,12 @@ export function AgencySettingsPage({
       {tab === 'integrations' && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <form onSubmit={(e) => void handleConnectFirebase(e)} className="lux-card space-y-4 p-5 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E9E3D9] pb-3">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                <h3 className="font-display text-sm font-bold text-[#252525]">
                   Firebase Integration (Auth Bridge &amp; Storage)
                 </h3>
-                <p className="mt-0.5 text-xs text-[#64748B]">
+                <p className="mt-0.5 text-xs text-[#77736C]">
                   Connect your Firebase project with server-side Admin SDK verification. Service account keys are AES-256-GCM encrypted at rest and never exposed to the browser.
                 </p>
               </div>
@@ -2291,14 +2281,14 @@ export function AgencySettingsPage({
             </div>
 
             {infraStatus?.firebase?.lastError && !infraStatus.firebase.connected && (
-              <div className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+              <div className="rounded-[6px] border border-[#E7C9C6] bg-[#FAF1F0] px-3 py-2 text-xs text-[#A34B45]">
                 {infraStatus.firebase.lastError}
               </div>
             )}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Firebase Project ID
                 </label>
                 <input
@@ -2309,7 +2299,7 @@ export function AgencySettingsPage({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Firebase Storage Bucket
                 </label>
                 <input
@@ -2320,7 +2310,7 @@ export function AgencySettingsPage({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Web API Key (for Google Sign-In)
                 </label>
                 <input
@@ -2331,7 +2321,7 @@ export function AgencySettingsPage({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Auth Domain (Optional)
                 </label>
                 <input
@@ -2342,7 +2332,7 @@ export function AgencySettingsPage({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Firebase Web App ID (Optional)
                 </label>
                 <input
@@ -2353,7 +2343,7 @@ export function AgencySettingsPage({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Service Account JSON (Server-Side Admin SDK Only)
                 </label>
                 <textarea
@@ -2370,7 +2360,7 @@ export function AgencySettingsPage({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-[#E9E3D9] pt-3">
               <button
                 type="submit"
                 disabled={fbBusy}
@@ -2391,7 +2381,7 @@ export function AgencySettingsPage({
                   type="button"
                   disabled={fbBusy}
                   onClick={() => void handleDisconnectFirebase()}
-                  className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2]"
+                  className="rounded-[6px] border border-[#E7C9C6] bg-[#FAF1F0] px-3 py-1.5 text-xs font-medium text-[#A34B45] hover:bg-[#F4E1DF]"
                 >
                   Disconnect Firebase
                 </button>
@@ -2400,32 +2390,32 @@ export function AgencySettingsPage({
           </form>
 
           <div className="lux-card space-y-3 p-5 lg:col-span-5">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
+            <h3 className="font-display text-sm font-bold text-[#252525]">
               Connected Stack Summary
             </h3>
             <div className="space-y-2.5 text-xs">
-              <div className="rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="flex items-center justify-between font-semibold text-[#0F172A]">
+              <div className="rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="flex items-center justify-between font-semibold text-[#252525]">
                   <span>MongoDB Atlas</span>
                   <StatusBadge
                     label={infraStatus?.database?.mongoAtlasConnected ? 'Connected' : 'SQLite Mode'}
                     tone={infraStatus?.database?.mongoAtlasConnected ? 'success' : 'neutral'}
                   />
                 </div>
-                <div className="mt-1 text-[11px] text-[#64748B]">
+                <div className="mt-1 text-[11px] text-[#77736C]">
                   Primary agency database (`{infraStatus?.database?.mongoDatabaseName || 'zenvio'}`)
                 </div>
               </div>
 
-              <div className="rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="flex items-center justify-between font-semibold text-[#0F172A]">
+              <div className="rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="flex items-center justify-between font-semibold text-[#252525]">
                   <span>Firebase Project</span>
                   <StatusBadge
                     label={infraStatus?.firebase?.connected ? 'Verified' : 'Disconnected'}
                     tone={infraStatus?.firebase?.connected ? 'success' : 'neutral'}
                   />
                 </div>
-                <div className="mt-1 space-y-0.5 text-[11px] text-[#64748B]">
+                <div className="mt-1 space-y-0.5 text-[11px] text-[#77736C]">
                   <div>Project ID: {infraStatus?.firebase?.projectId || 'Not configured'}</div>
                   <div>Service Account: {infraStatus?.firebase?.clientEmailMasked || 'None'}</div>
                   <div>Google OAuth Bridge: {infraStatus?.firebase?.googleSignInReady ? 'Ready' : 'Needs Web API Key'}</div>
@@ -2435,28 +2425,28 @@ export function AgencySettingsPage({
                 </div>
               </div>
 
-              <div className="rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="flex items-center justify-between font-semibold text-[#0F172A]">
+              <div className="rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="flex items-center justify-between font-semibold text-[#252525]">
                   <span>Google Gemini AI</span>
                   <StatusBadge
                     label={infraStatus?.ai?.configured ? 'Connected' : 'Fallback'}
                     tone={infraStatus?.ai?.configured ? 'success' : 'neutral'}
                   />
                 </div>
-                <div className="mt-1 text-[11px] text-[#64748B]">
+                <div className="mt-1 text-[11px] text-[#77736C]">
                   Model: {infraStatus?.ai?.model || 'gemini-3.5-flash-lite'}
                 </div>
               </div>
 
-              <div className="rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="flex items-center justify-between font-semibold text-[#0F172A]">
+              <div className="rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="flex items-center justify-between font-semibold text-[#252525]">
                   <span>Render Cloud</span>
                   <StatusBadge
                     label={infraStatus?.render?.connected ? 'Connected' : 'Disconnected'}
                     tone={infraStatus?.render?.connected ? 'success' : 'neutral'}
                   />
                 </div>
-                <div className="mt-1 space-y-0.5 text-[11px] text-[#64748B]">
+                <div className="mt-1 space-y-0.5 text-[11px] text-[#77736C]">
                   <div>Owner: {infraStatus?.render?.ownerName || 'Not connected'}</div>
                   <div>Services: {infraStatus?.render?.services?.length ?? 0}</div>
                   <div>Blueprint: render.yaml (Node 22 + Express + Vite)</div>
@@ -2466,12 +2456,12 @@ export function AgencySettingsPage({
           </div>
 
           <form onSubmit={(e) => void handleConnectRender(e)} className="lux-card space-y-4 p-5 lg:col-span-12">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E9E3D9] pb-3">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                <h3 className="font-display text-sm font-bold text-[#252525]">
                   Render Cloud Hosting &amp; Deployments (api.render.com/v1)
                 </h3>
-                <p className="mt-0.5 text-xs text-[#64748B]">
+                <p className="mt-0.5 text-xs text-[#77736C]">
                   Connect your Render API key to inspect services, check live backend URLs, and trigger deployments. API keys are AES-256-GCM encrypted server-side.
                 </p>
               </div>
@@ -2494,14 +2484,14 @@ export function AgencySettingsPage({
             </div>
 
             {infraStatus?.render?.lastError && !infraStatus.render.connected && (
-              <div className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+              <div className="rounded-[6px] border border-[#E7C9C6] bg-[#FAF1F0] px-3 py-2 text-xs text-[#A34B45]">
                 {infraStatus.render.lastError}
               </div>
             )}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
               <div className="sm:col-span-7">
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                   Render API Key (Server-Side Only)
                 </label>
                 <input
@@ -2533,7 +2523,7 @@ export function AgencySettingsPage({
                     type="button"
                     disabled={renderBusy}
                     onClick={() => void handleDisconnectRender()}
-                    className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2]"
+                    className="rounded-[6px] border border-[#E7C9C6] bg-[#FAF1F0] px-3 py-1.5 text-xs font-medium text-[#A34B45] hover:bg-[#F4E1DF]"
                   >
                     Disconnect
                   </button>
@@ -2542,20 +2532,20 @@ export function AgencySettingsPage({
             </div>
 
             {infraStatus?.render?.connected && (
-              <div className="space-y-3 border-t border-[#E2E8F0] pt-3">
-                <div className="text-xs font-semibold text-[#0F172A]">
+              <div className="space-y-3 border-t border-[#E9E3D9] pt-3">
+                <div className="text-xs font-semibold text-[#252525]">
                   Render Services ({infraStatus.render.services.length})
                 </div>
                 {infraStatus.render.services.length === 0 ? (
-                  <div className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs text-[#64748B]">
+                  <div className="rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2.5 text-xs text-[#77736C]">
                     No services found on this Render account yet. Deploy `anjalikhatriktl-spec/zenvio` using `render.yaml` in your Render Dashboard, then click Test Connection.
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
                     {infraStatus.render.services.map((svc) => (
-                      <div key={svc.id} className="flex flex-col justify-between gap-2 rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
+                      <div key={svc.id} className="flex flex-col justify-between gap-2 rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs">
                         <div>
-                          <div className="flex items-center justify-between gap-2 font-semibold text-[#0F172A]">
+                          <div className="flex items-center justify-between gap-2 font-semibold text-[#252525]">
                             <span>{svc.name}</span>
                             <StatusBadge
                               label={svc.suspended === 'suspended' ? 'Suspended' : svc.type}
@@ -2567,7 +2557,7 @@ export function AgencySettingsPage({
                               href={svc.url}
                               target="_blank"
                               rel="noreferrer"
-                              className="mt-1 block truncate text-[11px] font-medium text-[#3730A3] hover:underline"
+                              className="mt-1 block truncate text-[11px] font-medium text-[#A98555] hover:underline"
                             >
                               {svc.url}
                             </a>
@@ -2597,15 +2587,15 @@ export function AgencySettingsPage({
                 )}
 
                 {selectedRenderServiceId && renderDeploys.length > 0 && (
-                  <div className="rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                    <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  <div className="rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                    <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
                       Recent Deploys ({selectedRenderServiceId})
                     </div>
                     <div className="space-y-1.5 text-xs">
                       {renderDeploys.map((dep) => (
-                        <div key={dep.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5">
-                          <span className="font-mono text-[11px] text-[#0F172A]">{dep.id}</span>
-                          <span className="text-[11px] text-[#64748B]">{dep.commitMessage || dep.trigger}</span>
+                        <div key={dep.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#E9E3D9] bg-white px-2.5 py-1.5">
+                          <span className="font-mono text-[11px] text-[#252525]">{dep.id}</span>
+                          <span className="text-[11px] text-[#77736C]">{dep.commitMessage || dep.trigger}</span>
                           <StatusBadge
                             label={dep.status}
                             tone={dep.status === 'live' ? 'success' : dep.status.includes('fail') ? 'error' : 'neutral'}
@@ -2626,12 +2616,12 @@ export function AgencySettingsPage({
           <div className="flex items-center gap-4">
             <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
             <div>
-              <div className="text-sm font-bold text-[#0F172A]">{currentUser.fullName}</div>
-              <div className="text-xs text-[#64748B]">
+              <div className="text-sm font-bold text-[#252525]">{currentUser.fullName}</div>
+              <div className="text-xs text-[#77736C]">
                 {currentUser.email} • {currentUser.role}
                 {isSuperAdminOwner && ' (Permanent Platform Owner)'}
               </div>
-              <label className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#3730A3] hover:underline">
+              <label className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#A98555] hover:underline">
                 <Upload className="h-3.5 w-3.5" /> Change Photo
                 <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
               </label>
@@ -2640,18 +2630,18 @@ export function AgencySettingsPage({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Full Name</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Full Name</label>
               <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="lux-input" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Job Title</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Job Title</label>
               <input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} className="lux-input" />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
                 Account Email {currentUser.isPermanentOwner ? '(Permanent Owner Locked)' : ''}
               </label>
-              <input value={currentUser.email} disabled className="lux-input bg-[#F1F5F9]/40" />
+              <input value={currentUser.email} disabled className="lux-input bg-[#EFECE5]/40" />
             </div>
           </div>
 
@@ -2666,24 +2656,24 @@ export function AgencySettingsPage({
       {tab === 'rbac-preview' && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div className="lux-card space-y-3 p-5">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
-              <UserCheck className="mr-1.5 inline h-4 w-4 text-[#3730A3]" />
+            <h3 className="font-display text-sm font-bold text-[#252525]">
+              <UserCheck className="mr-1.5 inline h-4 w-4 text-[#A98555]" />
               Preview App as Team Member / Role
             </h3>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#77736C]">
               Verify that only Anjali Khatri sees the Super Admin Portal and team members only see assigned clients.
             </p>
             <div className="space-y-2">
               {state.team.map((m) => (
                 <div
                   key={m.id}
-                  className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs"
+                  className="flex items-center justify-between rounded-lg border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs"
                 >
                   <div>
-                    <div className="font-semibold text-[#0F172A]">
+                    <div className="font-semibold text-[#252525]">
                       {m.fullName} {m.isPermanentOwner && '★'}
                     </div>
-                    <div className="text-[11px] text-[#64748B]">
+                    <div className="text-[11px] text-[#77736C]">
                       {m.role} • {m.email}
                     </div>
                   </div>
@@ -2696,8 +2686,8 @@ export function AgencySettingsPage({
                     }}
                     className={`rounded px-2.5 py-1 font-semibold ${
                       currentUser.id === m.id
-                        ? 'bg-[#0F172A] text-[#F8FAFC]'
-                        : 'border border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#3730A3]'
+                        ? 'bg-[#252525] text-[#F6F4EF]'
+                        : 'border border-[#E9E3D9] bg-white text-[#252525] hover:border-[#A98555]'
                     }`}
                   >
                     {currentUser.id === m.id ? 'Current' : 'Switch'}
@@ -2708,11 +2698,11 @@ export function AgencySettingsPage({
           </div>
 
           <div className="lux-card space-y-3 p-5">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
-              <RotateCcw className="mr-1.5 inline h-4 w-4 text-[#B91C1C]" />
+            <h3 className="font-display text-sm font-bold text-[#252525]">
+              <RotateCcw className="mr-1.5 inline h-4 w-4 text-[#A34B45]" />
               Local Prototype Persistence
             </h3>
-            <p className="text-xs leading-relaxed text-[#64748B]">
+            <p className="text-xs leading-relaxed text-[#77736C]">
               All clients, team members, permissions, posts, AI scripts, media assets, and tasks are persisted locally in browser storage with zero external backend dependencies.
             </p>
             <button
@@ -2721,7 +2711,7 @@ export function AgencySettingsPage({
                 resetDemoWorkspace();
                 notify('info', 'Workspace reset to clean seed data with Anjali Khatri as permanent owner.');
               }}
-              className="lux-btn-secondary inline-flex items-center gap-1.5 text-xs text-[#B91C1C]"
+              className="lux-btn-secondary inline-flex items-center gap-1.5 text-xs text-[#A34B45]"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Reset Local Demo Data
             </button>
@@ -2815,16 +2805,16 @@ export function AgencyAuthScreen({
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] p-4 text-[#0F172A]">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F6F4EF] p-4 text-[#252525]">
       <div className="lux-card w-full max-w-md space-y-5 p-7">
-        <div className="space-y-2 border-b border-[#E2E8F0] pb-4">
+        <div className="space-y-2 border-b border-[#E9E3D9] pb-4">
           <ZenvioLogo size="lg" showTagline />
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#77736C]">
             Your All-in-One Agency Management &amp; Social Media Workspace.
           </p>
         </div>
 
-        <div className="flex rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+        <div className="flex rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5 text-xs">
           {(
             [
               ['login', 'Sign In'],
@@ -2840,7 +2830,7 @@ export function AgencyAuthScreen({
                 setAuthTab(id);
               }}
               className={`flex-1 rounded-[6px] px-2.5 py-1.5 font-semibold transition ${
-                authTab === id ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                authTab === id ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
               }`}
             >
               {label}
@@ -2849,14 +2839,14 @@ export function AgencyAuthScreen({
         </div>
 
         <div>
-          <h2 className="font-display text-base font-bold text-[#0F172A]">
+          <h2 className="font-display text-base font-bold text-[#252525]">
             {authTab === 'login'
               ? 'Welcome back to ZENVIO'
               : authTab === 'signup'
                 ? 'Create your ZENVIO account'
                 : 'Recover workspace access'}
           </h2>
-          <p className="mt-0.5 text-xs text-[#64748B]">
+          <p className="mt-0.5 text-xs text-[#77736C]">
             {authTab === 'login'
               ? 'Sign in with the permanent Super Admin account or an invited team member email.'
               : authTab === 'signup'
@@ -2866,7 +2856,7 @@ export function AgencyAuthScreen({
         </div>
 
         {error && (
-          <div className="rounded-lg border border-[#B91C1C]/40 bg-[#F8FAFC] px-3 py-2 text-xs text-[#B91C1C]">
+          <div className="rounded-lg border border-[#A34B45]/40 bg-[#F6F4EF] px-3 py-2 text-xs text-[#A34B45]">
             {error}
           </div>
         )}
@@ -2874,9 +2864,9 @@ export function AgencyAuthScreen({
         {authTab === 'login' && (
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Email Address</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Email Address</label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#64748B]" />
+                <Mail className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#77736C]" />
                 <input
                   type="email"
                   value={email}
@@ -2887,9 +2877,9 @@ export function AgencyAuthScreen({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Password</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Password</label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#64748B]" />
+                <Lock className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#77736C]" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
@@ -2899,7 +2889,7 @@ export function AgencyAuthScreen({
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute top-2.5 right-3 text-[#64748B] hover:text-[#0F172A]"
+                  className="absolute top-2.5 right-3 text-[#77736C] hover:text-[#252525]"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -2920,7 +2910,7 @@ export function AgencyAuthScreen({
         {authTab === 'signup' && (
           <form onSubmit={handleSignup} className="space-y-3">
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Full Name</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Full Name</label>
               <input
                 type="text"
                 value={signupName}
@@ -2930,7 +2920,7 @@ export function AgencyAuthScreen({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Work Email</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Work Email</label>
               <input
                 type="email"
                 value={signupEmail}
@@ -2941,7 +2931,7 @@ export function AgencyAuthScreen({
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Password</label>
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Password</label>
                 <input
                   type="password"
                   value={signupPassword}
@@ -2951,7 +2941,7 @@ export function AgencyAuthScreen({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Confirm</label>
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Confirm</label>
                 <input
                   type="password"
                   value={signupConfirm}
@@ -2970,7 +2960,7 @@ export function AgencyAuthScreen({
         {authTab === 'forgot' && (
           <form onSubmit={handleForgot} className="space-y-3">
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#64748B]">Registered Email</label>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Registered Email</label>
               <input
                 type="email"
                 value={recoveryEmail}
@@ -2985,8 +2975,8 @@ export function AgencyAuthScreen({
           </form>
         )}
 
-        <div className="border-t border-[#E2E8F0] pt-3">
-          <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B]">
+        <div className="border-t border-[#E9E3D9] pt-3">
+          <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-[#77736C]">
             ZENVIO Frontend Prototype Quick Sign-In
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -3001,7 +2991,7 @@ export function AgencyAuthScreen({
                     signInDemo(m.email);
                     notify('success', `Signed in to ZENVIO as ${m.fullName} (${m.role}).`);
                   }}
-                  className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#3730A3]"
+                  className="rounded-md border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1 text-[11px] font-medium text-[#252525] hover:border-[#A98555]"
                 >
                   {m.fullName} ({m.role})
                 </button>
@@ -3010,8 +3000,8 @@ export function AgencyAuthScreen({
         </div>
       </div>
 
-      <footer className="mt-5 text-center text-[11px] text-[#64748B]">
-        <span className="font-display font-bold tracking-[0.16em] text-[#0F172A]">ZENVIO</span> • One
+      <footer className="mt-5 text-center text-[11px] text-[#77736C]">
+        <span className="font-display font-bold tracking-[0.16em] text-[#252525]">ZENVIO</span> • One
         Platform. Total Control.
       </footer>
     </div>

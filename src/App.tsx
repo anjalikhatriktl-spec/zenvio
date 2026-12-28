@@ -129,7 +129,13 @@ function AgencyShell({
   const [activeNav, setActiveNav] = useState<AgencyNavId>(() =>
     parseNavFromPath(window.location.pathname)
   );
-  const [themeMode, setThemeMode] = useState<'light' | 'dark'>('light');
+  const [themeMode, setThemeMode] = useState<'light' | 'dark'>(() => {
+    try {
+      return localStorage.getItem('zenvio_theme_mode') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const [logoutOpen, setLogoutOpen] = useState(false);
 
   const [editingPost, setEditingPost] = useState<AgencyPost | null>(null);
@@ -291,6 +297,11 @@ function AgencyShell({
     } else {
       document.documentElement.classList.remove('dark-luxury');
     }
+    try {
+      localStorage.setItem('zenvio_theme_mode', themeMode);
+    } catch {
+      // ignore storage errors
+    }
   }, [themeMode]);
 
   function openQuickCreateForDate(dateStr?: string) {
@@ -310,37 +321,37 @@ function AgencyShell({
 
   if (authBootstrapping) {
     return (
-      <div className="flex h-screen bg-[#F8FAFC] text-xs text-[#64748B]">
-        <div className="hidden w-[236px] shrink-0 border-r border-[#E2E8F0] bg-white p-4 lg:block">
-          <div className="h-7 w-28 animate-pulse rounded bg-[#E2E8F0]" />
-          <div className="mt-4 h-9 w-full animate-pulse rounded bg-[#F1F5F9]" />
+      <div className="flex h-screen bg-[#F6F4EF] text-xs text-[#77736C]">
+        <div className="hidden w-[236px] shrink-0 border-r border-[#E9E3D9] bg-white p-4 lg:block">
+          <div className="h-7 w-28 animate-pulse rounded bg-[#E9E3D9]" />
+          <div className="mt-4 h-9 w-full animate-pulse rounded bg-[#EFECE5]" />
           <div className="mt-6 space-y-2.5">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-6 w-full animate-pulse rounded bg-[#F1F5F9]" />
+              <div key={i} className="h-6 w-full animate-pulse rounded bg-[#EFECE5]" />
             ))}
           </div>
         </div>
         <div className="flex-1 p-6">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
+          <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-4">
             <div className="space-y-1.5">
-              <div className="h-3 w-36 animate-pulse rounded bg-[#E2E8F0]" />
-              <div className="h-5 w-52 animate-pulse rounded bg-[#E2E8F0]" />
+              <div className="h-3 w-36 animate-pulse rounded bg-[#E9E3D9]" />
+              <div className="h-5 w-52 animate-pulse rounded bg-[#E9E3D9]" />
             </div>
-            <div className="h-8 w-28 animate-pulse rounded bg-[#E2E8F0]" />
+            <div className="h-8 w-28 animate-pulse rounded bg-[#E9E3D9]" />
           </div>
           <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="lux-card h-20 animate-pulse p-4">
-                <div className="h-3 w-20 rounded bg-[#E2E8F0]" />
-                <div className="mt-3 h-6 w-12 rounded bg-[#F1F5F9]" />
+                <div className="h-3 w-20 rounded bg-[#E9E3D9]" />
+                <div className="mt-3 h-6 w-12 rounded bg-[#EFECE5]" />
               </div>
             ))}
           </div>
           <div className="lux-card mt-5 h-56 animate-pulse p-4">
-            <div className="h-4 w-40 rounded bg-[#E2E8F0]" />
+            <div className="h-4 w-40 rounded bg-[#E9E3D9]" />
             <div className="mt-4 space-y-3">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-8 w-full rounded bg-[#F1F5F9]" />
+                <div key={i} className="h-8 w-full rounded bg-[#EFECE5]" />
               ))}
             </div>
           </div>

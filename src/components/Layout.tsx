@@ -327,23 +327,23 @@ export function Layout({
   }
 
   const SidebarContent = ({ collapsed }: { collapsed: boolean }) => (
-    <div className="flex h-full flex-col border-r border-[#E2E8F0] bg-white">
+    <div className="flex h-full flex-col border-r border-[#E9E3D9] bg-white">
       {/* Brand Header + Collapse Toggle */}
       <div
-        className={`flex h-[60px] shrink-0 items-center border-b border-[#E2E8F0] ${
+        className={`flex h-[60px] shrink-0 items-center border-b border-[#E9E3D9] ${
           collapsed ? 'justify-center px-2' : 'justify-between px-4'
         }`}
       >
         {!collapsed ? (
           <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-[#E2E8F0] bg-[#F1F5F9]/70 text-[#3730A3]">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-[#E9E3D9] bg-[#EFECE5]/70 text-[#A98555]">
               <Sparkles className="h-3.5 w-3.5 stroke-[1.75]" />
             </div>
             <div>
-              <div className="font-display text-[14px] font-bold tracking-[0.14em] text-[#0F172A]">
+              <div className="font-display text-[14px] font-bold tracking-[0.14em] text-[#252525]">
                 ZENVIO
               </div>
-              <div className="text-[10px] font-medium text-[#64748B]">One Platform. Total Control.</div>
+              <div className="text-[10px] font-medium text-[#77736C]">One Platform. Total Control.</div>
             </div>
           </div>
         ) : (
@@ -351,7 +351,7 @@ export function Layout({
             type="button"
             onClick={() => setSidebarCollapsed(false)}
             title="Expand sidebar"
-            className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#E2E8F0] bg-[#F1F5F9]/70 text-[#3730A3]"
+            className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#E9E3D9] bg-[#EFECE5]/70 text-[#A98555]"
           >
             <Sparkles className="h-4 w-4 stroke-[1.75]" />
           </button>
@@ -363,14 +363,14 @@ export function Layout({
               type="button"
               onClick={() => setSidebarCollapsed(true)}
               title="Collapse sidebar"
-              className="hidden rounded-[7px] p-1.5 text-[#64748B] transition hover:bg-[#F8FAFC] hover:text-[#0F172A] lg:inline-flex"
+              className="hidden rounded-[7px] p-1.5 text-[#77736C] transition hover:bg-[#F6F4EF] hover:text-[#252525] lg:inline-flex"
             >
               <PanelLeftClose className="h-4 w-4 stroke-[1.6]" />
             </button>
           )}
           <button
             onClick={() => setMobileOpen(false)}
-            className="rounded-[7px] p-1.5 text-[#64748B] hover:bg-[#F8FAFC] lg:hidden"
+            className="rounded-[7px] p-1.5 text-[#77736C] hover:bg-[#F6F4EF] lg:hidden"
             aria-label="Close sidebar"
           >
             <X className="h-4 w-4" />
@@ -379,14 +379,14 @@ export function Layout({
       </div>
 
       {/* Workspace Switcher */}
-      <div className={`relative shrink-0 border-b border-[#E2E8F0] ${collapsed ? 'p-2' : 'px-3 py-2.5'}`}>
+      <div className={`relative shrink-0 border-b border-[#E9E3D9] ${collapsed ? 'p-2' : 'px-3 py-2.5'}`}>
         {collapsed ? (
           <div className="flex flex-col items-center gap-1.5">
             <button
               type="button"
               onClick={() => setSidebarCollapsed(false)}
               title={`Workspace: ${auth.workspace.name} (Click to expand)`}
-              className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-bold text-[#0F172A] hover:border-[#3730A3]"
+              className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] text-xs font-bold text-[#252525] hover:border-[#A98555]"
             >
               {auth.workspace.name.slice(0, 2).toUpperCase()}
             </button>
@@ -394,7 +394,7 @@ export function Layout({
               type="button"
               onClick={() => setSidebarCollapsed(false)}
               title="Expand sidebar"
-              className="hidden rounded-[7px] p-1 text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A] lg:inline-flex"
+              className="hidden rounded-[7px] p-1 text-[#77736C] hover:bg-[#F6F4EF] hover:text-[#252525] lg:inline-flex"
             >
               <PanelLeftOpen className="h-3.5 w-3.5 stroke-[1.6]" />
             </button>
@@ -404,24 +404,24 @@ export function Layout({
             <button
               type="button"
               onClick={() => setWsDropdownOpen((o) => !o)}
-              className="flex w-full items-center justify-between rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-left transition hover:border-[#CBD5E1] hover:bg-[#F8FAFC]"
+              className="flex w-full items-center justify-between rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-left transition hover:border-[#D8CFC0] hover:bg-[#F6F4EF]"
             >
               <div className="min-w-0">
-                <div className="truncate text-[12.5px] font-semibold text-[#0F172A]">
+                <div className="truncate text-[12.5px] font-semibold text-[#252525]">
                   {auth.workspace.name}
                 </div>
-                <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-[#64748B]">
-                  <span className="font-medium text-[#3730A3]">{auth.role}</span>
+                <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-[#77736C]">
+                  <span className="font-medium text-[#A98555]">{auth.role}</span>
                   <span>•</span>
                   <span className="truncate">{auth.workspace.plan_tier || 'Starter'}</span>
                 </div>
               </div>
-              <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#64748B]" />
+              <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#77736C]" />
             </button>
 
             {wsDropdownOpen && (
               <div className="lux-card absolute right-3 left-3 z-50 mt-1.5 p-2 shadow-lg">
-                <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#77736C]">
                   Workspaces ({auth.workspaces?.length || 1})
                 </div>
                 <div className="max-h-48 space-y-1 overflow-y-auto py-1">
@@ -435,27 +435,27 @@ export function Layout({
                         onClick={() => handleSwitchWorkspace(ws.id)}
                         className={`flex w-full items-center justify-between rounded-[7px] px-2.5 py-1.5 text-left text-xs transition ${
                           active
-                            ? 'bg-[#F1F5F9]/80 font-semibold text-[#0F172A]'
-                            : 'text-[#0F172A] hover:bg-[#F8FAFC]'
+                            ? 'bg-[#EFECE5]/80 font-semibold text-[#252525]'
+                            : 'text-[#252525] hover:bg-[#F6F4EF]'
                         }`}
                       >
                         <div className="min-w-0">
                           <div className="truncate">{ws.name}</div>
-                          <div className="truncate text-[10px] text-[#64748B]">{ws.industry}</div>
+                          <div className="truncate text-[10px] text-[#77736C]">{ws.industry}</div>
                         </div>
-                        {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#3730A3]" />}
+                        {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#A98555]" />}
                       </button>
                     );
                   })}
                 </div>
-                <div className="mt-1 border-t border-[#E2E8F0] pt-1.5">
+                <div className="mt-1 border-t border-[#E9E3D9] pt-1.5">
                   <button
                     type="button"
                     onClick={() => {
                       setWsDropdownOpen(false);
                       setNewWsModalOpen(true);
                     }}
-                    className="flex w-full items-center gap-1.5 rounded-[7px] px-2.5 py-1.5 text-xs font-semibold text-[#3730A3] hover:bg-[#F8FAFC]"
+                    className="flex w-full items-center gap-1.5 rounded-[7px] px-2.5 py-1.5 text-xs font-semibold text-[#A98555] hover:bg-[#F6F4EF]"
                   >
                     <Plus className="h-3.5 w-3.5" /> New Brand Workspace
                   </button>
@@ -478,7 +478,7 @@ export function Layout({
                   onClick={() =>
                     setOpenGroups((prev) => ({ ...prev, [group.id]: !prev[group.id] }))
                   }
-                  className="mb-1 flex w-full items-center justify-between px-2 py-1 text-[10px] font-semibold tracking-[0.07em] text-[#64748B] transition hover:text-[#0F172A]"
+                  className="mb-1 flex w-full items-center justify-between px-2 py-1 text-[10px] font-semibold tracking-[0.07em] text-[#77736C] transition hover:text-[#252525]"
                 >
                   <span>{group.title}</span>
                   {isOpen ? (
@@ -488,7 +488,7 @@ export function Layout({
                   )}
                 </button>
               ) : (
-                <div className="my-1.5 h-px bg-[#E2E8F0]" />
+                <div className="my-1.5 h-px bg-[#E9E3D9]" />
               )}
 
               {(collapsed || isOpen) && (
@@ -509,18 +509,18 @@ export function Layout({
                           collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-2.5 py-1.5 text-[12.5px]'
                         } ${
                           isActive
-                            ? 'bg-[#F1F5F9]/85 font-semibold text-[#0F172A]'
-                            : 'font-medium text-[#0F172A]/80 hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                            ? 'bg-[#EFECE5]/85 font-semibold text-[#252525]'
+                            : 'font-medium text-[#252525]/80 hover:bg-[#F6F4EF] hover:text-[#252525]'
                         }`}
                       >
                         <Icon
                           className={`h-4 w-4 shrink-0 stroke-[1.6] ${
-                            isActive ? 'text-[#3730A3]' : 'text-[#64748B] group-hover:text-[#0F172A]'
+                            isActive ? 'text-[#A98555]' : 'text-[#77736C] group-hover:text-[#252525]'
                           }`}
                         />
                         {!collapsed && <span className="truncate">{item.label}</span>}
                         {collapsed && (
-                          <span className="pointer-events-none absolute left-full z-50 ml-2 hidden rounded-[6px] bg-[#0F172A] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white shadow-md group-hover:block">
+                          <span className="pointer-events-none absolute left-full z-50 ml-2 hidden rounded-[6px] bg-[#252525] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white shadow-md group-hover:block">
                             {item.label}
                           </span>
                         )}
@@ -535,7 +535,7 @@ export function Layout({
       </nav>
 
       {/* Support Link + Profile Footer */}
-      <div className={`shrink-0 border-t border-[#E2E8F0] ${collapsed ? 'space-y-2 p-2' : 'space-y-2 p-3'}`}>
+      <div className={`shrink-0 border-t border-[#E9E3D9] ${collapsed ? 'space-y-2 p-2' : 'space-y-2 p-3'}`}>
         <button
           type="button"
           title={collapsed ? 'Support Center' : undefined}
@@ -547,25 +547,25 @@ export function Layout({
             collapsed ? 'justify-center p-2' : 'justify-between px-2.5 py-1.5 text-xs'
           } ${
             activeSection === 'support'
-              ? 'border-[#3730A3]/50 bg-[#F1F5F9]/70 font-semibold text-[#0F172A]'
-              : 'border-[#E2E8F0] bg-[#F8FAFC] font-medium text-[#64748B] hover:text-[#0F172A]'
+              ? 'border-[#A98555]/50 bg-[#EFECE5]/70 font-semibold text-[#252525]'
+              : 'border-[#E9E3D9] bg-[#F6F4EF] font-medium text-[#77736C] hover:text-[#252525]'
           }`}
         >
           <span className="flex items-center gap-2">
             <LifeBuoy
               className={`h-4 w-4 shrink-0 stroke-[1.6] ${
-                activeSection === 'support' ? 'text-[#3730A3]' : 'text-[#64748B]'
+                activeSection === 'support' ? 'text-[#A98555]' : 'text-[#77736C]'
               }`}
             />
             {!collapsed && <span>Support Center</span>}
           </span>
           {!collapsed && pendingSupportCount > 0 && (
-            <span className="rounded-full bg-[#3730A3] px-1.5 py-0.5 text-[10px] font-bold text-white">
+            <span className="rounded-full bg-[#A98555] px-1.5 py-0.5 text-[10px] font-bold text-white">
               {pendingSupportCount}
             </span>
           )}
           {collapsed && (
-            <span className="pointer-events-none absolute left-full z-50 ml-2 hidden rounded-[6px] bg-[#0F172A] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white shadow-md group-hover:block">
+            <span className="pointer-events-none absolute left-full z-50 ml-2 hidden rounded-[6px] bg-[#252525] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white shadow-md group-hover:block">
               Support Center
             </span>
           )}
@@ -585,13 +585,13 @@ export function Layout({
               onClick={onLogout}
               title="Log out"
               aria-label="Log out"
-              className="rounded-[7px] p-1.5 text-[#64748B] hover:bg-[#F1F5F9]/60 hover:text-[#B91C1C]"
+              className="rounded-[7px] p-1.5 text-[#77736C] hover:bg-[#EFECE5]/60 hover:text-[#A34B45]"
             >
               <LogOut className="h-3.5 w-3.5 stroke-[1.6]" />
             </button>
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-2 rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2">
+          <div className="flex items-center justify-between gap-2 rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-2">
             <button
               type="button"
               onClick={() => {
@@ -603,10 +603,10 @@ export function Layout({
             >
               <UserAvatar fullName={auth.user.full_name} avatarUrl={auth.user.avatar_url} />
               <div className="min-w-0">
-                <div className="truncate text-[12px] font-semibold text-[#0F172A]">
+                <div className="truncate text-[12px] font-semibold text-[#252525]">
                   {auth.user.full_name}
                 </div>
-                <div className="truncate text-[10.5px] text-[#64748B]">{auth.user.email}</div>
+                <div className="truncate text-[10.5px] text-[#77736C]">{auth.user.email}</div>
               </div>
             </button>
             <button
@@ -614,7 +614,7 @@ export function Layout({
               onClick={onLogout}
               title="Log out"
               aria-label="Log out"
-              className="rounded-lg p-1.5 text-[#64748B] transition hover:bg-[#F1F5F9]/60 hover:text-[#B91C1C]"
+              className="rounded-lg p-1.5 text-[#77736C] transition hover:bg-[#EFECE5]/60 hover:text-[#A34B45]"
             >
               <LogOut className="h-3.5 w-3.5 stroke-[1.6]" />
             </button>
@@ -625,7 +625,7 @@ export function Layout({
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
+    <div className="flex h-screen overflow-hidden bg-[#F6F4EF]">
       {/* Desktop Sidebar */}
       <aside
         className={`hidden shrink-0 transition-[width] duration-200 lg:block ${
@@ -639,7 +639,7 @@ export function Layout({
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#0F172A]/30 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#252525]/30 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-50 w-72 max-w-[85vw]">
@@ -651,24 +651,24 @@ export function Layout({
       {/* Main Content Area */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Consistent Enterprise Header */}
-        <header className="flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
+        <header className="flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-[#E9E3D9] bg-white px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
-              className="rounded-[8px] border border-[#E2E8F0] p-1.5 text-[#64748B] hover:bg-[#F8FAFC] lg:hidden"
+              className="rounded-[8px] border border-[#E9E3D9] p-1.5 text-[#77736C] hover:bg-[#F6F4EF] lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <div className="hidden items-center gap-1.5 text-[11px] text-[#64748B] sm:flex">
-                <span className="truncate font-medium text-[#0F172A]">{auth.workspace.name}</span>
+              <div className="hidden items-center gap-1.5 text-[11px] text-[#77736C] sm:flex">
+                <span className="truncate font-medium text-[#252525]">{auth.workspace.name}</span>
                 <span>/</span>
                 <span className="uppercase tracking-wider">{activeGroupTitle}</span>
                 <span>/</span>
-                <span className="truncate text-[#3730A3]">{activeLabel}</span>
+                <span className="truncate text-[#A98555]">{activeLabel}</span>
               </div>
-              <h1 className="truncate font-display text-[15px] font-semibold text-[#0F172A]">
+              <h1 className="truncate font-display text-[15px] font-semibold text-[#252525]">
                 {activeLabel}
               </h1>
             </div>
@@ -677,7 +677,7 @@ export function Layout({
           <div className="flex items-center gap-2">
             {/* Global Search */}
             <div className="relative hidden md:block">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#77736C]" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -692,12 +692,12 @@ export function Layout({
               />
               {searchOpen && (
                 <div className="lux-card absolute right-0 z-50 mt-1.5 w-80 p-2 shadow-xl">
-                  <div className="flex items-center justify-between px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  <div className="flex items-center justify-between px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#77736C]">
                     <span>Quick Jump</span>
                     <button
                       type="button"
                       onClick={() => setSearchOpen(false)}
-                      className="text-[#64748B] hover:text-[#0F172A]"
+                      className="text-[#77736C] hover:text-[#252525]"
                     >
                       Close
                     </button>
@@ -714,20 +714,20 @@ export function Layout({
                             setSearchOpen(false);
                             setSearchQuery('');
                           }}
-                          className="flex w-full items-center justify-between rounded-[7px] px-2.5 py-1.5 text-left text-xs text-[#0F172A] hover:bg-[#F8FAFC]"
+                          className="flex w-full items-center justify-between rounded-[7px] px-2.5 py-1.5 text-left text-xs text-[#252525] hover:bg-[#F6F4EF]"
                         >
                           <span className="flex items-center gap-2">
-                            <Icon className="h-3.5 w-3.5 text-[#3730A3]" />
+                            <Icon className="h-3.5 w-3.5 text-[#A98555]" />
                             {item.label}
                           </span>
-                          <span className="text-[10px] text-[#64748B]">{item.group}</span>
+                          <span className="text-[10px] text-[#77736C]">{item.group}</span>
                         </button>
                       );
                     })}
                   </div>
                   {searchResults.postMatches.length > 0 && (
                     <>
-                      <div className="mt-1.5 border-t border-[#E2E8F0] px-2 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                      <div className="mt-1.5 border-t border-[#E9E3D9] px-2 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#77736C]">
                         Posts
                       </div>
                       <div className="space-y-0.5">
@@ -740,10 +740,10 @@ export function Layout({
                               setSearchOpen(false);
                               setSearchQuery('');
                             }}
-                            className="flex w-full items-center justify-between rounded-[7px] px-2.5 py-1.5 text-left text-xs text-[#0F172A] hover:bg-[#F8FAFC]"
+                            className="flex w-full items-center justify-between rounded-[7px] px-2.5 py-1.5 text-left text-xs text-[#252525] hover:bg-[#F6F4EF]"
                           >
                             <span className="truncate">{p.title}</span>
-                            <span className="ml-2 shrink-0 text-[10px] text-[#64748B]">
+                            <span className="ml-2 shrink-0 text-[10px] text-[#77736C]">
                               {p.platform}
                             </span>
                           </button>
@@ -759,12 +759,12 @@ export function Layout({
               type="button"
               onClick={onToggleTheme}
               title={`Switch to ${themeMode === 'light' ? 'Dark' : 'Light'} Luxury mode`}
-              className="rounded-[8px] border border-[#E2E8F0] bg-white p-1.5 text-[#64748B] transition hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+              className="rounded-[8px] border border-[#E9E3D9] bg-white p-1.5 text-[#77736C] transition hover:bg-[#F6F4EF] hover:text-[#252525]"
             >
               {themeMode === 'light' ? (
                 <Moon className="h-4 w-4 stroke-[1.6]" />
               ) : (
-                <Sun className="h-4 w-4 stroke-[1.6] text-[#3730A3]" />
+                <Sun className="h-4 w-4 stroke-[1.6] text-[#A98555]" />
               )}
             </button>
 
@@ -786,12 +786,12 @@ export function Layout({
                   setNotifOpen((o) => !o);
                   setProfileMenuOpen(false);
                 }}
-                className="relative rounded-[8px] border border-[#E2E8F0] bg-white p-1.5 text-[#64748B] transition hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                className="relative rounded-[8px] border border-[#E9E3D9] bg-white p-1.5 text-[#77736C] transition hover:bg-[#F6F4EF] hover:text-[#252525]"
                 aria-label="Notifications"
               >
                 <Bell className="h-4 w-4 stroke-[1.6]" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#3730A3] text-[10px] font-semibold text-white">
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#A98555] text-[10px] font-semibold text-white">
                     {unreadCount}
                   </span>
                 )}
@@ -799,13 +799,13 @@ export function Layout({
 
               {notifOpen && (
                 <div className="lux-card absolute right-0 z-40 mt-2 w-80 p-3 shadow-lg">
-                  <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
                       Notifications
                     </span>
                     <button
                       onClick={onMarkAllRead}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#3730A3] hover:text-[#312E81]"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#A98555] hover:text-[#8F6D40]"
                     >
                       <CheckCheck className="h-3.5 w-3.5" />
                       Mark all read
@@ -813,7 +813,7 @@ export function Layout({
                   </div>
                   <div className="mt-2 max-h-72 space-y-2 overflow-y-auto">
                     {notifications.length === 0 ? (
-                      <p className="py-4 text-center text-xs text-[#64748B]">
+                      <p className="py-4 text-center text-xs text-[#77736C]">
                         No notifications yet.
                       </p>
                     ) : (
@@ -822,12 +822,12 @@ export function Layout({
                           key={n.id}
                           className={`rounded-[8px] border p-2.5 text-xs ${
                             n.is_read
-                              ? 'border-transparent bg-[#F8FAFC] text-[#64748B]'
-                              : 'border-[#3730A3]/30 bg-[#F8FAFC] text-[#0F172A]'
+                              ? 'border-transparent bg-[#F6F4EF] text-[#77736C]'
+                              : 'border-[#A98555]/30 bg-[#F6F4EF] text-[#252525]'
                           }`}
                         >
                           <div className="font-semibold">{n.title}</div>
-                          <div className="mt-0.5 text-[#64748B]">{n.message}</div>
+                          <div className="mt-0.5 text-[#77736C]">{n.message}</div>
                         </div>
                       ))
                     )}
@@ -845,36 +845,36 @@ export function Layout({
                   setNotifOpen(false);
                 }}
                 aria-label="Open profile menu"
-                className="flex items-center gap-2 rounded-[8px] border border-[#E2E8F0] bg-white py-1 pr-2 pl-1.5 text-left transition hover:bg-[#F8FAFC]"
+                className="flex items-center gap-2 rounded-[8px] border border-[#E9E3D9] bg-white py-1 pr-2 pl-1.5 text-left transition hover:bg-[#F6F4EF]"
               >
                 <UserAvatar
                   fullName={auth.user.full_name}
                   avatarUrl={auth.user.avatar_url}
                   size="sm"
                 />
-                <span className="hidden max-w-[110px] truncate text-xs font-semibold text-[#0F172A] xl:inline">
+                <span className="hidden max-w-[110px] truncate text-xs font-semibold text-[#252525] xl:inline">
                   {auth.user.full_name}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#64748B]" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#77736C]" />
               </button>
 
               {profileMenuOpen && (
                 <div className="lux-card absolute right-0 z-40 mt-2 w-64 p-2 shadow-lg">
-                  <div className="flex items-center gap-2.5 border-b border-[#E2E8F0] px-2.5 py-2">
+                  <div className="flex items-center gap-2.5 border-b border-[#E9E3D9] px-2.5 py-2">
                     <UserAvatar fullName={auth.user.full_name} avatarUrl={auth.user.avatar_url} />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-xs font-semibold text-[#0F172A]">
+                      <div className="truncate text-xs font-semibold text-[#252525]">
                         {auth.user.full_name}
                       </div>
-                      <div className="truncate text-[11px] text-[#64748B]">{auth.user.email}</div>
-                      <div className="mt-1 inline-flex items-center gap-1 rounded bg-[#F1F5F9]/70 px-1.5 py-0.5 text-[10px] font-medium text-[#0F172A]">
+                      <div className="truncate text-[11px] text-[#77736C]">{auth.user.email}</div>
+                      <div className="mt-1 inline-flex items-center gap-1 rounded bg-[#EFECE5]/70 px-1.5 py-0.5 text-[10px] font-medium text-[#252525]">
                         {auth.user.email_verified ? (
                           <>
-                            <ShieldCheck className="h-3 w-3 text-[#15803D]" /> Verified Account
+                            <ShieldCheck className="h-3 w-3 text-[#3D6B4F]" /> Verified Account
                           </>
                         ) : (
                           <>
-                            <UserCheck className="h-3 w-3 text-[#3730A3]" /> {auth.role}
+                            <UserCheck className="h-3 w-3 text-[#A98555]" /> {auth.role}
                           </>
                         )}
                       </div>
@@ -887,9 +887,9 @@ export function Layout({
                         setProfileMenuOpen(false);
                         onNavigate('profile-settings');
                       }}
-                      className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                      className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-xs font-medium text-[#252525] hover:bg-[#F6F4EF]"
                     >
-                      <User className="h-3.5 w-3.5 text-[#64748B]" />
+                      <User className="h-3.5 w-3.5 text-[#77736C]" />
                       Account Settings
                     </button>
                     <button
@@ -898,9 +898,9 @@ export function Layout({
                         setProfileMenuOpen(false);
                         onNavigate('support');
                       }}
-                      className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                      className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-xs font-medium text-[#252525] hover:bg-[#F6F4EF]"
                     >
-                      <LifeBuoy className="h-3.5 w-3.5 text-[#64748B]" />
+                      <LifeBuoy className="h-3.5 w-3.5 text-[#77736C]" />
                       Support Center
                     </button>
                     <button
@@ -909,7 +909,7 @@ export function Layout({
                         setProfileMenuOpen(false);
                         onLogout();
                       }}
-                      className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-xs font-medium text-[#B91C1C] hover:bg-[#B91C1C]/10"
+                      className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-xs font-medium text-[#A34B45] hover:bg-[#A34B45]/10"
                     >
                       <LogOut className="h-3.5 w-3.5" />
                       Logout
@@ -923,9 +923,9 @@ export function Layout({
 
         {/* Visible Customer-Authorized Support Session Banner */}
         {activeSupport && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#B45309]/40 bg-[#FDF7EC] px-4 py-2 text-xs text-[#0F172A] sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#9E6E2E]/40 bg-[#FDF7EC] px-4 py-2 text-xs text-[#252525] sm:px-6">
             <div className="flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 text-[#3730A3]" />
+              <ShieldAlert className="h-4 w-4 text-[#A98555]" />
               <span>
                 <strong>Customer-Authorized Support Access Active:</strong>{' '}
                 {activeSupport.requested_by_name} ({activeSupport.reason}) • Expires{' '}
@@ -935,7 +935,7 @@ export function Layout({
             <button
               type="button"
               onClick={() => handleRevokeSupportSession(activeSupport.id)}
-              className="rounded-[7px] border border-[#B91C1C]/50 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#B91C1C] hover:bg-[#B91C1C]/10"
+              className="rounded-[7px] border border-[#A34B45]/50 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#A34B45] hover:bg-[#A34B45]/10"
             >
               Revoke Access Now
             </button>
@@ -947,26 +947,26 @@ export function Layout({
 
       {/* New Client Brand Workspace Modal */}
       {newWsModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <form onSubmit={handleCreateWorkspace} className="lux-card w-full max-w-md space-y-4 p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-3">
+              <h3 className="font-display text-sm font-bold text-[#252525]">
                 Create Brand Workspace
               </h3>
               <button
                 type="button"
                 onClick={() => setNewWsModalOpen(false)}
-                className="text-[#64748B] hover:text-[#0F172A]"
+                className="text-[#77736C] hover:text-[#252525]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#77736C]">
               Each workspace maintains isolated social accounts, calendars, posts, media assets,
               analytics, and team permissions.
             </p>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Brand Name</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Brand Name</label>
               <input
                 type="text"
                 required
@@ -977,7 +977,7 @@ export function Layout({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Industry</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Industry</label>
               <input
                 type="text"
                 value={newWsIndustry}

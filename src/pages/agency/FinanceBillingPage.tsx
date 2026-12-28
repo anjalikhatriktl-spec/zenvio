@@ -189,7 +189,7 @@ export function FinanceBillingPage({
               onClick={() => setExpModalOpen(true)}
               className="lux-btn-secondary inline-flex items-center gap-1.5 text-xs"
             >
-              <Wallet className="h-3.5 w-3.5 text-[#3730A3]" /> Log Expense
+              <Wallet className="h-3.5 w-3.5 text-[#A98555]" /> Log Expense
             </button>
             <button
               type="button"
@@ -202,15 +202,15 @@ export function FinanceBillingPage({
         }
       />
 
-      <div className="flex items-center gap-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs text-[#64748B]">
-        <AlertCircle className="h-4 w-4 shrink-0 text-[#3730A3]" />
+      <div className="flex items-center gap-2 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-3.5 py-2.5 text-xs text-[#77736C]">
+        <AlertCircle className="h-4 w-4 shrink-0 text-[#A98555]" />
         <span>
-          <strong className="font-medium text-[#0F172A]">Sample Financial Data:</strong> Retainers, invoices, payments, and expenses operate locally for prototype planning with no live payment gateway connected.
+          <strong className="font-medium text-[#252525]">Sample Financial Data:</strong> Retainers, invoices, payments, and expenses operate locally for prototype planning with no live payment gateway connected.
         </span>
       </div>
 
       {/* Sub-navigation */}
-      <div className="flex w-fit rounded-[8px] border border-[#E2E8F0] bg-white p-0.5 text-xs">
+      <div className="flex w-fit rounded-[8px] border border-[#E9E3D9] bg-white p-0.5 text-xs">
         {(
           [
             ['overview', 'Revenue & Retainers'],
@@ -223,7 +223,7 @@ export function FinanceBillingPage({
             type="button"
             onClick={() => setTab(id)}
             className={`rounded-[6px] px-3 py-1.5 font-semibold ${
-              tab === id ? 'bg-[#EEF2FF] text-[#0F172A]' : 'text-[#64748B]'
+              tab === id ? 'bg-[#F5F0E7] text-[#252525]' : 'text-[#77736C]'
             }`}
           >
             {label}
@@ -242,27 +242,27 @@ export function FinanceBillingPage({
               { label: 'Net Cash Position (Sample)', value: `₹${summary.netSample.toLocaleString()}` },
             ].map((k) => (
               <div key={k.label} className="lux-card p-4">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
                   {k.label}
                 </div>
-                <div className="font-display mt-1.5 text-xl font-bold text-[#0F172A]">{k.value}</div>
+                <div className="font-display mt-1.5 text-xl font-bold text-[#252525]">{k.value}</div>
               </div>
             ))}
           </div>
 
           <div className="lux-card p-5">
-            <h3 className="font-display mb-3 text-sm font-bold text-[#0F172A]">
+            <h3 className="font-display mb-3 text-sm font-bold text-[#252525]">
               Client Billing vs. Collected (Sample)
             </h3>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={clientRevenueChart}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#77736C' }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#77736C' }} />
                   <Tooltip />
-                  <Bar dataKey="billed" name="Total Billed" fill="#3730A3" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="paid" name="Collected" fill="#15803D" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="billed" name="Total Billed" fill="#A98555" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="paid" name="Collected" fill="#3D6B4F" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -274,7 +274,7 @@ export function FinanceBillingPage({
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
-              <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+              <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#77736C]" />
               <input
                 value={invSearch}
                 onChange={(e) => {
@@ -350,11 +350,11 @@ export function FinanceBillingPage({
                       const client = state.clients.find((c) => c.id === inv.clientId);
                       return (
                         <tr key={inv.id}>
-                          <td className="font-mono font-semibold text-[#0F172A]">{inv.invoiceNumber}</td>
-                          <td className="text-xs font-medium text-[#0F172A]">{client?.businessName}</td>
-                          <td className="text-xs text-[#64748B]">{inv.retainerLabel}</td>
-                          <td className="text-xs text-[#64748B] tabular-nums">{inv.dueDate}</td>
-                          <td className="text-xs font-semibold text-[#0F172A] tabular-nums">
+                          <td className="font-mono font-semibold text-[#252525]">{inv.invoiceNumber}</td>
+                          <td className="text-xs font-medium text-[#252525]">{client?.businessName}</td>
+                          <td className="text-xs text-[#77736C]">{inv.retainerLabel}</td>
+                          <td className="text-xs text-[#77736C] tabular-nums">{inv.dueDate}</td>
+                          <td className="text-xs font-semibold text-[#252525] tabular-nums">
                             ₹{inv.totalAmount.toLocaleString()}
                           </td>
                           <td>
@@ -376,7 +376,7 @@ export function FinanceBillingPage({
                                     markInvoicePaid(inv.id, 'Bank Transfer' as PaymentRecord['method']);
                                     notify('success', `Marked ${inv.invoiceNumber} as Paid (Sample).`);
                                   }}
-                                  className="rounded-[6px] bg-[#15803D] px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90"
+                                  className="rounded-[6px] bg-[#3D6B4F] px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90"
                                 >
                                   <CheckCircle2 className="mr-1 inline h-3 w-3" /> Mark Paid
                                 </button>
@@ -399,7 +399,7 @@ export function FinanceBillingPage({
           </div>
 
           <div className="lux-card p-5">
-            <h3 className="font-display mb-3 text-sm font-bold text-[#0F172A]">
+            <h3 className="font-display mb-3 text-sm font-bold text-[#252525]">
               Payment Records (Sample)
             </h3>
             <div className="space-y-2 text-xs">
@@ -408,13 +408,13 @@ export function FinanceBillingPage({
                 return (
                   <div
                     key={p.id}
-                    className="flex flex-wrap items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
+                    className="flex flex-wrap items-center justify-between rounded-lg border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2"
                   >
                     <div>
-                      <strong className="text-[#0F172A]">{client?.businessName}</strong> • {p.method} • Ref:{' '}
+                      <strong className="text-[#252525]">{client?.businessName}</strong> • {p.method} • Ref:{' '}
                       <span className="font-mono">{p.reference}</span>
                     </div>
-                    <div className="font-bold text-[#15803D]">
+                    <div className="font-bold text-[#3D6B4F]">
                       +₹{p.amount.toLocaleString()} ({p.paidAt})
                     </div>
                   </div>
@@ -445,18 +445,18 @@ export function FinanceBillingPage({
                   : null;
                 return (
                   <tr key={exp.id}>
-                    <td className="text-xs text-[#64748B]">{exp.date}</td>
+                    <td className="text-xs text-[#77736C]">{exp.date}</td>
                     <td>
-                      <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[10.5px] font-semibold">
+                      <span className="rounded bg-[#F5F0E7] px-2 py-0.5 text-[10.5px] font-semibold">
                         {exp.category}
                       </span>
                     </td>
-                    <td className="text-xs font-semibold text-[#0F172A]">{exp.description}</td>
-                    <td className="text-xs text-[#64748B]">
+                    <td className="text-xs font-semibold text-[#252525]">{exp.description}</td>
+                    <td className="text-xs text-[#77736C]">
                       {client ? client.businessName : 'Agency Overhead'}
                     </td>
                     <td className="text-xs">{exp.billable ? 'Yes' : 'No'}</td>
-                    <td className="text-xs font-bold text-[#B91C1C]">
+                    <td className="text-xs font-bold text-[#A34B45]">
                       ₹{exp.amount.toLocaleString()}
                     </td>
                   </tr>
@@ -469,12 +469,12 @@ export function FinanceBillingPage({
 
       {/* Create Invoice Modal */}
       {invModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <form onSubmit={submitInvoice} className="lux-card w-full max-w-md space-y-3 p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">Create Sample Invoice</h3>
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-2.5">
+              <h3 className="font-display text-sm font-bold text-[#252525]">Create Sample Invoice</h3>
               <button type="button" onClick={() => setInvModalOpen(false)}>
-                <X className="h-4 w-4 text-[#64748B]" />
+                <X className="h-4 w-4 text-[#77736C]" />
               </button>
             </div>
             <div className="space-y-3 text-xs">
@@ -519,36 +519,36 @@ export function FinanceBillingPage({
 
       {/* Printable Invoice Preview */}
       {previewInv && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <div className="lux-card w-full max-w-lg space-y-4 p-6 shadow-xl">
-            <div className="flex items-start justify-between border-b border-[#E2E8F0] pb-3">
+            <div className="flex items-start justify-between border-b border-[#E9E3D9] pb-3">
               <div>
-                <div className="font-display text-xs font-bold tracking-[0.16em] text-[#3730A3]">
+                <div className="font-display text-xs font-bold tracking-[0.16em] text-[#A98555]">
                   ZENVIO • SAMPLE INVOICE
                 </div>
-                <h3 className="font-display text-lg font-bold text-[#0F172A]">
+                <h3 className="font-display text-lg font-bold text-[#252525]">
                   {previewInv.invoiceNumber}
                 </h3>
-                <div className="text-xs text-[#64748B]">
+                <div className="text-xs text-[#77736C]">
                   Billed to: {state.clients.find((c) => c.id === previewInv.clientId)?.businessName}
                 </div>
               </div>
               <button type="button" onClick={() => setPreviewInv(null)}>
-                <X className="h-4 w-4 text-[#64748B]" />
+                <X className="h-4 w-4 text-[#77736C]" />
               </button>
             </div>
             <div className="space-y-2 text-xs">
               {previewInv.items.map((item) => (
-                <div key={item.id} className="flex justify-between border-b border-[#E2E8F0] py-1.5">
+                <div key={item.id} className="flex justify-between border-b border-[#E9E3D9] py-1.5">
                   <span>{item.description} × {item.qty}</span>
                   <strong>₹{item.unitPrice.toLocaleString()}</strong>
                 </div>
               ))}
-              <div className="flex justify-between pt-1 text-[#64748B]">
+              <div className="flex justify-between pt-1 text-[#77736C]">
                 <span>GST / Tax ({previewInv.taxPct}%)</span>
                 <span>Included</span>
               </div>
-              <div className="flex justify-between text-base font-bold text-[#0F172A]">
+              <div className="flex justify-between text-base font-bold text-[#252525]">
                 <span>Total Due</span>
                 <span>₹{previewInv.totalAmount.toLocaleString()}</span>
               </div>
@@ -564,12 +564,12 @@ export function FinanceBillingPage({
 
       {/* Expense Modal */}
       {expModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <form onSubmit={submitExpense} className="lux-card w-full max-w-md space-y-3 p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">Log Sample Expense</h3>
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-2.5">
+              <h3 className="font-display text-sm font-bold text-[#252525]">Log Sample Expense</h3>
               <button type="button" onClick={() => setExpModalOpen(false)}>
-                <X className="h-4 w-4 text-[#64748B]" />
+                <X className="h-4 w-4 text-[#77736C]" />
               </button>
             </div>
             <div className="space-y-3 text-xs">
@@ -599,7 +599,7 @@ export function FinanceBillingPage({
                 <input type="number" value={expAmount} onChange={(e) => setExpAmount(e.target.value)} className="lux-input" />
               </div>
               <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={expBillable} onChange={(e) => setExpBillable(e.target.checked)} className="accent-[#3730A3]" />
+                <input type="checkbox" checked={expBillable} onChange={(e) => setExpBillable(e.target.checked)} className="accent-[#A98555]" />
                 Billable to client
               </label>
             </div>

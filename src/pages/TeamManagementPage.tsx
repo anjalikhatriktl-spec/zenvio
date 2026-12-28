@@ -216,21 +216,21 @@ export function TeamManagementPage({
     <div className="space-y-5">
       <div className="lux-card flex flex-wrap items-center justify-between gap-3 px-5 py-3">
         <div>
-          <h2 className="font-display text-sm font-bold text-[#0F172A]">
+          <h2 className="font-display text-sm font-bold text-[#252525]">
             {activeSubView === 'approvals' ? 'Editorial Approval Center' : 'Team & Permissions'}
           </h2>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#77736C]">
             {activeSubView === 'approvals'
               ? 'Review, approve, or request revisions across workspace submissions.'
               : 'Manage workspace members, granular permissions, and content task assignments.'}
           </p>
         </div>
-        <div className="flex rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+        <div className="flex rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5 text-xs">
           <button
             type="button"
             onClick={() => setActiveSubView('team')}
             className={`rounded-[6px] px-3 py-1.5 font-semibold ${
-              activeSubView === 'team' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+              activeSubView === 'team' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
             }`}
           >
             Team ({members.length})
@@ -239,7 +239,7 @@ export function TeamManagementPage({
             type="button"
             onClick={() => setActiveSubView('approvals')}
             className={`rounded-[6px] px-3 py-1.5 font-semibold ${
-              activeSubView === 'approvals' ? 'bg-white text-[#3730A3] shadow-2xs' : 'text-[#64748B]'
+              activeSubView === 'approvals' ? 'bg-white text-[#A98555] shadow-2xs' : 'text-[#77736C]'
             }`}
           >
             Approval Queue ({reviewQueue.length})
@@ -253,8 +253,8 @@ export function TeamManagementPage({
         {canManageTeam && (
           <form onSubmit={handleInvite} className="lux-card space-y-4 p-5">
             <div className="flex items-center gap-2">
-              <UserPlus className="h-4 w-4 text-[#3730A3]" />
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">Invite Team Member</h3>
+              <UserPlus className="h-4 w-4 text-[#A98555]" />
+              <h3 className="font-display text-sm font-bold text-[#252525]">Invite Team Member</h3>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <input
@@ -295,8 +295,8 @@ export function TeamManagementPage({
 
         <form onSubmit={handleAssignTask} className="lux-card space-y-4 p-5">
           <div className="flex items-center gap-2">
-            <ClipboardList className="h-4 w-4 text-[#3730A3]" />
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">Assign Content Task</h3>
+            <ClipboardList className="h-4 w-4 text-[#A98555]" />
+            <h3 className="font-display text-sm font-bold text-[#252525]">Assign Content Task</h3>
           </div>
           <input
             required
@@ -335,18 +335,18 @@ export function TeamManagementPage({
       {/* Team Members & 9-Role Permissions */}
       <div className="lux-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <Shield className="h-4 w-4 text-[#3730A3]" />
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">
+          <Shield className="h-4 w-4 text-[#A98555]" />
+          <h3 className="font-display text-sm font-bold text-[#252525]">
             Team Members &amp; Role Permissions ({members.length})
           </h3>
         </div>
         {loading ? (
-          <div className="h-32 animate-pulse rounded-[10px] bg-[#F8FAFC]" />
+          <div className="h-32 animate-pulse rounded-[10px] bg-[#F6F4EF]" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E2E8F0] text-[11px] font-semibold uppercase text-[#64748B]">
+                <tr className="border-b border-[#E9E3D9] text-[11px] font-semibold uppercase text-[#77736C]">
                   <th className="py-2.5 pr-4">Member</th>
                   <th className="py-2.5 pr-4">Role</th>
                   <th className="py-2.5 pr-4">Status</th>
@@ -354,12 +354,12 @@ export function TeamManagementPage({
                   {canManageTeam && <th className="py-2.5 text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-[#E9E3D9]">
                 {members.map((m) => (
-                  <tr key={m.id} className="hover:bg-[#F8FAFC]">
+                  <tr key={m.id} className="hover:bg-[#F6F4EF]">
                     <td className="py-3 pr-4">
-                      <div className="font-semibold text-[#0F172A]">{m.full_name}</div>
-                      <div className="text-[#64748B]">{m.email}</div>
+                      <div className="font-semibold text-[#252525]">{m.full_name}</div>
+                      <div className="text-[#77736C]">{m.email}</div>
                     </td>
                     <td className="py-3 pr-4">
                       {canManageTeam ? (
@@ -375,11 +375,11 @@ export function TeamManagementPage({
                           ))}
                         </select>
                       ) : (
-                        <span className="font-semibold text-[#0F172A]">{m.role}</span>
+                        <span className="font-semibold text-[#252525]">{m.role}</span>
                       )}
                     </td>
                     <td className="py-3 pr-4">
-                      <span className="rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-semibold">
+                      <span className="rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] px-2 py-0.5 text-[10px] font-semibold">
                         {m.status}
                       </span>
                     </td>
@@ -401,8 +401,8 @@ export function TeamManagementPage({
                             onClick={() => togglePermission(m, k)}
                             className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${
                               m.permissions[k]
-                                ? 'border-[#3730A3]/40 bg-[#F1F5F9]/80 text-[#0F172A]'
-                                : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                                ? 'border-[#A98555]/40 bg-[#EFECE5]/80 text-[#252525]'
+                                : 'border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C]'
                             }`}
                           >
                             {label}
@@ -412,7 +412,7 @@ export function TeamManagementPage({
                     </td>
                     {canManageTeam && (
                       <td className="py-3 text-right">
-                        <button onClick={() => setDeleteTarget(m)} className="p-1.5 text-[#64748B] hover:text-[#B91C1C]">
+                        <button onClick={() => setDeleteTarget(m)} className="p-1.5 text-[#77736C] hover:text-[#A34B45]">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </td>
@@ -429,28 +429,28 @@ export function TeamManagementPage({
 
       {activeSubView === 'approvals' && (
       <div className="lux-card p-6">
-        <h3 className="font-display text-sm font-bold text-[#0F172A]">
+        <h3 className="font-display text-sm font-bold text-[#252525]">
           Editorial Approval Workflow ({reviewQueue.length})
         </h3>
-        <p className="mt-0.5 text-xs text-[#64748B]">
+        <p className="mt-0.5 text-xs text-[#77736C]">
           Idea → Draft → In Review → Revision Required → Approved → Scheduled → Published
         </p>
         <div className="mt-4 space-y-3">
           {reviewQueue.map((post) => {
             const st = STATUS_META[post.status] || STATUS_META.Draft;
             return (
-              <div key={post.id} className="space-y-2.5 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <div key={post.id} className="space-y-2.5 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-4">
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div className="flex items-start gap-3">
                     <PlatformIcon platform={post.platform} />
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-[#0F172A]">{post.title}</span>
+                        <span className="text-sm font-semibold text-[#252525]">{post.title}</span>
                         <span className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${st.bg} ${st.text} ${st.border}`}>
                           {post.status}
                         </span>
                       </div>
-                      <p className="mt-1 line-clamp-2 text-xs text-[#64748B]">{post.caption}</p>
+                      <p className="mt-1 line-clamp-2 text-xs text-[#77736C]">{post.caption}</p>
                     </div>
                   </div>
                   {canApprove && (
@@ -465,14 +465,14 @@ export function TeamManagementPage({
                       <button
                         type="button"
                         onClick={() => handleReviewDecision(post, 'Revision Required')}
-                        className="inline-flex items-center gap-1 rounded-[9px] border border-[#B45309]/40 bg-[#B45309]/12 px-3 py-1.5 text-xs font-semibold text-[#312E81]"
+                        className="inline-flex items-center gap-1 rounded-[9px] border border-[#9E6E2E]/40 bg-[#9E6E2E]/12 px-3 py-1.5 text-xs font-semibold text-[#8F6D40]"
                       >
                         <RotateCcw className="h-3.5 w-3.5" /> Request Revision
                       </button>
                       <button
                         type="button"
                         onClick={() => handleReviewDecision(post, 'Rejected')}
-                        className="inline-flex items-center gap-1 rounded-[9px] border border-[#B91C1C]/40 bg-[#B91C1C]/12 px-3 py-1.5 text-xs font-semibold text-[#B91C1C]"
+                        className="inline-flex items-center gap-1 rounded-[9px] border border-[#A34B45]/40 bg-[#A34B45]/12 px-3 py-1.5 text-xs font-semibold text-[#A34B45]"
                       >
                         <XCircle className="h-3.5 w-3.5" /> Reject
                       </button>
@@ -481,7 +481,7 @@ export function TeamManagementPage({
                 </div>
                 {canApprove && (
                   <div className="flex items-center gap-2">
-                    <MessageSquare className="h-3.5 w-3.5 text-[#64748B]" />
+                    <MessageSquare className="h-3.5 w-3.5 text-[#77736C]" />
                     <input
                       value={feedbackNotes[post.id] || ''}
                       onChange={(e) => setFeedbackNotes((prev) => ({ ...prev, [post.id]: e.target.value }))}
@@ -500,13 +500,13 @@ export function TeamManagementPage({
       {/* Tasks & Activity Logs */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="lux-card p-5">
-          <h3 className="mb-3 text-sm font-semibold text-[#0F172A]">Team Tasks ({tasks.length})</h3>
+          <h3 className="mb-3 text-sm font-semibold text-[#252525]">Team Tasks ({tasks.length})</h3>
           <div className="space-y-2">
             {tasks.map((t) => (
-              <div key={t.id} className="flex items-center justify-between gap-2 rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs">
+              <div key={t.id} className="flex items-center justify-between gap-2 rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs">
                 <div>
-                  <div className="font-semibold text-[#0F172A]">{t.title}</div>
-                  <div className="text-[11px] text-[#64748B]">
+                  <div className="font-semibold text-[#252525]">{t.title}</div>
+                  <div className="text-[11px] text-[#77736C]">
                     {t.assignee_name || 'Unassigned'} • {t.priority}
                   </div>
                 </div>
@@ -526,15 +526,15 @@ export function TeamManagementPage({
 
         <div className="lux-card p-5">
           <div className="mb-3 flex items-center gap-1.5">
-            <History className="h-4 w-4 text-[#3730A3]" />
-            <h3 className="text-sm font-semibold text-[#0F172A]">Workspace Activity Logs</h3>
+            <History className="h-4 w-4 text-[#A98555]" />
+            <h3 className="text-sm font-semibold text-[#252525]">Workspace Activity Logs</h3>
           </div>
           <div className="max-h-64 space-y-2 overflow-y-auto">
             {activityLogs.map((l) => (
-              <div key={l.id} className="rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs">
-                <span className="font-semibold text-[#0F172A]">{l.actor_name}</span>{' '}
-                <span className="text-[#64748B]">{l.action}</span>{' '}
-                {l.entity_title && <span className="font-medium text-[#3730A3]">• {l.entity_title}</span>}
+              <div key={l.id} className="rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs">
+                <span className="font-semibold text-[#252525]">{l.actor_name}</span>{' '}
+                <span className="text-[#77736C]">{l.action}</span>{' '}
+                {l.entity_title && <span className="font-medium text-[#A98555]">• {l.entity_title}</span>}
               </div>
             ))}
           </div>

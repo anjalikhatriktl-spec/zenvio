@@ -46,22 +46,22 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
   const { score, label, checks } = evaluatePasswordStrength(password);
 
   const barColors = [
-    'bg-[#B91C1C]',
-    'bg-[#B45309]',
-    'bg-[#3730A3]',
-    'bg-[#15803D]',
+    'bg-[#A34B45]',
+    'bg-[#9E6E2E]',
+    'bg-[#A98555]',
+    'bg-[#3D6B4F]',
   ];
   const labelColors: Record<typeof label, string> = {
-    Weak: 'text-[#B91C1C]',
-    Fair: 'text-[#B45309]',
-    Good: 'text-[#3730A3]',
-    Strong: 'text-[#15803D]',
+    Weak: 'text-[#A34B45]',
+    Fair: 'text-[#9E6E2E]',
+    Good: 'text-[#A98555]',
+    Strong: 'text-[#3D6B4F]',
   };
 
   return (
-    <div className="mt-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+    <div className="mt-2 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
       <div className="flex items-center justify-between text-[11px]">
-        <span className="font-medium text-[#64748B]">Password strength</span>
+        <span className="font-medium text-[#77736C]">Password strength</span>
         <span className={`font-semibold ${labelColors[label]}`}>{label}</span>
       </div>
       <div className="mt-1.5 grid grid-cols-4 gap-1.5">
@@ -69,7 +69,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
           <div
             key={idx}
             className={`h-1.5 rounded-full transition-colors ${
-              idx < score ? barColors[Math.max(0, score - 1)] : 'bg-[#F1F5F9]'
+              idx < score ? barColors[Math.max(0, score - 1)] : 'bg-[#EFECE5]'
             }`}
           />
         ))}
@@ -83,7 +83,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
         ].map((item) => (
           <div
             key={item.text}
-            className={`flex items-center gap-1.5 ${item.ok ? 'text-[#15803D]' : 'text-[#64748B]'}`}
+            className={`flex items-center gap-1.5 ${item.ok ? 'text-[#3D6B4F]' : 'text-[#77736C]'}`}
           >
             {item.ok ? (
               <Check className="h-3 w-3 shrink-0 stroke-[2.2]" />

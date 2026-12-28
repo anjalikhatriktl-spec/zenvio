@@ -132,15 +132,15 @@ export function SocialAccountsPage({
   return (
     <div className="space-y-6">
       {/* Honest Architecture Banner */}
-      <div className="lux-card flex items-start gap-3 p-4 text-xs text-[#0F172A]">
-        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#3730A3]" />
+      <div className="lux-card flex items-start gap-3 p-4 text-xs text-[#252525]">
+        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#A98555]" />
         <div>
           <p className="font-semibold">Official OAuth & Planning Profile Architecture</p>
-          <p className="mt-0.5 leading-relaxed text-[#64748B]">
+          <p className="mt-0.5 leading-relaxed text-[#77736C]">
             ZENVIO never fabricates OAuth connections or fakes external publishing. Add{' '}
-            <strong className="text-[#0F172A]">Planning Profiles</strong> below to organize
+            <strong className="text-[#252525]">Planning Profiles</strong> below to organize
             calendars, previews, and team approvals immediately, or configure official OAuth app
-            credentials in <code className="rounded bg-[#F1F5F9] px-1 py-0.5">.env</code> for live
+            credentials in <code className="rounded bg-[#EFECE5] px-1 py-0.5">.env</code> for live
             API sync.
           </p>
         </div>
@@ -150,11 +150,11 @@ export function SocialAccountsPage({
         {/* Add Account Profile Form */}
         {canManage && (
           <form onSubmit={handleAddPlanningProfile} className="lux-card space-y-4 p-5 lg:col-span-4">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
+            <h3 className="font-display text-sm font-bold text-[#252525]">
               Add Social Planning Profile
             </h3>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Platform</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Platform</label>
               <select
                 value={platform}
                 onChange={(e) => setPlatform(e.target.value as Platform)}
@@ -168,7 +168,7 @@ export function SocialAccountsPage({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">
+              <label className="mb-1 block text-xs font-medium text-[#252525]">
                 Account / Page Name
               </label>
               <input
@@ -181,7 +181,7 @@ export function SocialAccountsPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">
+              <label className="mb-1 block text-xs font-medium text-[#252525]">
                 Handle / Profile URL
               </label>
               <input
@@ -194,7 +194,7 @@ export function SocialAccountsPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">
+              <label className="mb-1 block text-xs font-medium text-[#252525]">
                 Bio / Channel Notes
               </label>
               <input
@@ -206,7 +206,7 @@ export function SocialAccountsPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">
+              <label className="mb-1 block text-xs font-medium text-[#252525]">
                 Current Followers (Reference)
               </label>
               <input
@@ -229,13 +229,13 @@ export function SocialAccountsPage({
 
         {/* Workspace Accounts List */}
         <div className={canManage ? 'space-y-4 lg:col-span-8' : 'space-y-4 lg:col-span-12'}>
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">
+          <h3 className="font-display text-sm font-bold text-[#252525]">
             Workspace Social Profiles ({accounts.length})
           </h3>
           {loading ? (
             <div className="lux-card h-40 animate-pulse" />
           ) : accounts.length === 0 ? (
-            <div className="lux-card p-8 text-center text-sm text-[#64748B]">
+            <div className="lux-card p-8 text-center text-sm text-[#77736C]">
               No social accounts added yet. Add a planning profile on the left or configure OAuth.
             </div>
           ) : (
@@ -247,17 +247,17 @@ export function SocialAccountsPage({
                       <div className="flex items-center gap-3">
                         <PlatformIcon platform={acc.platform} size="lg" />
                         <div>
-                          <h4 className="text-sm font-semibold text-[#0F172A]">
+                          <h4 className="text-sm font-semibold text-[#252525]">
                             {acc.account_name}
                           </h4>
-                          <p className="text-xs text-[#64748B]">{acc.handle}</p>
+                          <p className="text-xs text-[#77736C]">{acc.handle}</p>
                         </div>
                       </div>
                       <span
                         className={`rounded-[7px] border px-2 py-0.5 text-[10px] font-semibold ${
                           acc.connection_mode === 'oauth_connected'
-                            ? 'border-[#15803D]/30 bg-[#15803D]/12 text-[#15803D]'
-                            : 'border-[#B45309]/30 bg-[#B45309]/12 text-[#312E81]'
+                            ? 'border-[#3D6B4F]/30 bg-[#3D6B4F]/12 text-[#3D6B4F]'
+                            : 'border-[#9E6E2E]/30 bg-[#9E6E2E]/12 text-[#8F6D40]'
                         }`}
                       >
                         {acc.connection_mode === 'oauth_connected'
@@ -265,11 +265,11 @@ export function SocialAccountsPage({
                           : 'Planning Only'}
                       </span>
                     </div>
-                    {acc.bio && <p className="mt-3 text-xs text-[#64748B]">{acc.bio}</p>}
+                    {acc.bio && <p className="mt-3 text-xs text-[#77736C]">{acc.bio}</p>}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-3">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
+                  <div className="mt-4 flex items-center justify-between border-t border-[#E9E3D9] pt-3">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#77736C]">
                       <Users className="h-3.5 w-3.5" />
                       {acc.followers_count.toLocaleString()} followers
                     </span>
@@ -277,7 +277,7 @@ export function SocialAccountsPage({
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(acc)}
-                        className="inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-xs font-semibold text-[#B91C1C] hover:bg-[#B91C1C]/12"
+                        className="inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-xs font-semibold text-[#A34B45] hover:bg-[#A34B45]/12"
                       >
                         <Trash2 className="h-3.5 w-3.5" /> Disconnect
                       </button>
@@ -294,46 +294,46 @@ export function SocialAccountsPage({
       <div className="lux-card p-6">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
+            <h3 className="font-display text-sm font-bold text-[#252525]">
               Official Platform OAuth Integrations
             </h3>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#77736C]">
               Server-verified OAuth 2.0 readiness and required API scopes per network
             </p>
           </div>
-          <Link2 className="h-4 w-4 text-[#64748B]" />
+          <Link2 className="h-4 w-4 text-[#77736C]" />
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {oauthReadiness.map((item) => (
             <div
               key={item.platform}
-              className="flex flex-col justify-between rounded-[11px] border border-[#E2E8F0] bg-[#F8FAFC] p-4"
+              className="flex flex-col justify-between rounded-[11px] border border-[#E9E3D9] bg-[#F6F4EF] p-4"
             >
               <div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <PlatformIcon platform={item.platform} size="sm" />
-                    <span className="text-sm font-semibold text-[#0F172A]">
+                    <span className="text-sm font-semibold text-[#252525]">
                       {item.platform} API
                     </span>
                   </div>
                   <span
                     className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                       item.configured
-                        ? 'bg-[#15803D]/15 text-[#15803D]'
-                        : 'border border-[#E2E8F0] bg-white text-[#64748B]'
+                        ? 'bg-[#3D6B4F]/15 text-[#3D6B4F]'
+                        : 'border border-[#E9E3D9] bg-white text-[#77736C]'
                     }`}
                   >
                     {item.configured ? 'Configured' : 'Env Required'}
                   </span>
                 </div>
-                <p className="mt-2 text-xs text-[#64748B]">{item.docsNote}</p>
+                <p className="mt-2 text-xs text-[#77736C]">{item.docsNote}</p>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {item.scopes.map((s) => (
                     <span
                       key={s}
-                      className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#64748B]"
+                      className="rounded border border-[#E9E3D9] bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#77736C]"
                     >
                       {s}
                     </span>
@@ -347,7 +347,7 @@ export function SocialAccountsPage({
                   onClick={() => handleOAuthConnect(item.platform)}
                   className="lux-btn-secondary mt-4 inline-flex w-full items-center justify-center gap-1.5 py-2 text-xs"
                 >
-                  <ExternalLink className="h-3.5 w-3.5 text-[#3730A3]" />
+                  <ExternalLink className="h-3.5 w-3.5 text-[#A98555]" />
                   Connect {item.platform} via OAuth
                 </button>
               )}
@@ -358,27 +358,27 @@ export function SocialAccountsPage({
 
       {/* OAuth Setup Info Modal */}
       {oauthModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <div className="lux-card w-full max-w-lg p-6 shadow-xl">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#B45309]/15 text-[#3730A3]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#9E6E2E]/15 text-[#A98555]">
                 <AlertCircle className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#0F172A]">
+                <h3 className="text-sm font-bold text-[#252525]">
                   {oauthModal.platform} OAuth Credentials Required
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#64748B]">{oauthModal.message}</p>
+                <p className="mt-1 text-xs leading-relaxed text-[#77736C]">{oauthModal.message}</p>
               </div>
             </div>
-            <div className="mt-4 space-y-3 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
+            <div className="mt-4 space-y-3 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 text-xs">
               <div>
-                <span className="font-semibold text-[#0F172A]">Required Environment Variables:</span>
+                <span className="font-semibold text-[#252525]">Required Environment Variables:</span>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {oauthModal.requiredEnvVars.map((v) => (
                     <code
                       key={v}
-                      className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 font-mono text-[#3730A3]"
+                      className="rounded border border-[#E9E3D9] bg-white px-2 py-0.5 font-mono text-[#A98555]"
                     >
                       {v}
                     </code>
@@ -386,12 +386,12 @@ export function SocialAccountsPage({
                 </div>
               </div>
               <div>
-                <span className="font-semibold text-[#0F172A]">Official OAuth Scopes:</span>
-                <p className="mt-1 font-mono text-[11px] text-[#64748B]">
+                <span className="font-semibold text-[#252525]">Official OAuth Scopes:</span>
+                <p className="mt-1 font-mono text-[11px] text-[#77736C]">
                   {oauthModal.requiredScopes.join(', ')}
                 </p>
               </div>
-              <p className="text-[#64748B]">{oauthModal.docsNote}</p>
+              <p className="text-[#77736C]">{oauthModal.docsNote}</p>
             </div>
             <div className="mt-5 flex justify-end">
               <button

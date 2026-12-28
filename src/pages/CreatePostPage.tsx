@@ -377,12 +377,12 @@ export function CreatePostPage({
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* Left Multi-Platform Composer */}
       <div className="lux-card space-y-5 p-6 xl:col-span-7">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9E3D9] pb-4">
           <div>
-            <h2 className="font-display text-base font-bold text-[#0F172A]">
+            <h2 className="font-display text-base font-bold text-[#252525]">
               {initialPost ? 'Edit Multi-Platform Post' : 'Multi-Platform Post Composer'}
             </h2>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#77736C]">
               Select multiple accounts, customize platform captions, and validate before scheduling.
             </p>
           </div>
@@ -417,7 +417,7 @@ export function CreatePostPage({
               onClick={onOpenAIGenerator}
               className="lux-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#3730A3]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#A98555]" />
               AI Studio
             </button>
             {onCancelEdit && (
@@ -430,7 +430,7 @@ export function CreatePostPage({
 
         {/* Multi-Account Selector */}
         <div>
-          <label className="mb-2 block text-xs font-semibold text-[#0F172A]">
+          <label className="mb-2 block text-xs font-semibold text-[#252525]">
             1. Select Target Social Accounts ({selectedAccountIds.length} selected)
           </label>
           <div className="flex flex-wrap gap-2">
@@ -443,13 +443,13 @@ export function CreatePostPage({
                   onClick={() => toggleAccount(acc)}
                   className={`inline-flex items-center gap-2 rounded-[10px] border px-3 py-1.5 text-xs font-medium transition ${
                     checked
-                      ? 'border-[#3730A3] bg-[#F1F5F9]/80 text-[#0F172A]'
-                      : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                      ? 'border-[#A98555] bg-[#EFECE5]/80 text-[#252525]'
+                      : 'border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
                   }`}
                 >
                   <span className="font-semibold">{acc.platform}</span>
                   <span>{acc.handle}</span>
-                  {checked && <Check className="h-3 w-3 text-[#3730A3]" />}
+                  {checked && <Check className="h-3 w-3 text-[#A98555]" />}
                 </button>
               );
             })}
@@ -459,7 +459,7 @@ export function CreatePostPage({
         {/* Primary Platform & Format */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+            <label className="mb-1.5 block text-xs font-medium text-[#252525]">
               Primary Platform
             </label>
             <select
@@ -479,7 +479,7 @@ export function CreatePostPage({
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">
+            <label className="mb-1.5 block text-xs font-medium text-[#252525]">
               Content Format
             </label>
             <select
@@ -499,7 +499,7 @@ export function CreatePostPage({
         {/* Title, Category, Campaign */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">Post Title</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#252525]">Post Title</label>
             <input
               type="text"
               value={title}
@@ -509,7 +509,7 @@ export function CreatePostPage({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">Category</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#252525]">Category</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -523,7 +523,7 @@ export function CreatePostPage({
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#0F172A]">Campaign</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#252525]">Campaign</label>
             <select
               value={campaignId}
               onChange={(e) => setCampaignId(e.target.value)}
@@ -550,8 +550,8 @@ export function CreatePostPage({
                   onClick={() => setActiveCaptionTab(p)}
                   className={`rounded-[8px] px-2.5 py-1 text-xs font-semibold transition ${
                     activeCaptionTab === p
-                      ? 'bg-[#3730A3] text-white'
-                      : 'bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                      ? 'bg-[#A98555] text-white'
+                      : 'bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
                   }`}
                 >
                   {p} Caption
@@ -562,7 +562,7 @@ export function CreatePostPage({
               type="button"
               disabled={generatingVariations}
               onClick={handleGenerateVariations}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#3730A3] hover:text-[#312E81]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#A98555] hover:text-[#8F6D40]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               {generatingVariations ? 'Generating...' : 'AI Platform Variations'}
@@ -570,12 +570,12 @@ export function CreatePostPage({
           </div>
 
           {/* Rich Text Toolbar */}
-          <div className="relative flex flex-wrap items-center justify-between gap-2 rounded-t-[10px] border border-b-0 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5">
+          <div className="relative flex flex-wrap items-center justify-between gap-2 rounded-t-[10px] border border-b-0 border-[#E9E3D9] bg-[#F6F4EF] px-3 py-1.5">
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => applyFormatting('bold')}
-                className="rounded p-1.5 text-[#64748B] hover:bg-[#F1F5F9]/60 hover:text-[#0F172A]"
+                className="rounded p-1.5 text-[#77736C] hover:bg-[#EFECE5]/60 hover:text-[#252525]"
                 title="Bold emphasis"
               >
                 <Bold className="h-3.5 w-3.5" />
@@ -583,7 +583,7 @@ export function CreatePostPage({
               <button
                 type="button"
                 onClick={() => applyFormatting('italic')}
-                className="rounded p-1.5 text-[#64748B] hover:bg-[#F1F5F9]/60 hover:text-[#0F172A]"
+                className="rounded p-1.5 text-[#77736C] hover:bg-[#EFECE5]/60 hover:text-[#252525]"
                 title="Italic emphasis"
               >
                 <Italic className="h-3.5 w-3.5" />
@@ -591,7 +591,7 @@ export function CreatePostPage({
               <button
                 type="button"
                 onClick={() => setShowEmoji((v) => !v)}
-                className="rounded p-1.5 text-[#64748B] hover:bg-[#F1F5F9]/60 hover:text-[#0F172A]"
+                className="rounded p-1.5 text-[#77736C] hover:bg-[#EFECE5]/60 hover:text-[#252525]"
                 title="Insert Emoji"
               >
                 <Smile className="h-3.5 w-3.5" />
@@ -599,7 +599,7 @@ export function CreatePostPage({
               <button
                 type="button"
                 onClick={() => applyFormatting('link')}
-                className="rounded p-1.5 text-[#64748B] hover:bg-[#F1F5F9]/60 hover:text-[#0F172A]"
+                className="rounded p-1.5 text-[#77736C] hover:bg-[#EFECE5]/60 hover:text-[#252525]"
                 title="Insert Link"
               >
                 <Link2 className="h-3.5 w-3.5" />
@@ -607,13 +607,13 @@ export function CreatePostPage({
               <button
                 type="button"
                 onClick={() => applyFormatting('mention')}
-                className="rounded p-1.5 text-[#64748B] hover:bg-[#F1F5F9]/60 hover:text-[#0F172A]"
+                className="rounded p-1.5 text-[#77736C] hover:bg-[#EFECE5]/60 hover:text-[#252525]"
                 title="Insert @Mention"
               >
                 <AtSign className="h-3.5 w-3.5" />
               </button>
             </div>
-            <span className="text-[11px] font-medium text-[#64748B]">
+            <span className="text-[11px] font-medium text-[#77736C]">
               {currentTabCaption.length} / {PLATFORM_META[activeCaptionTab].maxChars} chars
             </span>
 
@@ -627,7 +627,7 @@ export function CreatePostPage({
                       appendToCaption(em);
                       setShowEmoji(false);
                     }}
-                    className="rounded p-1 text-sm hover:bg-[#F8FAFC]"
+                    className="rounded p-1 text-sm hover:bg-[#F6F4EF]"
                   >
                     {em}
                   </button>
@@ -643,14 +643,14 @@ export function CreatePostPage({
             placeholder={`Write your ${activeCaptionTab} caption...`}
             className="lux-input w-full rounded-t-none px-3.5 py-2.5 text-sm"
           />
-          <p className="text-[11px] text-[#64748B]">{PLATFORM_META[activeCaptionTab].mediaHint}</p>
+          <p className="text-[11px] text-[#77736C]">{PLATFORM_META[activeCaptionTab].mediaHint}</p>
         </div>
 
         {/* Validation Warnings */}
         {validationWarnings.length > 0 && (
-          <div className="space-y-1 rounded-[10px] border border-[#B45309]/40 bg-[#FDF9F2] p-3 text-xs text-[#312E81]">
+          <div className="space-y-1 rounded-[10px] border border-[#9E6E2E]/40 bg-[#FDF9F2] p-3 text-xs text-[#8F6D40]">
             <div className="flex items-center gap-1.5 font-semibold">
-              <AlertTriangle className="h-4 w-4 text-[#3730A3]" /> Platform Validation Notices
+              <AlertTriangle className="h-4 w-4 text-[#A98555]" /> Platform Validation Notices
             </div>
             {validationWarnings.map((w, i) => (
               <div key={i}>• {w}</div>
@@ -661,7 +661,7 @@ export function CreatePostPage({
         {/* Description, Link, Location */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0F172A]">Description</label>
+            <label className="mb-1 block text-xs font-medium text-[#252525]">Description</label>
             <input
               type="text"
               value={description}
@@ -671,8 +671,8 @@ export function CreatePostPage({
             />
           </div>
           <div>
-            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-[#0F172A]">
-              <Link2 className="h-3 w-3 text-[#64748B]" /> Link URL
+            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-[#252525]">
+              <Link2 className="h-3 w-3 text-[#77736C]" /> Link URL
             </label>
             <input
               type="url"
@@ -683,8 +683,8 @@ export function CreatePostPage({
             />
           </div>
           <div>
-            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-[#0F172A]">
-              <MapPin className="h-3 w-3 text-[#64748B]" /> Location Tag
+            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-[#252525]">
+              <MapPin className="h-3 w-3 text-[#77736C]" /> Location Tag
             </label>
             <input
               type="text"
@@ -699,33 +699,33 @@ export function CreatePostPage({
         {/* Multi-Media & Thumbnail Upload */}
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <label className="text-xs font-medium text-[#0F172A]">
+            <label className="text-xs font-medium text-[#252525]">
               Media Assets (Multiple Images / Video / Thumbnail)
             </label>
             <button
               type="button"
               onClick={() => setShowMediaPicker((v) => !v)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#3730A3]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#A98555]"
             >
               <FolderOpen className="h-3.5 w-3.5" />
               Choose from Library
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#0F172A] hover:border-[#3730A3]">
-              <Upload className="h-3.5 w-3.5 text-[#3730A3]" />
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-dashed border-[#D8CFC0] bg-[#F6F4EF] px-3.5 py-2 text-xs font-semibold text-[#252525] hover:border-[#A98555]">
+              <Upload className="h-3.5 w-3.5 text-[#A98555]" />
               {uploading ? 'Uploading...' : 'Upload Image / Video'}
               <input type="file" accept="image/*,video/*" onChange={(e) => handleFileUpload(e, false)} className="hidden" />
             </label>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-[#64748B] hover:text-[#0F172A]">
-              <ImageIcon className="h-3.5 w-3.5 text-[#3730A3]" />
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[#E9E3D9] bg-white px-3 py-2 text-xs font-medium text-[#77736C] hover:text-[#252525]">
+              <ImageIcon className="h-3.5 w-3.5 text-[#A98555]" />
               {thumbnailUrl ? 'Change Thumbnail' : 'Add Thumbnail'}
               <input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, true)} className="hidden" />
             </label>
             {mediaUrls.map((url, idx) => (
               <div
                 key={url + idx}
-                className="flex items-center gap-1.5 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs"
+                className="flex items-center gap-1.5 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1 text-xs"
               >
                 <span className="max-w-[110px] truncate">{url.split('/').pop()}</span>
                 <button
@@ -735,7 +735,7 @@ export function CreatePostPage({
                     setMediaUrls(next);
                     if (next.length === 0) setMediaType('none');
                   }}
-                  className="text-[#64748B] hover:text-[#B91C1C]"
+                  className="text-[#77736C] hover:text-[#A34B45]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -744,8 +744,8 @@ export function CreatePostPage({
           </div>
 
           {showMediaPicker && (
-            <div className="mt-3 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-              <div className="mb-2 flex justify-between text-xs font-semibold text-[#64748B]">
+            <div className="mt-3 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+              <div className="mb-2 flex justify-between text-xs font-semibold text-[#77736C]">
                 <span>Select Media</span>
                 <button type="button" onClick={() => setShowMediaPicker(false)}>
                   Close
@@ -761,16 +761,16 @@ export function CreatePostPage({
                       setMediaType(asset.media_kind === 'video' ? 'video' : 'image');
                       setShowMediaPicker(false);
                     }}
-                    className="overflow-hidden rounded-[8px] border border-[#E2E8F0] bg-white text-left hover:border-[#3730A3]"
+                    className="overflow-hidden rounded-[8px] border border-[#E9E3D9] bg-white text-left hover:border-[#A98555]"
                   >
                     {asset.media_kind === 'image' || asset.media_kind === 'gif' ? (
                       <img src={asset.url} alt={asset.original_name} className="h-14 w-full object-cover" />
                     ) : (
-                      <div className="flex h-14 items-center justify-center bg-[#0F172A] text-[10px] text-white">
+                      <div className="flex h-14 items-center justify-center bg-[#252525] text-[10px] text-white">
                         VIDEO
                       </div>
                     )}
-                    <div className="truncate px-1 py-0.5 text-[10px] text-[#64748B]">
+                    <div className="truncate px-1 py-0.5 text-[10px] text-[#77736C]">
                       {asset.original_name}
                     </div>
                   </button>
@@ -783,11 +783,11 @@ export function CreatePostPage({
         {/* Hashtags & First Comment */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-medium text-[#0F172A]">Hashtags</label>
+            <label className="text-xs font-medium text-[#252525]">Hashtags</label>
             <button
               type="button"
               onClick={() => setShowHashtagPicker((v) => !v)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#3730A3]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#A98555]"
             >
               <Hash className="h-3.5 w-3.5" /> Insert Saved Group
             </button>
@@ -811,13 +811,13 @@ export function CreatePostPage({
             </button>
           </div>
           {showHashtagPicker && (
-            <div className="flex flex-wrap gap-1.5 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
+            <div className="flex flex-wrap gap-1.5 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-2.5">
               {hashtagGroups.map((g) => (
                 <button
                   key={g.id}
                   type="button"
                   onClick={() => applyHashtagGroup(g.id)}
-                  className="rounded-[7px] border border-[#E2E8F0] bg-white px-2 py-1 text-xs font-semibold text-[#3730A3]"
+                  className="rounded-[7px] border border-[#E9E3D9] bg-white px-2 py-1 text-xs font-semibold text-[#A98555]"
                 >
                   + {g.name}
                 </button>
@@ -829,7 +829,7 @@ export function CreatePostPage({
               {hashtags.map((t) => (
                 <span
                   key={t}
-                  className="inline-flex items-center gap-1 rounded-[7px] border border-[#E2E8F0] bg-[#F1F5F9]/60 px-2 py-0.5 text-xs font-medium"
+                  className="inline-flex items-center gap-1 rounded-[7px] border border-[#E9E3D9] bg-[#EFECE5]/60 px-2 py-0.5 text-xs font-medium"
                 >
                   {t}
                   <button type="button" onClick={() => setHashtags((p) => p.filter((x) => x !== t))}>
@@ -851,8 +851,8 @@ export function CreatePostPage({
         {/* Date, Time & Timezone */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
-            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-[#0F172A]">
-              <Calendar className="h-3.5 w-3.5 text-[#64748B]" /> Date
+            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-[#252525]">
+              <Calendar className="h-3.5 w-3.5 text-[#77736C]" /> Date
             </label>
             <input
               type="date"
@@ -862,8 +862,8 @@ export function CreatePostPage({
             />
           </div>
           <div>
-            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-[#0F172A]">
-              <Clock className="h-3.5 w-3.5 text-[#64748B]" /> Time
+            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-[#252525]">
+              <Clock className="h-3.5 w-3.5 text-[#77736C]" /> Time
             </label>
             <input
               type="time"
@@ -873,8 +873,8 @@ export function CreatePostPage({
             />
           </div>
           <div>
-            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-[#0F172A]">
-              <Globe2 className="h-3.5 w-3.5 text-[#64748B]" /> Time Zone
+            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-[#252525]">
+              <Globe2 className="h-3.5 w-3.5 text-[#77736C]" /> Time Zone
             </label>
             <select
               value={timezone}
@@ -891,17 +891,17 @@ export function CreatePostPage({
         </div>
 
         {/* Honest Publishing Notice */}
-        <div className="flex items-start gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-[#64748B]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#3730A3]" />
+        <div className="flex items-start gap-2 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs text-[#77736C]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#A98555]" />
           <span>
-            <strong className="text-[#0F172A]">Publishing Integrity:</strong> Without connected
+            <strong className="text-[#252525]">Publishing Integrity:</strong> Without connected
             official OAuth API tokens, scheduling &amp; &ldquo;Publish Now&rdquo; save internal
             workspace records only and never claim external delivery.
           </span>
         </div>
 
         {/* Complete Workflow Action Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E9E3D9] pt-4">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -909,7 +909,7 @@ export function CreatePostPage({
               onClick={() => submitPost('Draft', true)}
               className="lux-btn-secondary inline-flex items-center gap-1 px-3 py-2 text-xs"
             >
-              <Bookmark className="h-3.5 w-3.5 text-[#3730A3]" /> Save as Template
+              <Bookmark className="h-3.5 w-3.5 text-[#A98555]" /> Save as Template
             </button>
             {initialPost && (
               <button
@@ -935,7 +935,7 @@ export function CreatePostPage({
               type="button"
               disabled={saving}
               onClick={() => submitPost('In Review')}
-              className="lux-btn-secondary px-3.5 py-2 text-xs text-[#312E81]"
+              className="lux-btn-secondary px-3.5 py-2 text-xs text-[#8F6D40]"
             >
               Submit for Approval
             </button>
@@ -951,7 +951,7 @@ export function CreatePostPage({
               type="button"
               disabled={saving}
               onClick={() => submitPost('Published')}
-              className="rounded-[10px] bg-[#15803D] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#52705A]"
+              className="rounded-[10px] bg-[#3D6B4F] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#52705A]"
             >
               Publish Now
             </button>

@@ -52,7 +52,7 @@ export function ContentStudioHubPage({
         title="Content Studio"
         subtitle="Generate client-aware AI scripts, compose multi-platform posts, and organize campaigns."
         actions={
-          <div className="flex rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+          <div className="flex rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5 text-xs">
             {(
               [
                 ['ai-studio', 'AI Studio', Sparkles],
@@ -65,10 +65,10 @@ export function ContentStudioHubPage({
                 type="button"
                 onClick={() => setTab(id)}
                 className={`inline-flex items-center gap-1.5 rounded-[5px] px-3 py-1.5 font-medium ${
-                  tab === id ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                  tab === id ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 text-[#3730A3]" />
+                <Icon className="h-3.5 w-3.5 text-[#A98555]" />
                 {label}
               </button>
             ))}

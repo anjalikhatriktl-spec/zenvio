@@ -13,15 +13,15 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9E3D9] pb-4">
       <div className="min-w-0">
         {meta && (
-          <div className="mb-0.5 text-[11px] font-medium text-[#64748B]">{meta}</div>
+          <div className="mb-0.5 text-[11px] font-medium text-[#77736C]">{meta}</div>
         )}
-        <h2 className="font-display text-[18px] font-semibold tracking-tight text-[#0F172A]">
+        <h2 className="font-display text-[18px] font-medium tracking-tight text-[#252525]">
           {title}
         </h2>
-        {subtitle && <p className="mt-0.5 text-xs text-[#64748B]">{subtitle}</p>}
+        {subtitle && <p className="mt-0.5 text-xs text-[#77736C]">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -31,12 +31,12 @@ export function PageHeader({
 type BadgeTone = 'success' | 'warning' | 'error' | 'bronze' | 'neutral' | 'info';
 
 const TONE_MAP: Record<BadgeTone, string> = {
-  success: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
-  warning: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
-  error: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
-  bronze: 'bg-[#EEF2FF] text-[#3730A3] border-[#C7D2FE]',
-  info: 'bg-[#EEF2FF] text-[#3730A3] border-[#C7D2FE]',
-  neutral: 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]',
+  success: 'bg-[#F1F6F2] text-[#3D6B4F] border-[#C7DBC9]',
+  warning: 'bg-[#FBF7EE] text-[#9E6E2E] border-[#EAD8B8]',
+  error: 'bg-[#FAF1F0] text-[#A34B45] border-[#E7C9C6]',
+  bronze: 'bg-[#F5F0E7] text-[#8A6A3E] border-[#DFD1BA]',
+  info: 'bg-[#F5F0E7] text-[#8A6A3E] border-[#DFD1BA]',
+  neutral: 'bg-[#F3EFE8] text-[#66615A] border-[#E9E3D9]',
 };
 
 function inferStatusTone(status: string): BadgeTone {
@@ -115,13 +115,13 @@ export function SortHeader({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1 uppercase transition-colors hover:text-[#0F172A] ${
-        active ? 'text-[#0F172A]' : 'text-[#64748B]'
+      className={`inline-flex items-center gap-1 uppercase transition-colors hover:text-[#252525] ${
+        active ? 'text-[#252525]' : 'text-[#77736C]'
       }`}
     >
       <span>{label}</span>
-      <ArrowUpDown className={`h-3 w-3 ${active ? 'text-[#3730A3]' : 'opacity-60'}`} />
-      {active && <span className="text-[9px] text-[#3730A3]">{direction === 'asc' ? '↑' : '↓'}</span>}
+      <ArrowUpDown className={`h-3 w-3 ${active ? 'text-[#A98555]' : 'opacity-60'}`} />
+      {active && <span className="text-[9px] text-[#A98555]">{direction === 'asc' ? '↑' : '↓'}</span>}
     </button>
   );
 }
@@ -143,17 +143,17 @@ export function PaginationBar({
   const end = Math.min(totalItems, safePage * pageSize);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs text-[#64748B]">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E9E3D9] bg-[#FAF8F4] px-4 py-2.5 text-xs text-[#77736C]">
       <span className="tabular-nums">
-        Showing <strong className="font-medium text-[#0F172A]">{start}–{end}</strong> of{' '}
-        <strong className="font-medium text-[#0F172A]">{totalItems}</strong>
+        Showing <strong className="font-medium text-[#252525]">{start}–{end}</strong> of{' '}
+        <strong className="font-medium text-[#252525]">{totalItems}</strong>
       </span>
       <div className="flex items-center gap-1">
         <button
           type="button"
           disabled={safePage <= 1}
           onClick={() => onPageChange(safePage - 1)}
-          className="inline-flex items-center gap-1 rounded-[5px] border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-45"
+          className="inline-flex items-center gap-1 rounded-[5px] border border-[#E9E3D9] bg-white px-2.5 py-1 text-[11px] font-medium text-[#252525] hover:bg-[#FAF8F4] disabled:opacity-45"
         >
           <ChevronLeft className="h-3 w-3" /> Prev
         </button>
@@ -164,7 +164,7 @@ export function PaginationBar({
           type="button"
           disabled={safePage >= totalPages}
           onClick={() => onPageChange(safePage + 1)}
-          className="inline-flex items-center gap-1 rounded-[5px] border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-45"
+          className="inline-flex items-center gap-1 rounded-[5px] border border-[#E9E3D9] bg-white px-2.5 py-1 text-[11px] font-medium text-[#252525] hover:bg-[#FAF8F4] disabled:opacity-45"
         >
           Next <ChevronRight className="h-3 w-3" />
         </button>
@@ -185,14 +185,14 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[8px] border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-6 py-10 text-center">
+    <div className="flex flex-col items-center justify-center rounded-[8px] border border-dashed border-[#E9E3D9] bg-[#FAF8F4] px-6 py-10 text-center">
       {icon && (
-        <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-[6px] border border-[#E2E8F0] bg-white text-[#3730A3]">
+        <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-[6px] border border-[#E9E3D9] bg-white text-[#A98555]">
           {icon}
         </div>
       )}
-      <div className="font-display text-sm font-semibold text-[#0F172A]">{title}</div>
-      <p className="mt-1 max-w-sm text-xs text-[#64748B]">{description}</p>
+      <div className="font-display text-sm font-medium text-[#252525]">{title}</div>
+      <p className="mt-1 max-w-sm text-xs text-[#77736C]">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

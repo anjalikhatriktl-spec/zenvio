@@ -63,9 +63,9 @@ export function WorkflowAutomationPage({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B45309]/40 bg-[#F8FAFC] px-4 py-3 text-xs">
-        <div className="flex items-center gap-2 text-[#0F172A]">
-          <AlertCircle className="h-4 w-4 text-[#B45309]" />
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#9E6E2E]/40 bg-[#F6F4EF] px-4 py-3 text-xs">
+        <div className="flex items-center gap-2 text-[#252525]">
+          <AlertCircle className="h-4 w-4 text-[#9E6E2E]" />
           <span>
             <strong>Workflow Automation Simulator (Frontend Mode):</strong> Rules execute dry-run simulations locally and prepare automation blueprints for future background workers.
           </span>
@@ -76,15 +76,15 @@ export function WorkflowAutomationPage({
         {/* Rule Builder */}
         <form onSubmit={handleCreate} className="lux-card space-y-3.5 p-5 lg:col-span-5">
           <div className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-[#3730A3]" />
-            <h2 className="font-display text-sm font-bold text-[#0F172A]">
+            <Zap className="h-4 w-4 text-[#A98555]" />
+            <h2 className="font-display text-sm font-bold text-[#252525]">
               Create Automation Rule
             </h2>
           </div>
 
           <div className="space-y-3 text-xs">
             <div>
-              <label className="mb-1 block font-semibold text-[#64748B]">Rule Name *</label>
+              <label className="mb-1 block font-semibold text-[#77736C]">Rule Name *</label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -94,7 +94,7 @@ export function WorkflowAutomationPage({
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold text-[#64748B]">Client Scope</label>
+              <label className="mb-1 block font-semibold text-[#77736C]">Client Scope</label>
               <select value={clientId} onChange={(e) => setClientId(e.target.value)} className="lux-input">
                 <option value="all">All Accessible Clients</option>
                 {accessibleClients.map((c) => (
@@ -106,7 +106,7 @@ export function WorkflowAutomationPage({
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold text-[#64748B]">When (Trigger)</label>
+              <label className="mb-1 block font-semibold text-[#77736C]">When (Trigger)</label>
               <select value={trigger} onChange={(e) => setTrigger(e.target.value)} className="lux-input">
                 {TRIGGERS.map((t) => (
                   <option key={t} value={t}>
@@ -117,7 +117,7 @@ export function WorkflowAutomationPage({
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold text-[#64748B]">If (Condition)</label>
+              <label className="mb-1 block font-semibold text-[#77736C]">If (Condition)</label>
               <select value={condition} onChange={(e) => setCondition(e.target.value)} className="lux-input">
                 {CONDITIONS.map((c) => (
                   <option key={c} value={c}>
@@ -128,7 +128,7 @@ export function WorkflowAutomationPage({
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold text-[#64748B]">Then (Action)</label>
+              <label className="mb-1 block font-semibold text-[#77736C]">Then (Action)</label>
               <select value={action} onChange={(e) => setAction(e.target.value)} className="lux-input">
                 {ACTIONS.map((a) => (
                   <option key={a} value={a}>
@@ -147,7 +147,7 @@ export function WorkflowAutomationPage({
         {/* Active Rules + Execution Logs */}
         <div className="space-y-5 lg:col-span-7">
           <div className="lux-card space-y-3 p-5">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
+            <h3 className="font-display text-sm font-bold text-[#252525]">
               Configured Workflow Rules ({state.automations.length})
             </h3>
             <div className="space-y-2.5">
@@ -159,20 +159,20 @@ export function WorkflowAutomationPage({
                 return (
                   <div
                     key={rule.id}
-                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs"
+                    className="rounded-xl border border-[#E9E3D9] bg-[#F6F4EF] p-3.5 text-xs"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-[#0F172A]">{rule.name}</span>
-                          <span className="rounded bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-semibold">
+                          <span className="font-bold text-[#252525]">{rule.name}</span>
+                          <span className="rounded bg-[#EFECE5] px-2 py-0.5 text-[10px] font-semibold">
                             {scopeName}
                           </span>
                         </div>
-                        <div className="mt-1 text-[11px] text-[#64748B]">
+                        <div className="mt-1 text-[11px] text-[#77736C]">
                           <strong>When:</strong> {rule.trigger} • <strong>Then:</strong> {rule.action}
                         </div>
-                        <div className="mt-1 text-[10.5px] text-[#64748B]">
+                        <div className="mt-1 text-[10.5px] text-[#77736C]">
                           Simulated runs: {rule.runCount}{' '}
                           {rule.lastRunAt ? `• Last run ${rule.lastRunAt}` : ''}
                         </div>
@@ -187,15 +187,15 @@ export function WorkflowAutomationPage({
                           }}
                           className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
                         >
-                          <Play className="h-3 w-3 text-[#3730A3]" /> Dry Test
+                          <Play className="h-3 w-3 text-[#A98555]" /> Dry Test
                         </button>
                         <button
                           type="button"
                           onClick={() => toggleAutomationRule(rule.id)}
                           className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                             rule.isEnabled
-                              ? 'bg-[#15803D]/15 text-[#15803D]'
-                              : 'border border-[#E2E8F0] bg-white text-[#64748B]'
+                              ? 'bg-[#3D6B4F]/15 text-[#3D6B4F]'
+                              : 'border border-[#E9E3D9] bg-white text-[#77736C]'
                           }`}
                         >
                           {rule.isEnabled ? 'Enabled' : 'Paused'}
@@ -209,21 +209,21 @@ export function WorkflowAutomationPage({
           </div>
 
           <div className="lux-card space-y-2.5 p-5">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
-              <Clock className="mr-1.5 inline h-4 w-4 text-[#3730A3]" />
+            <h3 className="font-display text-sm font-bold text-[#252525]">
+              <Clock className="mr-1.5 inline h-4 w-4 text-[#A98555]" />
               Simulated Execution Logs
             </h3>
             <div className="space-y-2 text-xs">
               {state.automationLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2"
                 >
                   <div>
-                    <div className="font-semibold text-[#0F172A]">{log.ruleName}</div>
-                    <div className="text-[11px] text-[#64748B]">{log.summary}</div>
+                    <div className="font-semibold text-[#252525]">{log.ruleName}</div>
+                    <div className="text-[11px] text-[#77736C]">{log.summary}</div>
                   </div>
-                  <span className="shrink-0 text-[10.5px] text-[#64748B]">{log.executedAt}</span>
+                  <span className="shrink-0 text-[10.5px] text-[#77736C]">{log.executedAt}</span>
                 </div>
               ))}
             </div>

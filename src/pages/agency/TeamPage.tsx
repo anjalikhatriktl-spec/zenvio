@@ -208,14 +208,14 @@ export function TeamPage({
         <div className="lux-card space-y-2.5 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="font-display text-sm font-semibold text-[#0F172A]">
+              <h3 className="font-display text-sm font-semibold text-[#252525]">
                 Roles &amp; Permission Presets
               </h3>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#77736C]">
                 Select any team member below to fine-tune granular workspace permissions. Super Admin privileges remain locked to the permanent owner.
               </p>
             </div>
-            <span className="rounded-[5px] bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 text-[11px] font-medium text-[#3730A3]">
+            <span className="rounded-[5px] bg-[#F6F4EF] border border-[#E9E3D9] px-2.5 py-1 text-[11px] font-medium text-[#A98555]">
               {ASSIGNABLE_ROLES.length} Agency Roles
             </span>
           </div>
@@ -233,12 +233,12 @@ export function TeamPage({
                   }}
                   className={`rounded-[6px] border p-2.5 text-left text-xs transition ${
                     roleFilter === r
-                      ? 'border-[#3730A3] bg-[#F8FAFC]'
-                      : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]'
+                      ? 'border-[#A98555] bg-[#F6F4EF]'
+                      : 'border-[#E9E3D9] bg-white hover:bg-[#F6F4EF]'
                   }`}
                 >
-                  <div className="truncate font-semibold text-[#0F172A]">{r}</div>
-                  <div className="mt-1 text-[11px] text-[#64748B]">
+                  <div className="truncate font-semibold text-[#252525]">{r}</div>
+                  <div className="mt-1 text-[11px] text-[#77736C]">
                     {permCount} permissions • {count} member{count === 1 ? '' : 's'}
                   </div>
                 </button>
@@ -255,7 +255,7 @@ export function TeamPage({
             <h3 className="font-display text-sm font-semibold text-[#252525]">
               Team Workload Overview
             </h3>
-            <span className="text-[11px] text-[#6B7280]">
+            <span className="text-[11px] text-[#77736C]">
               Open assigned tasks &amp; client capacity
             </span>
           </div>
@@ -265,18 +265,18 @@ export function TeamPage({
               return (
                 <div
                   key={member.id}
-                  className="rounded-[6px] border border-[#E6E4DF] bg-[#FAF9F6] px-3 py-2.5 text-xs"
+                  className="rounded-[6px] border border-[#E9E3D9] bg-[#FAF9F6] px-3 py-2.5 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-medium text-[#252525]">{member.name}</span>
-                    <span className="shrink-0 text-[11px] text-[#6B7280] tabular-nums">
+                    <span className="shrink-0 text-[11px] text-[#77736C] tabular-nums">
                       {member.openCount} open • {member.clients} clients
                     </span>
                   </div>
-                  <div className="mt-0.5 text-[10.5px] text-[#6B7280]">{member.role}</div>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E6E4DF]">
+                  <div className="mt-0.5 text-[10.5px] text-[#77736C]">{member.role}</div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E9E3D9]">
                     <div
-                      className="h-full rounded-full bg-[#3730A3]"
+                      className="h-full rounded-full bg-[#A98555]"
                       style={{ width: `${loadPct}%` }}
                     />
                   </div>
@@ -290,7 +290,7 @@ export function TeamPage({
       {/* Search & Filter */}
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+          <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#77736C]" />
           <input
             value={search}
             onChange={(e) => {
@@ -361,27 +361,27 @@ export function TeamPage({
                   <tr
                     key={m.id}
                     onClick={() => setSelectedMember(m)}
-                    className={`cursor-pointer ${selected ? 'bg-[#EEF2FF]/55' : ''}`}
+                    className={`cursor-pointer ${selected ? 'bg-[#F5F0E7]/55' : ''}`}
                   >
                     <td>
                       <div className="flex items-center gap-2.5">
                         <UserAvatar fullName={m.fullName} avatarUrl={m.avatarUrl} size="sm" />
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 font-semibold text-[#0F172A]">
+                          <div className="flex items-center gap-1.5 font-semibold text-[#252525]">
                             <span>{m.fullName}</span>
                             {m.isPermanentOwner && (
-                              <span className="rounded bg-[#0F172A] px-1.5 py-0.5 text-[9px] font-semibold text-[#3730A3]">
+                              <span className="rounded bg-[#252525] px-1.5 py-0.5 text-[9px] font-semibold text-[#A98555]">
                                 OWNER
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#64748B]">{m.email}</div>
+                          <div className="text-[11px] text-[#77736C]">{m.email}</div>
                         </div>
                       </div>
                     </td>
                     <td onClick={(e) => e.stopPropagation()}>
                       {m.isPermanentOwner ? (
-                        <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[11px] font-semibold text-[#3730A3]">
+                        <span className="rounded bg-[#F5F0E7] px-2 py-0.5 text-[11px] font-semibold text-[#A98555]">
                           Super Admin (Locked)
                         </span>
                       ) : canManageTeam ? (
@@ -404,29 +404,29 @@ export function TeamPage({
                           ))}
                         </select>
                       ) : (
-                        <span className="text-xs text-[#0F172A]">{m.role}</span>
+                        <span className="text-xs text-[#252525]">{m.role}</span>
                       )}
                     </td>
                     <td onClick={(e) => e.stopPropagation()}>
                       {m.isPermanentOwner ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D]">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3D6B4F]">
                           <CheckCircle2 className="h-3 w-3" /> Active
                         </span>
                       ) : (
                         <div className="space-y-1">
                           <StatusBadge label={resolveAccountStatus(m)} />
                           {m.mustChangePassword && (
-                            <div className="text-[10px] font-medium text-[#3730A3]">
+                            <div className="text-[10px] font-medium text-[#A98555]">
                               Temp Pw Pending
                             </div>
                           )}
                         </div>
                       )}
                     </td>
-                    <td className="text-[11px] text-[#64748B] tabular-nums">
+                    <td className="text-[11px] text-[#77736C] tabular-nums">
                       {m.lastLoginAt || 'Never'}
                     </td>
-                    <td className="tabular-nums text-xs text-[#64748B]">
+                    <td className="tabular-nums text-xs text-[#77736C]">
                       {m.assignedClientIds.length} client(s)
                     </td>
                     <td className="text-right" onClick={(e) => e.stopPropagation()}>
@@ -442,7 +442,7 @@ export function TeamPage({
                           Switch View
                         </button>
                       ) : (
-                        <span className="text-[11px] font-medium text-[#3730A3]">Active</span>
+                        <span className="text-[11px] font-medium text-[#A98555]">Active</span>
                       )}
                     </td>
                   </tr>
@@ -461,7 +461,7 @@ export function TeamPage({
         {/* Team Member Profile & Custom Permissions */}
         {activeProfile && (
           <div className="lux-card space-y-4 p-5 xl:col-span-5">
-            <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E9E3D9] pb-3.5">
               <div className="flex items-center gap-3">
                 <UserAvatar
                   fullName={activeProfile.fullName}
@@ -469,15 +469,15 @@ export function TeamPage({
                   size="lg"
                 />
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                  <h3 className="font-display text-sm font-bold text-[#252525]">
                     {activeProfile.fullName}
                   </h3>
-                  <p className="text-xs text-[#64748B]">{activeProfile.email}</p>
-                  <p className="mt-0.5 text-[11px] font-medium text-[#3730A3]">
+                  <p className="text-xs text-[#77736C]">{activeProfile.email}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-[#A98555]">
                     {activeProfile.role} • {activeProfile.jobTitle}
                   </p>
-                  <p className="mt-0.5 text-[10.5px] text-[#64748B]">
-                    Last login: <strong className="text-[#0F172A]">{activeProfile.lastLoginAt || 'Never'}</strong>
+                  <p className="mt-0.5 text-[10.5px] text-[#77736C]">
+                    Last login: <strong className="text-[#252525]">{activeProfile.lastLoginAt || 'Never'}</strong>
                     {activeProfile.mustChangePassword && activeProfile.tempPasswordExpiresAt
                       ? ` • Temp password expires ${activeProfile.tempPasswordExpiresAt}`
                       : ''}
@@ -488,7 +488,7 @@ export function TeamPage({
             </div>
 
             {!activeProfile.isPermanentOwner && canManageTeam && (
-              <div className="flex flex-wrap gap-1.5 rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
+              <div className="flex flex-wrap gap-1.5 rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] p-2.5">
                 {resolveAccountStatus(activeProfile) !== 'Active' && (
                   <button
                     type="button"
@@ -497,7 +497,7 @@ export function TeamPage({
                       if (res.ok) notify('success', `Activated ${activeProfile.fullName}.`);
                       else notify('error', res.error || 'Could not update status.');
                     }}
-                    className="lux-btn-secondary px-2.5 py-1 text-[11px] text-[#15803D]"
+                    className="lux-btn-secondary px-2.5 py-1 text-[11px] text-[#3D6B4F]"
                   >
                     Activate
                   </button>
@@ -523,7 +523,7 @@ export function TeamPage({
                       if (res.ok) notify('info', `Deactivated ${activeProfile.fullName}.`);
                       else notify('error', res.error || 'Could not deactivate.');
                     }}
-                    className="lux-btn-secondary px-2.5 py-1 text-[11px] text-[#B91C1C]"
+                    className="lux-btn-secondary px-2.5 py-1 text-[11px] text-[#A34B45]"
                   >
                     Deactivate
                   </button>
@@ -541,21 +541,21 @@ export function TeamPage({
                   }}
                   className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
                 >
-                  <Mail className="h-3 w-3 text-[#3730A3]" /> Resend Setup
+                  <Mail className="h-3 w-3 text-[#A98555]" /> Resend Setup
                 </button>
                 <button
                   type="button"
                   onClick={() => setResetTarget(activeProfile)}
                   className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
                 >
-                  <KeyRound className="h-3 w-3 text-[#3730A3]" /> Reset Password
+                  <KeyRound className="h-3 w-3 text-[#A98555]" /> Reset Password
                 </button>
               </div>
             )}
 
             {/* Assigned Clients */}
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
                 Assigned Clients ({activeProfile.assignedClientIds.length})
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -574,8 +574,8 @@ export function TeamPage({
                       }}
                       className={`rounded-[6px] border px-2.5 py-1 text-[11px] font-medium ${
                         assigned
-                          ? 'border-[#3730A3] bg-[#EEF2FF] text-[#0F172A]'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                          ? 'border-[#A98555] bg-[#F5F0E7] text-[#252525]'
+                          : 'border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C]'
                       } disabled:opacity-75`}
                     >
                       {c.businessName}
@@ -587,7 +587,7 @@ export function TeamPage({
 
             {/* Assigned Projects */}
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
                 Assigned Projects ({(activeProfile.assignedProjectIds || []).length})
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -609,8 +609,8 @@ export function TeamPage({
                       }}
                       className={`rounded-[6px] border px-2.5 py-1 text-[11px] font-medium ${
                         assigned
-                          ? 'border-[#3730A3] bg-[#EEF2FF] text-[#0F172A]'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                          ? 'border-[#A98555] bg-[#F5F0E7] text-[#252525]'
+                          : 'border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C]'
                       } disabled:opacity-75`}
                     >
                       {p.name}
@@ -621,20 +621,20 @@ export function TeamPage({
             </div>
 
             {/* Productivity Snapshot */}
-            <div className="grid grid-cols-3 gap-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-center text-xs">
+            <div className="grid grid-cols-3 gap-2 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-center text-xs">
               <div>
-                <div className="text-[10px] text-[#64748B]">Total Tasks</div>
-                <div className="font-bold text-[#0F172A]">{memberTasks.length}</div>
+                <div className="text-[10px] text-[#77736C]">Total Tasks</div>
+                <div className="font-bold text-[#252525]">{memberTasks.length}</div>
               </div>
               <div>
-                <div className="text-[10px] text-[#64748B]">Completed</div>
-                <div className="font-bold text-[#15803D]">
+                <div className="text-[10px] text-[#77736C]">Completed</div>
+                <div className="font-bold text-[#3D6B4F]">
                   {memberTasks.filter((t) => t.status === 'Completed').length}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#64748B]">In Progress</div>
-                <div className="font-bold text-[#3730A3]">
+                <div className="text-[10px] text-[#77736C]">In Progress</div>
+                <div className="font-bold text-[#A98555]">
                   {memberTasks.filter((t) => t.status !== 'Completed').length}
                 </div>
               </div>
@@ -642,8 +642,8 @@ export function TeamPage({
 
             {/* Granular 13-Permission Customizer */}
             <div>
-              <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                <Shield className="h-3.5 w-3.5 text-[#3730A3]" />
+              <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
+                <Shield className="h-3.5 w-3.5 text-[#A98555]" />
                 {activeProfile.isPermanentOwner
                   ? 'Permanent Super Admin Permissions (Locked)'
                   : 'Custom Member Permissions'}
@@ -666,12 +666,12 @@ export function TeamPage({
                       }
                       className={`flex items-center justify-between rounded-[6px] border px-2.5 py-1.5 text-left text-[11px] ${
                         on
-                          ? 'border-[#3730A3]/50 bg-[#F8FAFC] font-semibold text-[#0F172A]'
-                          : 'border-[#E2E8F0] bg-white text-[#64748B]'
+                          ? 'border-[#A98555]/50 bg-[#F6F4EF] font-semibold text-[#252525]'
+                          : 'border-[#E9E3D9] bg-white text-[#77736C]'
                       } disabled:opacity-75`}
                     >
                       <span className="truncate">{perm.label}</span>
-                      <span className={`ml-1 h-2 w-2 shrink-0 rounded-full ${on ? 'bg-[#15803D]' : 'bg-[#CBD5E1]'}`} />
+                      <span className={`ml-1 h-2 w-2 shrink-0 rounded-full ${on ? 'bg-[#3D6B4F]' : 'bg-[#D8CFC0]'}`} />
                     </button>
                   );
                 })}
@@ -680,21 +680,21 @@ export function TeamPage({
 
             {/* Assigned Task List */}
             <div>
-              <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                <ClipboardList className="h-3.5 w-3.5 text-[#3730A3]" /> Assigned Tasks (
+              <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
+                <ClipboardList className="h-3.5 w-3.5 text-[#A98555]" /> Assigned Tasks (
                 {memberTasks.length})
               </div>
               {memberTasks.length === 0 ? (
-                <p className="text-xs text-[#64748B]">No tasks assigned to this member yet.</p>
+                <p className="text-xs text-[#77736C]">No tasks assigned to this member yet.</p>
               ) : (
                 <div className="space-y-1.5">
                   {memberTasks.map((t) => (
                     <div
                       key={t.id}
-                      className="flex items-center justify-between rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs"
                     >
-                      <span className="truncate font-medium text-[#0F172A]">{t.title}</span>
-                      <span className="ml-2 shrink-0 rounded bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-semibold">
+                      <span className="truncate font-medium text-[#252525]">{t.title}</span>
+                      <span className="ml-2 shrink-0 rounded bg-[#F5F0E7] px-2 py-0.5 text-[10px] font-semibold">
                         {t.status}
                       </span>
                     </div>
@@ -708,19 +708,19 @@ export function TeamPage({
 
       {/* Invite Team Member Modal */}
       {inviteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <form
             onSubmit={handleInviteSubmit}
             className="lux-card max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto p-6 shadow-xl"
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h3 className="font-display text-base font-bold text-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-3">
+              <h3 className="font-display text-base font-bold text-[#252525]">
                 Invite Team Member
               </h3>
               <button
                 type="button"
                 onClick={() => setInviteOpen(false)}
-                className="text-[#64748B] hover:text-[#0F172A]"
+                className="text-[#77736C] hover:text-[#252525]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -781,7 +781,7 @@ export function TeamPage({
                 <Upload className="h-3.5 w-3.5" /> Upload Profile Picture
                 <input type="file" accept="image/*" onChange={handleAvatarFile} className="hidden" />
               </label>
-              <span className="text-[11px] text-[#64748B]">
+              <span className="text-[11px] text-[#77736C]">
                 Invitation status starts as <strong>Pending</strong>.
               </span>
             </div>
@@ -802,8 +802,8 @@ export function TeamPage({
                       }
                       className={`rounded-[7px] border px-2.5 py-1 text-xs ${
                         selected
-                          ? 'border-[#3730A3] bg-[#EEF2FF] font-semibold text-[#0F172A]'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                          ? 'border-[#A98555] bg-[#F5F0E7] font-semibold text-[#252525]'
+                          : 'border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C]'
                       }`}
                     >
                       {c.businessName}
@@ -821,7 +821,7 @@ export function TeamPage({
                 {ALL_PERMISSION_LABELS.map((p) => (
                   <label
                     key={p.key}
-                    className="flex cursor-pointer items-center gap-2 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs"
+                    className="flex cursor-pointer items-center gap-2 rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1.5 text-xs"
                   >
                     <input
                       type="checkbox"
@@ -829,7 +829,7 @@ export function TeamPage({
                       onChange={(e) =>
                         setPermissions((prev) => ({ ...prev, [p.key]: e.target.checked }))
                       }
-                      className="accent-[#3730A3]"
+                      className="accent-[#A98555]"
                     />
                     <span>{p.label}</span>
                   </label>
@@ -837,7 +837,7 @@ export function TeamPage({
               </div>
             </div>
 
-        <div className="flex justify-end gap-2 border-t border-[#E2E8F0] pt-3">
+        <div className="flex justify-end gap-2 border-t border-[#E9E3D9] pt-3">
               <button
                 type="button"
                 onClick={() => setInviteOpen(false)}
@@ -855,12 +855,12 @@ export function TeamPage({
 
       {/* Account Security & Audit History */}
       <div className="lux-table-wrap">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
-          <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-[#0F172A]">
-            <History className="h-4 w-4 text-[#3730A3]" />
+        <div className="flex items-center justify-between border-b border-[#E9E3D9] px-4 py-3">
+          <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-[#252525]">
+            <History className="h-4 w-4 text-[#A98555]" />
             Account Lifecycle &amp; Security Audit History
           </h3>
-          <span className="text-[11px] text-[#64748B]">
+          <span className="text-[11px] text-[#77736C]">
             Passwords are hashed locally and never stored or logged in plain text
           </span>
         </div>
@@ -880,13 +880,13 @@ export function TeamPage({
               .slice(0, 12)
               .map((entry) => (
                 <tr key={entry.id}>
-                  <td className="text-xs text-[#64748B] tabular-nums">{entry.timestamp}</td>
-                  <td className="text-xs font-medium text-[#0F172A]">{entry.actorEmail}</td>
+                  <td className="text-xs text-[#77736C] tabular-nums">{entry.timestamp}</td>
+                  <td className="text-xs font-medium text-[#252525]">{entry.actorEmail}</td>
                   <td>
                     <StatusBadge label={entry.action} tone="neutral" />
                   </td>
-                  <td className="text-xs text-[#0F172A]">{entry.targetEmail}</td>
-                  <td className="text-xs text-[#64748B]">{entry.detail}</td>
+                  <td className="text-xs text-[#252525]">{entry.targetEmail}</td>
+                  <td className="text-xs text-[#77736C]">{entry.detail}</td>
                 </tr>
               ))}
           </tbody>

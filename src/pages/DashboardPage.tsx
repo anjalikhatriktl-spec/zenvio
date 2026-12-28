@@ -175,7 +175,7 @@ export function DashboardPage({
 
   if (error || !data) {
     return (
-      <div className="rounded-[12px] border border-[#B91C1C]/40 bg-[#B91C1C]/10 p-6 text-sm text-[#B91C1C]">
+      <div className="rounded-[12px] border border-[#A34B45]/40 bg-[#A34B45]/10 p-6 text-sm text-[#A34B45]">
         {error || 'Unable to load dashboard.'}
       </div>
     );
@@ -209,10 +209,10 @@ export function DashboardPage({
       <div className="lux-card flex flex-col justify-between gap-3 p-4 sm:p-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#0F172A]">
+            <h2 className="font-display text-lg font-bold text-[#252525]">
               Content Command Center
             </h2>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#77736C]">
               Schedules, approvals, team tasks, and channel growth across your active workspace.
             </p>
           </div>
@@ -221,7 +221,7 @@ export function DashboardPage({
               onClick={() => onNavigate('calendar')}
               className="lux-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
             >
-              <CalendarDays className="h-3.5 w-3.5 text-[#64748B]" />
+              <CalendarDays className="h-3.5 w-3.5 text-[#77736C]" />
               Calendar
             </button>
             <button
@@ -235,7 +235,7 @@ export function DashboardPage({
         </div>
 
         {/* Date Range Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E9E3D9] pt-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
@@ -252,8 +252,8 @@ export function DashboardPage({
                 onClick={() => setRange(k)}
                 className={`rounded-[7px] px-2.5 py-1 text-xs font-semibold transition ${
                   range === k
-                    ? 'bg-[#3730A3] text-white'
-                    : 'bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                    ? 'bg-[#A98555] text-white'
+                    : 'bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
                 }`}
               >
                 {label}
@@ -268,7 +268,7 @@ export function DashboardPage({
                 onChange={(e) => setStart(e.target.value)}
                 className="lux-input px-2.5 py-1 text-xs"
               />
-              <span className="text-xs text-[#64748B]">to</span>
+              <span className="text-xs text-[#77736C]">to</span>
               <input
                 type="date"
                 value={end}
@@ -287,33 +287,33 @@ export function DashboardPage({
           return (
             <div
               key={card.label}
-              className="lux-card flex flex-col justify-between p-4 transition hover:border-[#CBD5E1]"
+              className="lux-card flex flex-col justify-between p-4 transition hover:border-[#D8CFC0]"
             >
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-[#64748B]">{card.label}</p>
-                <Icon className="h-4 w-4 text-[#3730A3] stroke-[1.6]" />
+                <p className="text-xs font-medium text-[#77736C]">{card.label}</p>
+                <Icon className="h-4 w-4 text-[#A98555] stroke-[1.6]" />
               </div>
               <div className="mt-2">
-                <p className="tabular-nums font-display text-2xl font-bold leading-none text-[#0F172A]">
+                <p className="tabular-nums font-display text-2xl font-bold leading-none text-[#252525]">
                   {card.value}
                 </p>
-                <p className="mt-1.5 text-[11px] text-[#64748B]">{card.sub}</p>
+                <p className="mt-1.5 text-[11px] text-[#77736C]">{card.sub}</p>
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="lux-card grid grid-cols-2 divide-x divide-[#E2E8F0] sm:grid-cols-5">
+      <div className="lux-card grid grid-cols-2 divide-x divide-[#E9E3D9] sm:grid-cols-5">
         {secondaryStats.map((s) => {
           const Icon = s.icon;
           return (
             <div key={s.label} className="flex items-center justify-between px-4 py-3">
               <div>
-                <div className="text-[11px] text-[#64748B]">{s.label}</div>
-                <div className="tabular-nums text-sm font-bold text-[#0F172A]">{s.value}</div>
+                <div className="text-[11px] text-[#77736C]">{s.label}</div>
+                <div className="tabular-nums text-sm font-bold text-[#252525]">{s.value}</div>
               </div>
-              <Icon className="h-3.5 w-3.5 text-[#64748B]" />
+              <Icon className="h-3.5 w-3.5 text-[#77736C]" />
             </div>
           );
         })}
@@ -323,19 +323,19 @@ export function DashboardPage({
       <div className="lux-card p-5">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
-            <h3 className="text-sm font-semibold text-[#0F172A]">Monthly Publishing Goal</h3>
-            <p className="mt-0.5 text-xs text-[#64748B]">
+            <h3 className="text-sm font-semibold text-[#252525]">Monthly Publishing Goal</h3>
+            <p className="mt-0.5 text-xs text-[#77736C]">
               {stats.monthlyProgress.completed} of {stats.monthlyProgress.goal} scheduled or
               published posts toward your monthly target
             </p>
           </div>
-          <span className="inline-flex w-fit items-center rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#0F172A]">
+          <span className="inline-flex w-fit items-center rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1 text-xs font-semibold text-[#252525]">
             {stats.monthlyProgress.percentage}% Achieved
           </span>
         </div>
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#EFECE5]">
           <div
-            className="h-full rounded-full bg-[#3730A3] transition-all duration-500"
+            className="h-full rounded-full bg-[#A98555] transition-all duration-500"
             style={{ width: `${stats.monthlyProgress.percentage}%` }}
           />
         </div>
@@ -347,29 +347,29 @@ export function DashboardPage({
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-[#0F172A]">
+                <h3 className="text-sm font-semibold text-[#252525]">
                   Engagement Trends & Weekly Publishing Overview
                 </h3>
                 {stats.isSampleAnalytics && (
-                  <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-medium text-[#64748B]">
+                  <span className="rounded-md border border-[#E9E3D9] bg-[#F6F4EF] px-2 py-0.5 text-[10px] font-medium text-[#77736C]">
                     Sample Data
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-xs text-[#64748B]">
+              <p className="mt-0.5 text-xs text-[#77736C]">
                 Reach and engagement across selected date range
               </p>
             </div>
             <button
               onClick={() => onNavigate('analytics')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#3730A3] hover:text-[#312E81]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#A98555] hover:text-[#8F6D40]"
             >
               Analytics <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
           {data.engagementTrends.length === 0 ? (
-            <div className="flex h-64 items-center justify-center rounded-[10px] bg-[#F8FAFC] text-xs text-[#64748B]">
+            <div className="flex h-64 items-center justify-center rounded-[10px] bg-[#F6F4EF] text-xs text-[#77736C]">
               No engagement telemetry yet for this workspace. Connect OAuth accounts to sync.
             </div>
           ) : (
@@ -381,33 +381,33 @@ export function DashboardPage({
                 >
                   <defs>
                     <linearGradient id="dashReach" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3730A3" stopOpacity={0.18} />
-                      <stop offset="100%" stopColor="#3730A3" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#A98555" stopOpacity={0.18} />
+                      <stop offset="100%" stopColor="#A98555" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="dashEng" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#15803D" stopOpacity={0.16} />
-                      <stop offset="100%" stopColor="#15803D" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#3D6B4F" stopOpacity={0.16} />
+                      <stop offset="100%" stopColor="#3D6B4F" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" vertical={false} />
                   <XAxis
                     dataKey="metric_date"
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v) => String(v).slice(5)}
-                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tick={{ fontSize: 11, fill: '#77736C' }}
                   />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#77736C' }} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: '#FFFFFF',
                       borderRadius: '10px',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #E9E3D9',
                       fontSize: '12px',
                     }}
                   />
-                  <Area type="monotone" dataKey="reach" name="Reach" stroke="#3730A3" strokeWidth={2} fill="url(#dashReach)" />
-                  <Area type="monotone" dataKey="engagements" name="Engagements" stroke="#15803D" strokeWidth={2} fill="url(#dashEng)" />
+                  <Area type="monotone" dataKey="reach" name="Reach" stroke="#A98555" strokeWidth={2} fill="url(#dashReach)" />
+                  <Area type="monotone" dataKey="engagements" name="Engagements" stroke="#3D6B4F" strokeWidth={2} fill="url(#dashEng)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -417,8 +417,8 @@ export function DashboardPage({
         {/* Best Performing Platforms */}
         <div className="lux-card p-6">
           <div className="mb-4">
-            <h3 className="text-sm font-semibold text-[#0F172A]">Best Performing Platforms</h3>
-            <p className="mt-0.5 text-xs text-[#64748B]">
+            <h3 className="text-sm font-semibold text-[#252525]">Best Performing Platforms</h3>
+            <p className="mt-0.5 text-xs text-[#77736C]">
               {data.bestPerformingPlatforms.length > 0
                 ? 'Engagement volume by platform (Sample)'
                 : 'Planned posts by platform'}
@@ -435,29 +435,29 @@ export function DashboardPage({
                 layout="vertical"
                 margin={{ left: 4, right: 12 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
-                <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" horizontal={false} />
+                <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#77736C' }} />
                 <YAxis
                   type="category"
                   dataKey="platform"
                   width={72}
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: '#0F172A', fontWeight: 500 }}
+                  tick={{ fontSize: 11, fill: '#252525', fontWeight: 500 }}
                 />
                 <Tooltip
-                  cursor={{ fill: '#F8FAFC' }}
+                  cursor={{ fill: '#F6F4EF' }}
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
                     borderRadius: '10px',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #E9E3D9',
                     fontSize: '12px',
                   }}
                 />
                 <Bar
                   dataKey={data.bestPerformingPlatforms.length > 0 ? 'engagements' : 'count'}
                   name={data.bestPerformingPlatforms.length > 0 ? 'Engagements' : 'Posts'}
-                  fill="#3730A3"
+                  fill="#A98555"
                   barSize={15}
                   radius={[0, 6, 6, 0]}
                 />
@@ -472,30 +472,30 @@ export function DashboardPage({
         {/* Today's Scheduled Posts */}
         <div className="lux-card p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-[#0F172A]">Today&apos;s Scheduled Posts</h3>
-            <span className="rounded-md bg-[#F1F5F9]/70 px-2 py-0.5 text-[11px] font-semibold text-[#0F172A]">
+            <h3 className="text-sm font-semibold text-[#252525]">Today&apos;s Scheduled Posts</h3>
+            <span className="rounded-md bg-[#EFECE5]/70 px-2 py-0.5 text-[11px] font-semibold text-[#252525]">
               {data.todaysScheduledPosts.length}
             </span>
           </div>
           <div className="space-y-2">
             {data.todaysScheduledPosts.length === 0 ? (
-              <p className="rounded-[10px] bg-[#F8FAFC] p-4 text-center text-xs text-[#64748B]">
+              <p className="rounded-[10px] bg-[#F6F4EF] p-4 text-center text-xs text-[#77736C]">
                 No posts scheduled for today.
               </p>
             ) : (
               data.todaysScheduledPosts.map((p) => (
                 <div
                   key={p.id}
-                  className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <PlatformIcon platform={p.platform} size="sm" />
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-semibold text-[#0F172A]">{p.title}</div>
-                      <div className="text-[11px] text-[#64748B]">Today at {p.scheduled_time}</div>
+                      <div className="truncate text-xs font-semibold text-[#252525]">{p.title}</div>
+                      <div className="text-[11px] text-[#77736C]">Today at {p.scheduled_time}</div>
                     </div>
                   </div>
-                  <span className="text-[10px] font-semibold text-[#3730A3]">{p.status}</span>
+                  <span className="text-[10px] font-semibold text-[#A98555]">{p.status}</span>
                 </div>
               ))
             )}
@@ -505,10 +505,10 @@ export function DashboardPage({
         {/* Upcoming Posts */}
         <div className="lux-card p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-[#0F172A]">Upcoming Posts</h3>
+            <h3 className="text-sm font-semibold text-[#252525]">Upcoming Posts</h3>
             <button
               onClick={() => onNavigate('calendar')}
-              className="text-xs font-semibold text-[#3730A3] hover:text-[#312E81]"
+              className="text-xs font-semibold text-[#A98555] hover:text-[#8F6D40]"
             >
               Calendar →
             </button>
@@ -519,15 +519,15 @@ export function DashboardPage({
               return (
                 <div
                   key={post.id}
-                  className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <PlatformIcon platform={post.platform} size="sm" />
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-semibold text-[#0F172A]">
+                      <div className="truncate text-xs font-semibold text-[#252525]">
                         {post.title}
                       </div>
-                      <div className="text-[11px] text-[#64748B]">
+                      <div className="text-[11px] text-[#77736C]">
                         {post.scheduled_date} • {post.scheduled_time}
                       </div>
                     </div>
@@ -546,27 +546,27 @@ export function DashboardPage({
         {/* Pending Tasks */}
         <div className="lux-card p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-[#0F172A]">Pending Team Tasks</h3>
+            <h3 className="text-sm font-semibold text-[#252525]">Pending Team Tasks</h3>
             <button
               onClick={() => onNavigate('team')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#3730A3]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#A98555]"
             >
               <CheckSquare className="h-3.5 w-3.5" /> Manage
             </button>
           </div>
           <div className="space-y-2">
             {data.pendingTasks.length === 0 ? (
-              <p className="rounded-[10px] bg-[#F8FAFC] p-4 text-center text-xs text-[#64748B]">
+              <p className="rounded-[10px] bg-[#F6F4EF] p-4 text-center text-xs text-[#77736C]">
                 No pending tasks.
               </p>
             ) : (
               data.pendingTasks.slice(0, 4).map((t) => (
                 <div
                   key={t.id}
-                  className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs"
+                  className="rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs"
                 >
-                  <div className="font-semibold text-[#0F172A]">{t.title}</div>
-                  <div className="mt-0.5 flex items-center justify-between text-[11px] text-[#64748B]">
+                  <div className="font-semibold text-[#252525]">{t.title}</div>
+                  <div className="mt-0.5 flex items-center justify-between text-[11px] text-[#77736C]">
                     <span>{t.assignee_name || 'Unassigned'}</span>
                     <span>
                       {t.priority} • {t.due_date || 'No due date'}
@@ -583,20 +583,20 @@ export function DashboardPage({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Top Performing Posts */}
         <div className="lux-card p-5">
-          <h3 className="mb-3 text-sm font-semibold text-[#0F172A]">
+          <h3 className="mb-3 text-sm font-semibold text-[#252525]">
             Top Performing Posts {stats.isSampleAnalytics ? '(Sample)' : ''}
           </h3>
           <div className="space-y-2">
             {data.topPerformingPosts.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <PlatformIcon platform={p.platform} size="sm" />
-                  <span className="truncate text-xs font-semibold text-[#0F172A]">{p.title}</span>
+                  <span className="truncate text-xs font-semibold text-[#252525]">{p.title}</span>
                 </div>
-                <span className="shrink-0 text-[11px] font-semibold text-[#3730A3]">
+                <span className="shrink-0 text-[11px] font-semibold text-[#A98555]">
                   {p.sampleReach.toLocaleString()} reach
                 </span>
               </div>
@@ -606,25 +606,25 @@ export function DashboardPage({
 
         {/* Account Performance Comparison */}
         <div className="lux-card p-5">
-          <h3 className="mb-3 text-sm font-semibold text-[#0F172A]">
+          <h3 className="mb-3 text-sm font-semibold text-[#252525]">
             Account Performance Comparison
           </h3>
           <div className="space-y-2">
             {data.accountComparison.slice(0, 5).map((acc) => (
               <div
                 key={acc.id}
-                className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs"
+                className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <PlatformIcon platform={acc.platform} size="sm" />
                   <div className="min-w-0">
-                    <div className="truncate font-semibold text-[#0F172A]">{acc.account_name}</div>
-                    <div className="text-[10px] text-[#64748B]">
+                    <div className="truncate font-semibold text-[#252525]">{acc.account_name}</div>
+                    <div className="text-[10px] text-[#77736C]">
                       {acc.followers_count.toLocaleString()} followers • {acc.planned_posts} posts
                     </div>
                   </div>
                 </div>
-                <span className="rounded bg-[#F1F5F9]/70 px-1.5 py-0.5 text-[10px] font-medium text-[#64748B]">
+                <span className="rounded bg-[#EFECE5]/70 px-1.5 py-0.5 text-[10px] font-medium text-[#77736C]">
                   {acc.connection_mode === 'oauth_connected' ? 'Live' : 'Plan'}
                 </span>
               </div>
@@ -635,22 +635,22 @@ export function DashboardPage({
         {/* Recent Activity */}
         <div className="lux-card p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-[#0F172A]">Recent Activity</h3>
-            <Activity className="h-4 w-4 text-[#64748B]" />
+            <h3 className="text-sm font-semibold text-[#252525]">Recent Activity</h3>
+            <Activity className="h-4 w-4 text-[#77736C]" />
           </div>
           <div className="space-y-2">
             {data.recentActivity.slice(0, 5).map((a) => (
               <div
                 key={a.id}
-                className="flex items-start gap-2.5 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs"
+                className="flex items-start gap-2.5 rounded-[10px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs"
               >
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3730A3]" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#A98555]" />
                 <div className="min-w-0">
-                  <div className="font-semibold text-[#0F172A]">
+                  <div className="font-semibold text-[#252525]">
                     {a.actor_name} • {a.action}
                   </div>
                   {a.entity_title && (
-                    <div className="truncate text-[11px] text-[#64748B]">{a.entity_title}</div>
+                    <div className="truncate text-[11px] text-[#77736C]">{a.entity_title}</div>
                   )}
                 </div>
               </div>

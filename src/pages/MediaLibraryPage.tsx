@@ -163,19 +163,19 @@ export function MediaLibraryPage({
       {/* Compact Header & Upload Manager Toggle */}
       <div className="lux-card flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
         <div>
-          <h2 className="font-display text-sm font-bold text-[#0F172A]">Media Asset Library</h2>
-          <p className="text-xs text-[#64748B]">
+          <h2 className="font-display text-sm font-bold text-[#252525]">Media Asset Library</h2>
+          <p className="text-xs text-[#77736C]">
             {assets.length} files stored in workspace folders
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
+          <div className="flex rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
               title="Grid view"
               className={`rounded-[6px] p-1.5 ${
-                viewMode === 'grid' ? 'bg-white text-[#3730A3] shadow-2xs' : 'text-[#64748B]'
+                viewMode === 'grid' ? 'bg-white text-[#A98555] shadow-2xs' : 'text-[#77736C]'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -185,7 +185,7 @@ export function MediaLibraryPage({
               onClick={() => setViewMode('list')}
               title="List view"
               className={`rounded-[6px] p-1.5 ${
-                viewMode === 'list' ? 'bg-white text-[#3730A3] shadow-2xs' : 'text-[#64748B]'
+                viewMode === 'list' ? 'bg-white text-[#A98555] shadow-2xs' : 'text-[#77736C]'
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -213,13 +213,13 @@ export function MediaLibraryPage({
           onDragLeave={() => setDragActive(false)}
           onDrop={handleDrop}
           className={`lux-card space-y-4 p-5 transition ${
-            dragActive ? 'border-[#3730A3] bg-[#F8FAFC]' : ''
+            dragActive ? 'border-[#A98555] bg-[#F6F4EF]' : ''
           }`}
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-[#0F172A]">
-                <Folder className="h-3.5 w-3.5 text-[#3730A3]" /> Folder
+              <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-[#252525]">
+                <Folder className="h-3.5 w-3.5 text-[#A98555]" /> Folder
               </label>
               <input
                 type="text"
@@ -235,8 +235,8 @@ export function MediaLibraryPage({
               </datalist>
             </div>
             <div>
-              <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-[#0F172A]">
-                <Tag className="h-3.5 w-3.5 text-[#3730A3]" /> Tags
+              <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-[#252525]">
+                <Tag className="h-3.5 w-3.5 text-[#A98555]" /> Tags
               </label>
               <input
                 type="text"
@@ -246,7 +246,7 @@ export function MediaLibraryPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Description</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Description</label>
               <input
                 type="text"
                 value={uploadDescription}
@@ -257,9 +257,9 @@ export function MediaLibraryPage({
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-3 rounded-[10px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-5 py-4 sm:flex-row">
-            <div className="text-xs text-[#64748B]">
-              Drag and drop <strong className="text-[#0F172A]">Images, GIFs, or Videos</strong> here, or browse from disk (up to 50MB).
+          <div className="flex flex-col items-center justify-between gap-3 rounded-[10px] border border-dashed border-[#D8CFC0] bg-[#F6F4EF] px-5 py-4 sm:flex-row">
+            <div className="text-xs text-[#77736C]">
+              Drag and drop <strong className="text-[#252525]">Images, GIFs, or Videos</strong> here, or browse from disk (up to 50MB).
             </div>
             <label className="lux-btn-primary inline-flex cursor-pointer items-center gap-2 px-5 py-2 text-xs">
               <Upload className="h-4 w-4" />
@@ -277,7 +277,7 @@ export function MediaLibraryPage({
             type="button"
             onClick={() => setFolderFilter('All')}
             className={`rounded-[9px] px-3 py-1.5 text-xs font-semibold ${
-              folderFilter === 'All' ? 'bg-[#3730A3] text-white' : 'bg-[#F8FAFC] text-[#64748B]'
+              folderFilter === 'All' ? 'bg-[#A98555] text-white' : 'bg-[#F6F4EF] text-[#77736C]'
             }`}
           >
             All
@@ -288,7 +288,7 @@ export function MediaLibraryPage({
               type="button"
               onClick={() => setFolderFilter(f)}
               className={`rounded-[9px] px-3 py-1.5 text-xs font-semibold ${
-                folderFilter === f ? 'bg-[#3730A3] text-white' : 'bg-[#F8FAFC] text-[#64748B]'
+                folderFilter === f ? 'bg-[#A98555] text-white' : 'bg-[#F6F4EF] text-[#77736C]'
               }`}
             >
               {f}
@@ -298,17 +298,17 @@ export function MediaLibraryPage({
             type="button"
             onClick={() => setFavoritesOnly((v) => !v)}
             className={`inline-flex items-center gap-1 rounded-[9px] px-3 py-1.5 text-xs font-semibold ${
-              favoritesOnly ? 'bg-[#F1F5F9] text-[#0F172A]' : 'bg-[#F8FAFC] text-[#64748B]'
+              favoritesOnly ? 'bg-[#EFECE5] text-[#252525]' : 'bg-[#F6F4EF] text-[#77736C]'
             }`}
           >
-            <Star className={`h-3.5 w-3.5 ${favoritesOnly ? 'fill-[#3730A3] text-[#3730A3]' : ''}`} />
+            <Star className={`h-3.5 w-3.5 ${favoritesOnly ? 'fill-[#A98555] text-[#A98555]' : ''}`} />
             Favorites
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="absolute top-2.5 left-3 h-3.5 w-3.5 text-[#64748B]" />
+            <Search className="absolute top-2.5 left-3 h-3.5 w-3.5 text-[#77736C]" />
             <input
               type="text"
               value={search}
@@ -338,10 +338,10 @@ export function MediaLibraryPage({
           ))}
         </div>
       ) : assets.length === 0 ? (
-        <div className="rounded-[12px] border border-dashed border-[#CBD5E1] bg-white p-12 text-center">
-          <ImageIcon className="mx-auto h-10 w-10 text-[#CBD5E1]" />
-          <h3 className="mt-3 font-display text-sm font-bold text-[#0F172A]">No media assets found</h3>
-          <p className="mt-1 text-xs text-[#64748B]">
+        <div className="rounded-[12px] border border-dashed border-[#D8CFC0] bg-white p-12 text-center">
+          <ImageIcon className="mx-auto h-10 w-10 text-[#D8CFC0]" />
+          <h3 className="mt-3 font-display text-sm font-bold text-[#252525]">No media assets found</h3>
+          <p className="mt-1 text-xs text-[#77736C]">
             Upload images, GIFs, or videos above to organize your brand asset library.
           </p>
         </div>
@@ -367,58 +367,58 @@ export function MediaLibraryPage({
                         <img
                           src={asset.url}
                           alt={asset.original_name}
-                          className="h-9 w-9 rounded-[6px] border border-[#E2E8F0] object-cover"
+                          className="h-9 w-9 rounded-[6px] border border-[#E9E3D9] object-cover"
                         />
                       ) : (
-                        <div className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[#0F172A] text-[#3730A3]">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[#252525] text-[#A98555]">
                           <Film className="h-4 w-4" />
                         </div>
                       )}
                       <div>
-                        <div className="font-semibold text-[#0F172A]">{asset.original_name}</div>
+                        <div className="font-semibold text-[#252525]">{asset.original_name}</div>
                         {asset.description && (
-                          <div className="text-[11px] text-[#64748B]">{asset.description}</div>
+                          <div className="text-[11px] text-[#77736C]">{asset.description}</div>
                         )}
                       </div>
                     </div>
                   </td>
                   <td>
-                    <span className="rounded bg-[#F1F5F9]/70 px-2 py-0.5 text-[11px] font-medium text-[#0F172A]">
+                    <span className="rounded bg-[#EFECE5]/70 px-2 py-0.5 text-[11px] font-medium text-[#252525]">
                       {asset.folder}
                     </span>
                   </td>
-                  <td className="uppercase text-xs text-[#64748B]">{asset.media_kind}</td>
-                  <td className="tabular-nums text-xs text-[#64748B]">{formatBytes(asset.size_bytes)}</td>
-                  <td className="text-xs text-[#64748B]">{asset.created_at.slice(0, 10)}</td>
+                  <td className="uppercase text-xs text-[#77736C]">{asset.media_kind}</td>
+                  <td className="tabular-nums text-xs text-[#77736C]">{formatBytes(asset.size_bytes)}</td>
+                  <td className="text-xs text-[#77736C]">{asset.created_at.slice(0, 10)}</td>
                   <td className="text-right">
                     <div className="inline-flex items-center gap-1">
                       <button
                         onClick={() => toggleFavorite(asset)}
-                        className="rounded p-1.5 text-[#64748B] hover:bg-[#F8FAFC]"
+                        className="rounded p-1.5 text-[#77736C] hover:bg-[#F6F4EF]"
                       >
                         <Star
                           className={`h-3.5 w-3.5 ${
-                            asset.is_favorite ? 'fill-[#3730A3] text-[#3730A3]' : ''
+                            asset.is_favorite ? 'fill-[#A98555] text-[#A98555]' : ''
                           }`}
                         />
                       </button>
                       <button
                         onClick={() => setPreviewAsset(asset)}
-                        className="rounded p-1.5 text-[#64748B] hover:bg-[#F8FAFC]"
+                        className="rounded p-1.5 text-[#77736C] hover:bg-[#F6F4EF]"
                       >
                         <Eye className="h-3.5 w-3.5" />
                       </button>
                       {canUpload && (
                         <button
                           onClick={() => setDeleteTarget(asset)}
-                          className="rounded p-1.5 text-[#64748B] hover:text-[#B91C1C]"
+                          className="rounded p-1.5 text-[#77736C] hover:text-[#A34B45]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       )}
                       <button
                         onClick={() => onUseMediaInPost(asset)}
-                        className="lux-btn-secondary ml-1 inline-flex items-center gap-1 px-2.5 py-1 text-xs text-[#3730A3]"
+                        className="lux-btn-secondary ml-1 inline-flex items-center gap-1 px-2.5 py-1 text-xs text-[#A98555]"
                       >
                         <Send className="h-3 w-3" /> Use
                       </button>
@@ -433,39 +433,39 @@ export function MediaLibraryPage({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {assets.map((asset) => (
             <div key={asset.id} className="lux-card group overflow-hidden">
-              <div className="relative h-44 bg-[#F1F5F9]/45">
+              <div className="relative h-44 bg-[#EFECE5]/45">
                 {asset.media_kind === 'image' || asset.media_kind === 'gif' ? (
                   <img src={asset.url} alt={asset.original_name} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#0F172A] text-white">
-                    <Film className="h-8 w-8 text-[#3730A3]" />
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#252525] text-white">
+                    <Film className="h-8 w-8 text-[#A98555]" />
                     <span className="mt-1 text-xs font-medium">Video Asset</span>
                   </div>
                 )}
-                <span className="absolute top-2.5 left-2.5 rounded-md bg-[#0F172A]/80 px-2 py-0.5 text-[10px] font-semibold text-white">
+                <span className="absolute top-2.5 left-2.5 rounded-md bg-[#252525]/80 px-2 py-0.5 text-[10px] font-semibold text-white">
                   {asset.folder}
                 </span>
                 <button
                   type="button"
                   onClick={() => toggleFavorite(asset)}
-                  className="absolute top-2.5 right-2.5 rounded-md bg-white/90 p-1 text-[#64748B] hover:text-[#3730A3]"
+                  className="absolute top-2.5 right-2.5 rounded-md bg-white/90 p-1 text-[#77736C] hover:text-[#A98555]"
                 >
-                  <Star className={`h-3.5 w-3.5 ${asset.is_favorite ? 'fill-[#3730A3] text-[#3730A3]' : ''}`} />
+                  <Star className={`h-3.5 w-3.5 ${asset.is_favorite ? 'fill-[#A98555] text-[#A98555]' : ''}`} />
                 </button>
               </div>
 
               <div className="space-y-2 p-4">
                 <div>
-                  <div className="truncate text-xs font-semibold text-[#0F172A]">{asset.original_name}</div>
-                  <div className="text-[11px] text-[#64748B]">
+                  <div className="truncate text-xs font-semibold text-[#252525]">{asset.original_name}</div>
+                  <div className="text-[11px] text-[#77736C]">
                     {asset.media_kind.toUpperCase()} • {formatBytes(asset.size_bytes)} •{' '}
                     {asset.created_at.slice(0, 10)}
                   </div>
                 </div>
-                {asset.description && <p className="line-clamp-1 text-[11px] text-[#64748B]">{asset.description}</p>}
-                <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2.5">
+                {asset.description && <p className="line-clamp-1 text-[11px] text-[#77736C]">{asset.description}</p>}
+                <div className="flex items-center justify-between gap-2 border-t border-[#E9E3D9] pt-2.5">
                   <div className="flex items-center gap-1">
-                    <button onClick={() => setPreviewAsset(asset)} className="rounded p-1.5 text-[#64748B] hover:bg-[#F8FAFC]">
+                    <button onClick={() => setPreviewAsset(asset)} className="rounded p-1.5 text-[#77736C] hover:bg-[#F6F4EF]">
                       <Eye className="h-3.5 w-3.5" />
                     </button>
                     {canUpload && (
@@ -476,11 +476,11 @@ export function MediaLibraryPage({
                             setEditName(asset.original_name);
                             setEditDesc(asset.description || '');
                           }}
-                          className="rounded p-1.5 text-[#64748B] hover:bg-[#F8FAFC]"
+                          className="rounded p-1.5 text-[#77736C] hover:bg-[#F6F4EF]"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
                         </button>
-                        <button onClick={() => setDeleteTarget(asset)} className="rounded p-1.5 text-[#64748B] hover:text-[#B91C1C]">
+                        <button onClick={() => setDeleteTarget(asset)} className="rounded p-1.5 text-[#77736C] hover:text-[#A34B45]">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </>
@@ -488,7 +488,7 @@ export function MediaLibraryPage({
                   </div>
                   <button
                     onClick={() => onUseMediaInPost(asset)}
-                    className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs text-[#3730A3]"
+                    className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs text-[#A98555]"
                   >
                     <Send className="h-3 w-3" /> Use
                   </button>
@@ -501,9 +501,9 @@ export function MediaLibraryPage({
 
       {/* Rename Modal */}
       {editingAsset && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <div className="lux-card w-full max-w-md space-y-4 p-6">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">Rename &amp; Describe Asset</h3>
+            <h3 className="font-display text-sm font-bold text-[#252525]">Rename &amp; Describe Asset</h3>
             <input value={editName} onChange={(e) => setEditName(e.target.value)} className="lux-input w-full px-3 py-2 text-sm" />
             <input value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="Asset description" className="lux-input w-full px-3 py-2 text-sm" />
             <div className="flex justify-end gap-2">
@@ -516,11 +516,11 @@ export function MediaLibraryPage({
 
       {/* Preview Modal */}
       {previewAsset && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/75 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/75 p-4 backdrop-blur-[2px]">
           <div className="lux-card w-full max-w-2xl overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
-              <span className="truncate text-sm font-semibold text-[#0F172A]">{previewAsset.original_name}</span>
-              <button onClick={() => setPreviewAsset(null)} className="rounded-lg p-1 text-[#64748B]">
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] px-5 py-3.5">
+              <span className="truncate text-sm font-semibold text-[#252525]">{previewAsset.original_name}</span>
+              <button onClick={() => setPreviewAsset(null)} className="rounded-lg p-1 text-[#77736C]">
                 <X className="h-4 w-4" />
               </button>
             </div>

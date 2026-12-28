@@ -125,13 +125,13 @@ export function SuperAdminDashboardShell({
 
   if (!currentPlatformAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-6">
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F4EF] p-6">
         <div className="lux-card max-w-md space-y-3 p-6">
-          <div className="flex items-center gap-2 text-[#B91C1C]">
+          <div className="flex items-center gap-2 text-[#A34B45]">
             <Shield className="h-5 w-5" />
             <h2 className="font-display text-base font-semibold">Super Admin Access Restricted</h2>
           </div>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#77736C]">
             Authorized Platform Super Admin session required. Please sign in at{' '}
             <code>/super-admin/login</code>.
           </p>
@@ -194,13 +194,13 @@ export function SuperAdminDashboardShell({
   }
 
   const SidebarContent = () => (
-    <div className="flex h-full flex-col border-r border-[#33322E] bg-[#1E1D1B] text-[#E2E8F0]">
+    <div className="flex h-full flex-col border-r border-[#33322E] bg-[#1E1D1B] text-[#E9E3D9]">
       <div className="flex h-[56px] shrink-0 items-center justify-between border-b border-[#33322E] px-4">
         <div className="flex items-center gap-2.5">
           <ZenvioLogo size="sm" collapsed />
           <div>
             <div className="font-display text-xs font-bold tracking-[0.16em] text-white">ZENVIO</div>
-            <div className="text-[10px] font-medium text-[#6366F1]">Platform Super Admin</div>
+            <div className="text-[10px] font-medium text-[#A98555]">Platform Super Admin</div>
           </div>
         </div>
         <button
@@ -230,7 +230,7 @@ export function SuperAdminDashboardShell({
                   : 'text-[#A3A09A] hover:bg-[#282623] hover:text-white'
               }`}
             >
-              <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#6366F1]' : 'text-[#88857F]'}`} />
+              <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#A98555]' : 'text-[#88857F]'}`} />
               <span className="truncate">{item.label}</span>
             </button>
           );
@@ -243,7 +243,7 @@ export function SuperAdminDashboardShell({
             <div className="truncate text-xs font-medium text-white">
               {currentPlatformAdmin.fullName}
             </div>
-            <div className="truncate text-[10px] text-[#6366F1]">
+            <div className="truncate text-[10px] text-[#A98555]">
               {currentPlatformAdmin.role}
             </div>
           </div>
@@ -261,7 +261,7 @@ export function SuperAdminDashboardShell({
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC] text-[#0F172A]">
+    <div className="flex h-screen overflow-hidden bg-[#F6F4EF] text-[#252525]">
       <aside className="hidden w-[236px] shrink-0 lg:block">
         <SidebarContent />
       </aside>
@@ -269,7 +269,7 @@ export function SuperAdminDashboardShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#0F172A]/35"
+            className="fixed inset-0 bg-[#252525]/35"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-50 w-[236px]">
@@ -279,23 +279,23 @@ export function SuperAdminDashboardShell({
       )}
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-[56px] shrink-0 items-center justify-between border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
+        <header className="flex h-[56px] shrink-0 items-center justify-between border-b border-[#E9E3D9] bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-[6px] border border-[#E2E8F0] p-1.5 text-[#64748B] lg:hidden"
+              className="rounded-[6px] border border-[#E9E3D9] p-1.5 text-[#77736C] lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <div className="text-xs font-medium text-[#64748B]">
+            <div className="text-xs font-medium text-[#77736C]">
               ZENVIO Platform Administration /{' '}
-              <span className="font-semibold text-[#0F172A]">
+              <span className="font-semibold text-[#252525]">
                 {PLATFORM_NAV.find((n) => n.id === nav)?.label}
               </span>
             </div>
           </div>
-          <span className="rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#3730A3]">
+          <span className="rounded-[5px] border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1 text-[11px] font-medium text-[#A98555]">
             Route: /super-admin/dashboard
           </span>
         </header>
@@ -310,7 +310,7 @@ export function SuperAdminDashboardShell({
                   subtitle="Internal platform governance across registered agencies, subscriptions, support, and audit telemetry."
                 />
 
-                <div className="lux-card grid grid-cols-2 divide-y divide-[#E2E8F0] sm:grid-cols-4 lg:grid-cols-8 sm:divide-x sm:divide-y-0">
+                <div className="lux-card grid grid-cols-2 divide-y divide-[#E9E3D9] sm:grid-cols-4 lg:grid-cols-8 sm:divide-x sm:divide-y-0">
                   {[
                     { label: 'Total Agencies', value: totalAgencies },
                     { label: 'Total Users', value: totalUsers },
@@ -322,8 +322,8 @@ export function SuperAdminDashboardShell({
                     { label: 'Platform Activity', value: state.platformAuditLogs.length },
                   ].map((m) => (
                     <div key={m.label} className="px-3.5 py-3">
-                      <div className="text-[10.5px] font-medium text-[#64748B]">{m.label}</div>
-                      <div className="font-display mt-1 text-lg font-semibold text-[#0F172A] tabular-nums">
+                      <div className="text-[10.5px] font-medium text-[#77736C]">{m.label}</div>
+                      <div className="font-display mt-1 text-lg font-semibold text-[#252525] tabular-nums">
                         {m.value}
                       </div>
                     </div>
@@ -332,12 +332,12 @@ export function SuperAdminDashboardShell({
 
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                   <div className="lux-table-wrap lg:col-span-7">
-                    <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
+                    <div className="flex items-center justify-between border-b border-[#E9E3D9] px-4 py-3">
                       <h3 className="font-display text-sm font-semibold">Registered Agencies</h3>
                       <button
                         type="button"
                         onClick={() => setNav('agencies')}
-                        className="text-xs font-medium text-[#3730A3] hover:underline"
+                        className="text-xs font-medium text-[#A98555] hover:underline"
                       >
                         Manage →
                       </button>
@@ -354,8 +354,8 @@ export function SuperAdminDashboardShell({
                       <tbody>
                         {state.platformAgencies.map((a) => (
                           <tr key={a.id}>
-                            <td className="font-medium text-[#0F172A]">{a.name}</td>
-                            <td className="text-xs text-[#64748B]">{a.ownerEmail}</td>
+                            <td className="font-medium text-[#252525]">{a.name}</td>
+                            <td className="text-xs text-[#77736C]">{a.ownerEmail}</td>
                             <td className="text-xs">{a.plan}</td>
                             <td>
                               <StatusBadge label={a.status} />
@@ -369,12 +369,12 @@ export function SuperAdminDashboardShell({
                   <div className="lux-card space-y-2.5 p-4 lg:col-span-5">
                     <h3 className="font-display text-sm font-semibold">Recent Platform Audit Logs</h3>
                     {state.platformAuditLogs.slice(0, 6).map((log) => (
-                      <div key={log.id} className="border-l-2 border-[#E2E8F0] pl-2.5 text-xs">
-                        <div className="font-medium text-[#0F172A]">{log.action}</div>
-                        <div className="text-[11px] text-[#64748B]">
+                      <div key={log.id} className="border-l-2 border-[#E9E3D9] pl-2.5 text-xs">
+                        <div className="font-medium text-[#252525]">{log.action}</div>
+                        <div className="text-[11px] text-[#77736C]">
                           {log.actorEmail} → {log.target}
                         </div>
-                        <div className="text-[10px] text-[#64748B]">{log.timestamp}</div>
+                        <div className="text-[10px] text-[#77736C]">{log.timestamp}</div>
                       </div>
                     ))}
                   </div>
@@ -439,15 +439,15 @@ export function SuperAdminDashboardShell({
                     <tbody>
                       {state.platformAgencies.map((a) => (
                         <tr key={a.id}>
-                          <td className="font-medium text-[#0F172A]">{a.name}</td>
-                          <td className="text-xs text-[#64748B]">
+                          <td className="font-medium text-[#252525]">{a.name}</td>
+                          <td className="text-xs text-[#77736C]">
                             <div>{a.ownerName}</div>
                             <div>{a.ownerEmail}</div>
                           </td>
                           <td className="text-xs">
                             {a.plan} (₹{a.monthlyPrice.toLocaleString()}/mo)
                           </td>
-                          <td className="text-xs text-[#64748B] tabular-nums">
+                          <td className="text-xs text-[#77736C] tabular-nums">
                             {a.clientsCount} clients • {a.teamCount} staff
                           </td>
                           <td>
@@ -462,7 +462,7 @@ export function SuperAdminDashboardShell({
                                     updatePlatformAgencyStatus(a.id, 'Active');
                                     notify('success', `Activated ${a.name}.`);
                                   }}
-                                  className="lux-btn-secondary px-2 py-1 text-[11px] text-[#15803D]"
+                                  className="lux-btn-secondary px-2 py-1 text-[11px] text-[#3D6B4F]"
                                 >
                                   Activate
                                 </button>
@@ -486,7 +486,7 @@ export function SuperAdminDashboardShell({
                                     updatePlatformAgencyStatus(a.id, 'Deactivated');
                                     notify('info', `Deactivated ${a.name}.`);
                                   }}
-                                  className="lux-btn-secondary px-2 py-1 text-[11px] text-[#B91C1C]"
+                                  className="lux-btn-secondary px-2 py-1 text-[11px] text-[#A34B45]"
                                 >
                                   Deactivate
                                 </button>
@@ -538,17 +538,17 @@ export function SuperAdminDashboardShell({
                         const accStatus = resolveAccountStatus(u);
                         return (
                           <tr key={u.id}>
-                            <td className="font-medium text-[#0F172A]">
+                            <td className="font-medium text-[#252525]">
                               {u.fullName}{' '}
                               {u.isPermanentOwner && (
                                 <StatusBadge label="Primary Owner (Protected)" tone="bronze" />
                               )}
                             </td>
-                            <td className="text-xs text-[#64748B]">{u.email}</td>
+                            <td className="text-xs text-[#77736C]">{u.email}</td>
                             <td className="text-xs">
                               <div>{u.role}</div>
                               {u.mustChangePassword && (
-                                <div className="text-[10px] text-[#3730A3]">
+                                <div className="text-[10px] text-[#A98555]">
                                   Temp Pw Pending
                                 </div>
                               )}
@@ -556,13 +556,13 @@ export function SuperAdminDashboardShell({
                             <td>
                               <StatusBadge label={accStatus} />
                             </td>
-                            <td className="text-xs text-[#64748B] tabular-nums">
+                            <td className="text-xs text-[#77736C] tabular-nums">
                               {u.lastLoginAt || 'Never'}
                             </td>
                             <td className="text-xs tabular-nums">{u.assignedClientIds.length}</td>
                             <td className="text-right">
                               {u.isPermanentOwner ? (
-                                <span className="text-[11px] text-[#3730A3]">Immutable Owner</span>
+                                <span className="text-[11px] text-[#A98555]">Immutable Owner</span>
                               ) : (
                                 <div className="inline-flex flex-wrap justify-end gap-1">
                                   {accStatus !== 'Active' && (
@@ -573,7 +573,7 @@ export function SuperAdminDashboardShell({
                                         if (res.ok) notify('success', `Activated ${u.email}.`);
                                         else notify('error', res.error || 'Failed to activate.');
                                       }}
-                                      className="lux-btn-secondary px-2 py-1 text-[10.5px] text-[#15803D]"
+                                      className="lux-btn-secondary px-2 py-1 text-[10.5px] text-[#3D6B4F]"
                                     >
                                       Activate
                                     </button>
@@ -599,7 +599,7 @@ export function SuperAdminDashboardShell({
                                         if (res.ok) notify('info', `Deactivated ${u.email}.`);
                                         else notify('error', res.error || 'Failed to deactivate.');
                                       }}
-                                      className="lux-btn-secondary px-2 py-1 text-[10.5px] text-[#B91C1C]"
+                                      className="lux-btn-secondary px-2 py-1 text-[10.5px] text-[#A34B45]"
                                     >
                                       Deactivate
                                     </button>
@@ -637,7 +637,7 @@ export function SuperAdminDashboardShell({
                                     title="Reset Password"
                                     className="lux-btn-secondary px-2 py-1 text-[10.5px]"
                                   >
-                                    <KeyRound className="h-3 w-3 text-[#3730A3]" />
+                                    <KeyRound className="h-3 w-3 text-[#A98555]" />
                                   </button>
                                 </div>
                               )}
@@ -651,7 +651,7 @@ export function SuperAdminDashboardShell({
 
                 {/* Account Lifecycle Audit Trail */}
                 <div className="lux-table-wrap">
-                  <div className="border-b border-[#E2E8F0] px-4 py-3 text-sm font-semibold text-[#0F172A]">
+                  <div className="border-b border-[#E9E3D9] px-4 py-3 text-sm font-semibold text-[#252525]">
                     Account Creation, Reset &amp; Status Audit History
                   </div>
                   <table className="lux-table">
@@ -667,13 +667,13 @@ export function SuperAdminDashboardShell({
                     <tbody>
                       {state.accountAuditLogs.slice(0, 15).map((log) => (
                         <tr key={log.id}>
-                          <td className="text-xs text-[#64748B] tabular-nums">{log.timestamp}</td>
+                          <td className="text-xs text-[#77736C] tabular-nums">{log.timestamp}</td>
                           <td className="text-xs font-medium">{log.actorEmail}</td>
                           <td>
                             <StatusBadge label={log.action} tone="neutral" />
                           </td>
-                          <td className="text-xs text-[#0F172A]">{log.targetEmail}</td>
-                          <td className="text-xs text-[#64748B]">{log.detail}</td>
+                          <td className="text-xs text-[#252525]">{log.targetEmail}</td>
+                          <td className="text-xs text-[#77736C]">{log.detail}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -754,11 +754,11 @@ export function SuperAdminDashboardShell({
                           clients: a.clientsCount * 1000,
                         }))}
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" />
+                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#77736C' }} />
+                        <YAxis tick={{ fontSize: 11, fill: '#77736C' }} />
                         <Tooltip />
-                        <Bar dataKey="revenue" name="Monthly Plan (₹)" fill="#3730A3" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="revenue" name="Monthly Plan (₹)" fill="#A98555" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -778,10 +778,10 @@ export function SuperAdminDashboardShell({
                     <div key={t.id} className="lux-card space-y-2.5 p-4 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="font-semibold text-[#0F172A]">
+                          <div className="font-semibold text-[#252525]">
                             {t.id.toUpperCase()} • {t.subject}
                           </div>
-                          <div className="text-[11px] text-[#64748B]">
+                          <div className="text-[11px] text-[#77736C]">
                             {t.agencyName} • {t.requesterEmail} • {t.createdAt}
                           </div>
                         </div>
@@ -791,7 +791,7 @@ export function SuperAdminDashboardShell({
                         </div>
                       </div>
                       {t.lastReply && (
-                        <div className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[#64748B]">
+                        <div className="rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-[#77736C]">
                           Latest note: {t.lastReply}
                         </div>
                       )}
@@ -883,21 +883,21 @@ export function SuperAdminDashboardShell({
                     <tbody>
                       {state.platformAdmins.map((a) => (
                         <tr key={a.id}>
-                          <td className="font-medium text-[#0F172A]">
+                          <td className="font-medium text-[#252525]">
                             {a.fullName}{' '}
                             {a.isPermanentPlatformOwner && (
                               <StatusBadge label="Protected Primary Owner" tone="bronze" />
                             )}
                           </td>
-                          <td className="text-xs text-[#64748B]">{a.email}</td>
+                          <td className="text-xs text-[#77736C]">{a.email}</td>
                           <td className="text-xs">{a.role}</td>
                           <td>
                             <StatusBadge label={a.status} />
                           </td>
-                          <td className="text-xs text-[#64748B]">{a.lastLoginAt}</td>
+                          <td className="text-xs text-[#77736C]">{a.lastLoginAt}</td>
                           <td className="text-right">
                             {a.isPermanentPlatformOwner ? (
-                              <span className="text-[11px] text-[#3730A3]">Immutable</span>
+                              <span className="text-[11px] text-[#A98555]">Immutable</span>
                             ) : (
                               <div className="inline-flex flex-wrap justify-end gap-1">
                                 <button
@@ -921,7 +921,7 @@ export function SuperAdminDashboardShell({
                                       if (res.ok) notify('info', `Deactivated ${a.email}.`);
                                       else notify('error', res.error || 'Failed to deactivate.');
                                     }}
-                                    className="lux-btn-secondary px-2 py-1 text-[10.5px] text-[#B91C1C]"
+                                    className="lux-btn-secondary px-2 py-1 text-[10.5px] text-[#A34B45]"
                                   >
                                     Deactivate
                                   </button>
@@ -952,7 +952,7 @@ export function SuperAdminDashboardShell({
                                   className="lux-btn-secondary px-2 py-1 text-[10.5px]"
                                   title="Reset Password"
                                 >
-                                  <KeyRound className="h-3 w-3 text-[#3730A3]" />
+                                  <KeyRound className="h-3 w-3 text-[#A98555]" />
                                 </button>
                               </div>
                             )}
@@ -980,7 +980,7 @@ export function SuperAdminDashboardShell({
                     { name: 'Payment Gateway (Stripe / Razorpay)', status: 'Not Configured (Sample Invoices)' },
                   ].map((item) => (
                     <div key={item.name} className="lux-card flex items-center justify-between p-4 text-xs">
-                      <span className="font-medium text-[#0F172A]">{item.name}</span>
+                      <span className="font-medium text-[#252525]">{item.name}</span>
                       <StatusBadge label={item.status} tone="neutral" />
                     </div>
                   ))}
@@ -1003,10 +1003,10 @@ export function SuperAdminDashboardShell({
                   ].map((s) => (
                     <div key={s.title} className="lux-card space-y-1.5 p-4 text-xs">
                       <div className="flex items-center justify-between">
-                        <strong className="text-[#0F172A]">{s.title}</strong>
+                        <strong className="text-[#252525]">{s.title}</strong>
                         <StatusBadge label={s.state} tone="success" />
                       </div>
-                      <p className="text-[#64748B]">{s.detail}</p>
+                      <p className="text-[#77736C]">{s.detail}</p>
                     </div>
                   ))}
                 </div>
@@ -1035,11 +1035,11 @@ export function SuperAdminDashboardShell({
                     <tbody>
                       {state.platformAuditLogs.map((log) => (
                         <tr key={log.id}>
-                          <td className="text-xs text-[#64748B] tabular-nums">{log.timestamp}</td>
+                          <td className="text-xs text-[#77736C] tabular-nums">{log.timestamp}</td>
                           <td className="text-xs font-medium">{log.actorEmail}</td>
-                          <td className="text-xs text-[#64748B]">{log.actorRole}</td>
-                          <td className="text-xs font-medium text-[#0F172A]">{log.action}</td>
-                          <td className="text-xs text-[#64748B]">{log.target}</td>
+                          <td className="text-xs text-[#77736C]">{log.actorRole}</td>
+                          <td className="text-xs font-medium text-[#252525]">{log.action}</td>
+                          <td className="text-xs text-[#77736C]">{log.target}</td>
                           <td>
                             <StatusBadge
                               label={log.severity}
@@ -1067,19 +1067,19 @@ export function SuperAdminDashboardShell({
                   title="Security Settings"
                   subtitle="Role isolation rules, owner immutability, and future backend auth readiness."
                 />
-                <div className="lux-card space-y-2.5 p-5 text-xs text-[#64748B]">
+                <div className="lux-card space-y-2.5 p-5 text-xs text-[#77736C]">
                   <p>
-                    • <strong className="text-[#0F172A]">Primary Owner Lock:</strong>{' '}
+                    • <strong className="text-[#252525]">Primary Owner Lock:</strong>{' '}
                     <code>anjalikhatri@gmail.com</code> is permanently locked as{' '}
                     <code>Platform Super Admin</code> and cannot be demoted or suspended.
                   </p>
                   <p>
-                    • <strong className="text-[#0F172A]">Role-Portal Separation:</strong> Super Admin,
+                    • <strong className="text-[#252525]">Role-Portal Separation:</strong> Super Admin,
                     Agency Owner/Admin, Employee, and Client accounts can only authenticate into their
                     respective login routes.
                   </p>
                   <p>
-                    • <strong className="text-[#0F172A]">Session Integrity Verification:</strong> Local
+                    • <strong className="text-[#252525]">Session Integrity Verification:</strong> Local
                     prototype sessions validate checksum signatures against the canonical account directory
                     so manual <code>localStorage</code> edits cannot escalate roles.
                   </p>

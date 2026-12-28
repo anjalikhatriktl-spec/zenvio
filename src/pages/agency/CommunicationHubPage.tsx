@@ -92,12 +92,12 @@ export function CommunicationHubPage({
     <div className="space-y-5">
       <div className="lux-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex items-center gap-2.5">
-          <MessageSquare className="h-4 w-4 text-[#3730A3]" />
+          <MessageSquare className="h-4 w-4 text-[#A98555]" />
           <div>
-            <h2 className="font-display text-sm font-bold text-[#0F172A]">
+            <h2 className="font-display text-sm font-bold text-[#252525]">
               ZENVIO Communication Hub
             </h2>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-[#77736C]">
               Organize client-shared threads separately from private internal agency team discussions.
             </p>
           </div>
@@ -135,7 +135,7 @@ export function CommunicationHubPage({
         {/* Thread List */}
         <div className="lux-card flex flex-col gap-3 p-4 lg:col-span-4">
           <div className="relative">
-            <Search className="absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+            <Search className="absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#77736C]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -146,7 +146,7 @@ export function CommunicationHubPage({
 
           <div className="space-y-2">
             {threads.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-6 text-center text-xs text-[#64748B]">
+              <div className="rounded-lg border border-dashed border-[#E9E3D9] bg-[#F6F4EF] p-6 text-center text-xs text-[#77736C]">
                 No conversations match your filter.
               </div>
             ) : (
@@ -161,26 +161,26 @@ export function CommunicationHubPage({
                     onClick={() => setSelectedThreadId(t.id)}
                     className={`w-full rounded-[9px] border p-3 text-left text-xs transition ${
                       selected
-                        ? 'border-[#3730A3] bg-[#EEF2FF]/70'
-                        : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#3730A3]/50'
+                        ? 'border-[#A98555] bg-[#F5F0E7]/70'
+                        : 'border-[#E9E3D9] bg-[#F6F4EF] hover:border-[#A98555]/50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate font-semibold text-[#3730A3]">
+                      <span className="truncate font-semibold text-[#A98555]">
                         {client?.businessName}
                       </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#0F172A]">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#252525]">
                         {t.channelType === 'Internal Team' ? (
-                          <Lock className="h-2.5 w-2.5 text-[#B91C1C]" />
+                          <Lock className="h-2.5 w-2.5 text-[#A34B45]" />
                         ) : (
-                          <Globe className="h-2.5 w-2.5 text-[#15803D]" />
+                          <Globe className="h-2.5 w-2.5 text-[#3D6B4F]" />
                         )}
                         {t.channelType === 'Internal Team' ? 'Internal' : 'Client'}
                       </span>
                     </div>
-                    <div className="mt-1 font-bold text-[#0F172A]">{t.title}</div>
+                    <div className="mt-1 font-bold text-[#252525]">{t.title}</div>
                     {last && (
-                      <p className="mt-1 truncate text-[11px] text-[#64748B]">
+                      <p className="mt-1 truncate text-[11px] text-[#77736C]">
                         {last.senderName}: {last.body}
                       </p>
                     )}
@@ -194,23 +194,23 @@ export function CommunicationHubPage({
         {/* Thread Messages */}
         <div className="lux-card flex min-h-[420px] flex-col justify-between p-5 lg:col-span-8">
           {!activeThread ? (
-            <div className="m-auto text-center text-xs text-[#64748B]">
+            <div className="m-auto text-center text-xs text-[#77736C]">
               Select a thread or start a new conversation.
             </div>
           ) : (
             <>
-              <div className="border-b border-[#E2E8F0] pb-3">
+              <div className="border-b border-[#E9E3D9] pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3730A3]">
+                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A98555]">
                       {state.clients.find((c) => c.id === activeThread.clientId)?.businessName} •{' '}
                       {activeThread.channelType}
                     </div>
-                    <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                    <h3 className="font-display text-sm font-bold text-[#252525]">
                       {activeThread.title}
                     </h3>
                   </div>
-                  <span className="text-[11px] text-[#64748B]">
+                  <span className="text-[11px] text-[#77736C]">
                     Updated {activeThread.updatedAt}
                   </span>
                 </div>
@@ -222,38 +222,38 @@ export function CommunicationHubPage({
                     key={m.id}
                     className={`rounded-xl border p-3 text-xs ${
                       m.visibility === 'Internal Only'
-                        ? 'border-[#B45309]/40 bg-[#F8FAFC]'
-                        : 'border-[#E2E8F0] bg-white'
+                        ? 'border-[#9E6E2E]/40 bg-[#F6F4EF]'
+                        : 'border-[#E9E3D9] bg-white'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-[#0F172A]">
+                      <span className="font-bold text-[#252525]">
                         {m.senderName}{' '}
-                        <span className="font-normal text-[#64748B]">({m.senderRole})</span>
+                        <span className="font-normal text-[#77736C]">({m.senderRole})</span>
                       </span>
                       <div className="flex items-center gap-2 text-[10.5px]">
                         <span
                           className={`rounded px-1.5 py-0.5 font-semibold ${
                             m.visibility === 'Internal Only'
-                              ? 'bg-[#B45309]/15 text-[#312E81]'
-                              : 'bg-[#15803D]/15 text-[#15803D]'
+                              ? 'bg-[#9E6E2E]/15 text-[#8F6D40]'
+                              : 'bg-[#3D6B4F]/15 text-[#3D6B4F]'
                           }`}
                         >
                           {m.visibility}
                         </span>
-                        <span className="text-[#64748B]">{m.createdAt}</span>
+                        <span className="text-[#77736C]">{m.createdAt}</span>
                       </div>
                     </div>
-                    <p className="mt-1.5 leading-relaxed text-[#0F172A]">{m.body}</p>
+                    <p className="mt-1.5 leading-relaxed text-[#252525]">{m.body}</p>
                   </div>
                 ))}
               </div>
 
-              <form onSubmit={handleSend} className="space-y-2 border-t border-[#E2E8F0] pt-3">
+              <form onSubmit={handleSend} className="space-y-2 border-t border-[#E9E3D9] pt-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   {activeThread.channelType === 'Client Thread' ? (
                     <div className="flex items-center gap-2">
-                      <span className="text-[#64748B]">Message Visibility:</span>
+                      <span className="text-[#77736C]">Message Visibility:</span>
                       {(['Client Visible', 'Internal Only'] as const).map((v) => (
                         <button
                           key={v}
@@ -261,8 +261,8 @@ export function CommunicationHubPage({
                           onClick={() => setReplyVisibility(v)}
                           className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${
                             replyVisibility === v
-                              ? 'bg-[#0F172A] text-white'
-                              : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                              ? 'bg-[#252525] text-white'
+                              : 'border border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C]'
                           }`}
                         >
                           {v}
@@ -270,7 +270,7 @@ export function CommunicationHubPage({
                       ))}
                     </div>
                   ) : (
-                    <span className="text-[11px] font-semibold text-[#312E81]">
+                    <span className="text-[11px] font-semibold text-[#8F6D40]">
                       Internal Team Thread — Messages are hidden from Client Portal.
                     </span>
                   )}
@@ -294,12 +294,12 @@ export function CommunicationHubPage({
       </div>
 
       {newOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <form onSubmit={handleCreateThread} className="lux-card w-full max-w-md space-y-3 p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">Start Conversation</h3>
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-2.5">
+              <h3 className="font-display text-sm font-bold text-[#252525]">Start Conversation</h3>
               <button type="button" onClick={() => setNewOpen(false)}>
-                <X className="h-4 w-4 text-[#64748B]" />
+                <X className="h-4 w-4 text-[#77736C]" />
               </button>
             </div>
             <div className="space-y-3 text-xs">

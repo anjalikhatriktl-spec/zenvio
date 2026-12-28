@@ -38,13 +38,13 @@ const TASK_PRIORITIES: TaskPriority[] = ['Low', 'Medium', 'High', 'Urgent'];
 function priorityBadgeClass(p: TaskPriority) {
   switch (p) {
     case 'Urgent':
-      return 'bg-[#B91C1C]/15 text-[#B91C1C]';
+      return 'bg-[#A34B45]/15 text-[#A34B45]';
     case 'High':
-      return 'bg-[#B45309]/15 text-[#312E81]';
+      return 'bg-[#9E6E2E]/15 text-[#8F6D40]';
     case 'Medium':
-      return 'bg-[#F1F5F9] text-[#0F172A]';
+      return 'bg-[#EFECE5] text-[#252525]';
     default:
-      return 'bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0]';
+      return 'bg-[#F6F4EF] text-[#77736C] border border-[#E9E3D9]';
   }
 }
 
@@ -255,10 +255,10 @@ export function ProjectsTasksPage({
     allDay: true,
     backgroundColor:
       t.status === 'Completed'
-        ? '#15803D'
+        ? '#3D6B4F'
         : t.priority === 'Urgent'
-          ? '#B91C1C'
-          : '#3730A3',
+          ? '#A34B45'
+          : '#A98555',
     borderColor: 'transparent',
   }));
 
@@ -270,7 +270,7 @@ export function ProjectsTasksPage({
         subtitle="Manage client projects, track milestone completion, and execute tasks across Kanban, List, and Calendar views."
         actions={
           <>
-            <div className="flex rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+            <div className="flex rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5 text-xs">
               {(
                 [
                   ['projects', 'Projects', CheckCircle2],
@@ -284,10 +284,10 @@ export function ProjectsTasksPage({
                   type="button"
                   onClick={() => setViewMode(id)}
                   className={`inline-flex items-center gap-1 rounded-[5px] px-2.5 py-1.5 font-medium ${
-                    viewMode === id ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                    viewMode === id ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 text-[#3730A3]" />
+                  <Icon className="h-3.5 w-3.5 text-[#A98555]" />
                   <span className="hidden sm:inline">{label}</span>
                 </button>
               ))}
@@ -318,7 +318,7 @@ export function ProjectsTasksPage({
       {/* Search & Filters */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+          <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#77736C]" />
           <input
             value={search}
             onChange={(e) => {
@@ -390,13 +390,13 @@ export function ProjectsTasksPage({
                     setDraggedTaskId(null);
                   }
                 }}
-                className="lux-card flex min-h-[340px] flex-col gap-3 bg-[#F8FAFC] p-3.5"
+                className="lux-card flex min-h-[340px] flex-col gap-3 bg-[#F6F4EF] p-3.5"
               >
-                <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
-                  <span className="font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">
+                <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-2">
+                  <span className="font-display text-xs font-bold uppercase tracking-wider text-[#252525]">
                     {col}
                   </span>
-                  <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10.5px] font-bold text-[#0F172A]">
+                  <span className="rounded-full bg-[#EFECE5] px-2 py-0.5 text-[10.5px] font-bold text-[#252525]">
                     {colTasks.length}
                   </span>
                 </div>
@@ -412,10 +412,10 @@ export function ProjectsTasksPage({
                         draggable
                         onDragStart={() => setDraggedTaskId(t.id)}
                         onClick={() => setActiveTaskId(t.id)}
-                        className="cursor-pointer rounded-[9px] border border-[#E2E8F0] bg-white p-3 text-xs shadow-2xs transition hover:border-[#3730A3]"
+                        className="cursor-pointer rounded-[9px] border border-[#E9E3D9] bg-white p-3 text-xs shadow-2xs transition hover:border-[#A98555]"
                       >
                         <div className="flex items-center justify-between gap-1.5">
-                          <span className="truncate text-[10.5px] font-semibold text-[#3730A3]">
+                          <span className="truncate text-[10.5px] font-semibold text-[#A98555]">
                             {client?.businessName}
                           </span>
                           <span
@@ -426,13 +426,13 @@ export function ProjectsTasksPage({
                             {t.priority}
                           </span>
                         </div>
-                        <div className="mt-1 font-semibold text-[#0F172A]">{t.title}</div>
+                        <div className="mt-1 font-semibold text-[#252525]">{t.title}</div>
                         {project && (
-                          <div className="mt-1 truncate text-[10.5px] text-[#64748B]">
+                          <div className="mt-1 truncate text-[10.5px] text-[#77736C]">
                             Project: {project.name}
                           </div>
                         )}
-                        <div className="mt-2.5 flex items-center justify-between border-t border-[#E2E8F0] pt-2 text-[10.5px] text-[#64748B]">
+                        <div className="mt-2.5 flex items-center justify-between border-t border-[#E9E3D9] pt-2 text-[10.5px] text-[#77736C]">
                           <span>{member?.fullName || 'Team'}</span>
                           <div className="flex items-center gap-2">
                             {t.attachments.length > 0 && (
@@ -472,32 +472,32 @@ export function ProjectsTasksPage({
               <div key={p.id} className="lux-card space-y-3 p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3730A3]">
+                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A98555]">
                       {client?.businessName} • Lead: {lead?.fullName || 'Agency'}
                     </div>
-                    <h3 className="font-display text-sm font-bold text-[#0F172A]">{p.name}</h3>
-                    <p className="mt-0.5 text-xs text-[#64748B]">{p.description}</p>
+                    <h3 className="font-display text-sm font-bold text-[#252525]">{p.name}</h3>
+                    <p className="mt-0.5 text-xs text-[#77736C]">{p.description}</p>
                   </div>
-                  <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[10.5px] font-semibold">
+                  <span className="rounded-full bg-[#EFECE5] px-2.5 py-0.5 text-[10.5px] font-semibold">
                     {p.status}
                   </span>
                 </div>
 
                 <div>
                   <div className="mb-1 flex justify-between text-[11px]">
-                    <span className="text-[#64748B]">
+                    <span className="text-[#77736C]">
                       Progress ({completedTasks}/{projTasks.length} tasks • {completedMilestones}/
                       {p.milestones.length} milestones)
                     </span>
-                    <span className="font-bold text-[#3730A3]">{progressPct}%</span>
+                    <span className="font-bold text-[#A98555]">{progressPct}%</span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
-                    <div className="h-full rounded-full bg-[#3730A3]" style={{ width: `${progressPct}%` }} />
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#EFECE5]">
+                    <div className="h-full rounded-full bg-[#A98555]" style={{ width: `${progressPct}%` }} />
                   </div>
                 </div>
 
-                <div className="space-y-1.5 border-t border-[#E2E8F0] pt-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <div className="space-y-1.5 border-t border-[#E9E3D9] pt-3">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#77736C]">
                     Milestones (Due {p.dueDate})
                   </div>
                   {p.milestones.map((ms) => (
@@ -505,19 +505,19 @@ export function ProjectsTasksPage({
                       key={ms.id}
                       type="button"
                       onClick={() => toggleMilestone(p.id, ms.id)}
-                      className="flex w-full items-center justify-between rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-left text-xs hover:border-[#3730A3]"
+                      className="flex w-full items-center justify-between rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-1.5 text-left text-xs hover:border-[#A98555]"
                     >
                       <span className="flex items-center gap-2">
                         {ms.completed ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#15803D]" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#3D6B4F]" />
                         ) : (
-                          <Circle className="h-3.5 w-3.5 text-[#64748B]" />
+                          <Circle className="h-3.5 w-3.5 text-[#77736C]" />
                         )}
-                        <span className={ms.completed ? 'line-through text-[#64748B]' : 'text-[#0F172A]'}>
+                        <span className={ms.completed ? 'line-through text-[#77736C]' : 'text-[#252525]'}>
                           {ms.title}
                         </span>
                       </span>
-                      <span className="text-[10.5px] text-[#64748B]">{ms.dueDate}</span>
+                      <span className="text-[10.5px] text-[#77736C]">{ms.dueDate}</span>
                     </button>
                   ))}
                 </div>
@@ -584,13 +584,13 @@ export function ProjectsTasksPage({
                           className="cursor-pointer"
                         >
                           <td>
-                            <div className="font-medium text-[#0F172A]">{t.title}</div>
-                            <div className="text-[10.5px] text-[#64748B]">
+                            <div className="font-medium text-[#252525]">{t.title}</div>
+                            <div className="text-[10.5px] text-[#77736C]">
                               {proj ? proj.name : 'General Task'} • {(t.comments || []).length} comments
                             </div>
                           </td>
-                          <td className="text-xs text-[#64748B]">{client?.businessName}</td>
-                          <td className="text-xs text-[#64748B]">{member?.fullName || 'Team'}</td>
+                          <td className="text-xs text-[#77736C]">{client?.businessName}</td>
+                          <td className="text-xs text-[#77736C]">{member?.fullName || 'Team'}</td>
                           <td>
                             <StatusBadge label={t.priority} />
                           </td>
@@ -610,7 +610,7 @@ export function ProjectsTasksPage({
                               ))}
                             </select>
                           </td>
-                          <td className="text-xs text-[#64748B] tabular-nums">{t.dueDate}</td>
+                          <td className="text-xs text-[#77736C] tabular-nums">{t.dueDate}</td>
                         </tr>
                       );
                     })}
@@ -627,20 +627,20 @@ export function ProjectsTasksPage({
           </div>
 
           <div className="lux-card space-y-3 p-5 lg:col-span-4">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
-              <Clock className="mr-1.5 inline h-4 w-4 text-[#3730A3]" />
+            <h3 className="font-display text-sm font-bold text-[#252525]">
+              <Clock className="mr-1.5 inline h-4 w-4 text-[#A98555]" />
               Agency Activity Timeline
             </h3>
             <div className="space-y-3">
               {state.activity.slice(0, 14).map((act) => (
-                <div key={act.id} className="border-l-2 border-[#E2E8F0] pl-3 text-xs">
-                  <div className="font-semibold text-[#0F172A]">
-                    {act.actorName} <span className="font-normal text-[#64748B]">({act.actorRole})</span>
+                <div key={act.id} className="border-l-2 border-[#E9E3D9] pl-3 text-xs">
+                  <div className="font-semibold text-[#252525]">
+                    {act.actorName} <span className="font-normal text-[#77736C]">({act.actorRole})</span>
                   </div>
-                  <div className="text-[#0F172A]">
-                    {act.action}: <span className="text-[#3730A3]">{act.target}</span>
+                  <div className="text-[#252525]">
+                    {act.action}: <span className="text-[#A98555]">{act.target}</span>
                   </div>
-                  <div className="text-[10.5px] text-[#64748B]">{act.createdAt}</div>
+                  <div className="text-[10.5px] text-[#77736C]">{act.createdAt}</div>
                 </div>
               ))}
             </div>
@@ -663,17 +663,17 @@ export function ProjectsTasksPage({
 
       {/* TASK DETAIL MODAL (Comments, Attachments, Activity History) */}
       {activeTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <div className="lux-card max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E9E3D9] pb-3">
               <div>
-                <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3730A3]">
+                <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A98555]">
                   {state.clients.find((c) => c.id === activeTask.clientId)?.businessName} • Due {activeTask.dueDate}
                 </div>
-                <h3 className="font-display text-base font-bold text-[#0F172A]">{activeTask.title}</h3>
+                <h3 className="font-display text-base font-bold text-[#252525]">{activeTask.title}</h3>
               </div>
               <button type="button" onClick={() => setActiveTaskId(null)}>
-                <X className="h-4 w-4 text-[#64748B]" />
+                <X className="h-4 w-4 text-[#77736C]" />
               </button>
             </div>
 
@@ -694,17 +694,17 @@ export function ProjectsTasksPage({
               </select>
             </div>
 
-            <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-[#0F172A]">
+            <p className="rounded-lg border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs text-[#252525]">
               {activeTask.description || 'No description provided.'}
             </p>
 
             {activeTask.attachments.length > 0 && (
               <div className="space-y-1 text-xs">
-                <div className="font-semibold text-[#64748B]">Attachments</div>
+                <div className="font-semibold text-[#77736C]">Attachments</div>
                 <div className="flex flex-wrap gap-2">
                   {activeTask.attachments.map((att) => (
-                    <span key={att.id} className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1">
-                      <Paperclip className="h-3 w-3 text-[#3730A3]" /> {att.name} ({att.sizeLabel})
+                    <span key={att.id} className="inline-flex items-center gap-1 rounded border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1">
+                      <Paperclip className="h-3 w-3 text-[#A98555]" /> {att.name} ({att.sizeLabel})
                     </span>
                   ))}
                 </div>
@@ -712,18 +712,18 @@ export function ProjectsTasksPage({
             )}
 
             {/* Task Comments */}
-            <div className="space-y-2 border-t border-[#E2E8F0] pt-3 text-xs">
-              <div className="font-semibold text-[#0F172A]">
+            <div className="space-y-2 border-t border-[#E9E3D9] pt-3 text-xs">
+              <div className="font-semibold text-[#252525]">
                 Comments ({(activeTask.comments || []).length})
               </div>
               <div className="max-h-40 space-y-2 overflow-y-auto">
                 {(activeTask.comments || []).map((c) => (
-                  <div key={c.id} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
-                    <div className="flex justify-between text-[10.5px] text-[#64748B]">
-                      <strong className="text-[#0F172A]">{c.authorName} ({c.authorRole})</strong>
+                  <div key={c.id} className="rounded-lg border border-[#E9E3D9] bg-[#F6F4EF] p-2.5">
+                    <div className="flex justify-between text-[10.5px] text-[#77736C]">
+                      <strong className="text-[#252525]">{c.authorName} ({c.authorRole})</strong>
                       <span>{c.createdAt}</span>
                     </div>
-                    <p className="mt-1 text-[#0F172A]">{c.body}</p>
+                    <p className="mt-1 text-[#252525]">{c.body}</p>
                   </div>
                 ))}
               </div>
@@ -741,10 +741,10 @@ export function ProjectsTasksPage({
             </div>
 
             {/* Task History */}
-            <div className="space-y-1.5 border-t border-[#E2E8F0] pt-3 text-xs">
-              <div className="font-semibold text-[#64748B]">Activity History</div>
+            <div className="space-y-1.5 border-t border-[#E9E3D9] pt-3 text-xs">
+              <div className="font-semibold text-[#77736C]">Activity History</div>
               {(activeTask.history || []).map((h) => (
-                <div key={h.id} className="flex justify-between text-[11px] text-[#64748B]">
+                <div key={h.id} className="flex justify-between text-[11px] text-[#77736C]">
                   <span>{h.summary}</span>
                   <span>{h.timestamp}</span>
                 </div>
@@ -756,12 +756,12 @@ export function ProjectsTasksPage({
 
       {/* CREATE PROJECT MODAL */}
       {projModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <form onSubmit={submitProject} className="lux-card w-full max-w-lg space-y-3 p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">Create Client Project</h3>
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-2.5">
+              <h3 className="font-display text-sm font-bold text-[#252525]">Create Client Project</h3>
               <button type="button" onClick={() => setProjModalOpen(false)}>
-                <X className="h-4 w-4 text-[#64748B]" />
+                <X className="h-4 w-4 text-[#77736C]" />
               </button>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
@@ -820,12 +820,12 @@ export function ProjectsTasksPage({
 
       {/* ASSIGN TASK MODAL */}
       {taskModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <form onSubmit={submitTask} className="lux-card w-full max-w-lg space-y-3 p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">Assign Task</h3>
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-2.5">
+              <h3 className="font-display text-sm font-bold text-[#252525]">Assign Task</h3>
               <button type="button" onClick={() => setTaskModalOpen(false)}>
-                <X className="h-4 w-4 text-[#64748B]" />
+                <X className="h-4 w-4 text-[#77736C]" />
               </button>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
@@ -875,14 +875,14 @@ export function ProjectsTasksPage({
                 <textarea rows={2} value={taskDesc} onChange={(e) => setTaskDesc(e.target.value)} className="lux-input" />
               </div>
               <div className="sm:col-span-2">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 font-semibold">
-                  <Paperclip className="h-3.5 w-3.5 text-[#3730A3]" /> Attach Files
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-1.5 font-semibold">
+                  <Paperclip className="h-3.5 w-3.5 text-[#A98555]" /> Attach Files
                   <input type="file" multiple className="hidden" onChange={handleAttachmentSelect} />
                 </label>
                 {taskAttachments.length > 0 && (
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {taskAttachments.map((a) => (
-                      <span key={a.id} className="rounded border border-[#E2E8F0] px-2 py-0.5 text-[11px]">
+                      <span key={a.id} className="rounded border border-[#E9E3D9] px-2 py-0.5 text-[11px]">
                         {a.name}
                       </span>
                     ))}

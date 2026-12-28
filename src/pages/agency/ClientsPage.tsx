@@ -89,7 +89,7 @@ const EMPTY_CLIENT_FORM = (): Omit<ClientAccount, 'id' | 'createdAt'> => ({
   products: '',
   primaryKeywords: '',
   socialPlatforms: ['Instagram', 'Facebook'],
-  brandColours: ['#3730A3', '#0F172A', '#F8FAFC'],
+  brandColours: ['#A98555', '#252525', '#F6F4EF'],
   preferredFonts: 'Manrope, Inter',
   contentTone: 'Professional',
   wordsToAvoid: '',
@@ -296,13 +296,13 @@ export function ClientsPage({
         subtitle="Manage retainers, CRM stages, social accounts, and isolated client workspaces."
         actions={
           <>
-            <div className="flex rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
+            <div className="flex rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5">
               <button
                 type="button"
                 onClick={() => setLayoutMode('table')}
                 title="Table view"
                 className={`rounded-[5px] p-1.5 ${
-                  layoutMode === 'table' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                  layoutMode === 'table' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
                 }`}
               >
                 <List className="h-3.5 w-3.5" />
@@ -312,7 +312,7 @@ export function ClientsPage({
                 onClick={() => setLayoutMode('cards')}
                 title="Cards view"
                 className={`rounded-[5px] p-1.5 ${
-                  layoutMode === 'cards' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B]'
+                  layoutMode === 'cards' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
                 }`}
               >
                 <Grid className="h-3.5 w-3.5" />
@@ -334,7 +334,7 @@ export function ClientsPage({
       {/* Search & Filters Bar */}
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+          <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#77736C]" />
           <input
             type="text"
             value={search}
@@ -424,33 +424,33 @@ export function ClientsPage({
                   <tr
                     key={client.id}
                     onClick={() => setActiveClientId(client.id)}
-                    className={`cursor-pointer ${isSelected ? 'bg-[#F8FAFC]' : ''}`}
+                    className={`cursor-pointer ${isSelected ? 'bg-[#F6F4EF]' : ''}`}
                   >
                     <td>
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#0F172A] text-[11px] font-semibold text-[#3730A3]">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#252525] text-[11px] font-semibold text-[#A98555]">
                           {client.businessName.slice(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <div className="flex items-center gap-1.5 font-medium text-[#0F172A]">
+                          <div className="flex items-center gap-1.5 font-medium text-[#252525]">
                             <span>{client.businessName}</span>
                             {isSelected && <StatusBadge label="Selected" tone="bronze" />}
                           </div>
-                          <div className="text-[11px] text-[#64748B]">{client.industry}</div>
+                          <div className="text-[11px] text-[#77736C]">{client.industry}</div>
                         </div>
                       </div>
                     </td>
-                    <td className="text-xs text-[#64748B]">
-                      <div className="text-[#0F172A]">{client.contactPerson}</div>
+                    <td className="text-xs text-[#77736C]">
+                      <div className="text-[#252525]">{client.contactPerson}</div>
                       <div className="text-[11px]">{client.targetLocation}</div>
                     </td>
                     <td>
                       <StatusBadge label={client.crmStage || client.status} />
                     </td>
-                    <td className="text-xs font-medium text-[#0F172A] tabular-nums">
+                    <td className="text-xs font-medium text-[#252525] tabular-nums">
                       ₹{(client.monthlyRetainer || 0).toLocaleString()}/mo
                     </td>
-                    <td className="text-xs text-[#64748B] tabular-nums">
+                    <td className="text-xs text-[#77736C] tabular-nums">
                       {postCount} posts • {client.assignedMemberIds.length} staff
                     </td>
                     <td className="text-right" onClick={(e) => e.stopPropagation()}>
@@ -460,7 +460,7 @@ export function ClientsPage({
                             type="button"
                             onClick={() => openEditModal(client)}
                             title="Edit client"
-                            className="rounded-[5px] p-1.5 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                            className="rounded-[5px] p-1.5 text-[#77736C] hover:bg-[#EFECE5] hover:text-[#252525]"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                           </button>
@@ -470,7 +470,7 @@ export function ClientsPage({
                             type="button"
                             onClick={() => toggleArchiveClient(client.id)}
                             title={client.status === 'Active' ? 'Archive client' : 'Restore client'}
-                            className="rounded-[5px] p-1.5 text-[#64748B] hover:bg-[#F1F5F9]"
+                            className="rounded-[5px] p-1.5 text-[#77736C] hover:bg-[#EFECE5]"
                           >
                             {client.status === 'Active' ? (
                               <Archive className="h-3.5 w-3.5" />
@@ -484,7 +484,7 @@ export function ClientsPage({
                           onClick={() => enterClientPortal(client.id)}
                           className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
                         >
-                          <ExternalLink className="h-3 w-3 text-[#3730A3]" /> Portal
+                          <ExternalLink className="h-3 w-3 text-[#A98555]" /> Portal
                         </button>
                       </div>
                     </td>
@@ -510,7 +510,7 @@ export function ClientsPage({
               key={client.id}
               onClick={() => setActiveClientId(client.id)}
               className={`lux-card cursor-pointer space-y-3 p-4 transition ${
-                isSelected ? 'border-[#3730A3] bg-[#F8FAFC]' : 'hover:border-[#CBD5E1]'
+                isSelected ? 'border-[#A98555] bg-[#F6F4EF]' : 'hover:border-[#D8CFC0]'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -519,21 +519,21 @@ export function ClientsPage({
                     <img
                       src={client.businessLogo}
                       alt={client.businessName}
-                      className="h-10 w-10 rounded-[8px] border border-[#E2E8F0] object-cover"
+                      className="h-10 w-10 rounded-[8px] border border-[#E9E3D9] object-cover"
                     />
                   ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#0F172A] text-xs font-bold text-[#3730A3]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#252525] text-xs font-bold text-[#A98555]">
                       {client.businessName.slice(0, 2).toUpperCase()}
                     </div>
                   )}
                   <div>
-                    <h3 className="text-sm font-bold text-[#0F172A]">{client.businessName}</h3>
-                    <p className="text-[11px] text-[#64748B]">
+                    <h3 className="text-sm font-bold text-[#252525]">{client.businessName}</h3>
+                    <p className="text-[11px] text-[#77736C]">
                       {client.industry} • {client.targetLocation}
                     </p>
                   </div>
                 </div>
-                <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-semibold text-[#0F172A]">
+                <span className="rounded bg-[#F5F0E7] px-2 py-0.5 text-[10px] font-semibold text-[#252525]">
                   {client.crmStage || client.status}
                 </span>
               </div>
@@ -542,15 +542,15 @@ export function ClientsPage({
                 {client.socialPlatforms.map((p) => (
                   <span
                     key={p}
-                    className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[10px] text-[#64748B]"
+                    className="rounded border border-[#E9E3D9] bg-white px-2 py-0.5 text-[10px] text-[#77736C]"
                   >
                     {p}
                   </span>
                 ))}
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-2.5 text-xs">
-                <span className="text-[#64748B]">
+              <div className="flex items-center justify-between border-t border-[#E9E3D9] pt-2.5 text-xs">
+                <span className="text-[#77736C]">
                   {postCount} posts • {client.assignedMemberIds.length} team
                   {client.monthlyRetainer ? ` • ₹${client.monthlyRetainer.toLocaleString()}/mo` : ''}
                 </span>
@@ -560,7 +560,7 @@ export function ClientsPage({
                       type="button"
                       onClick={() => openEditModal(client)}
                       title="Edit client"
-                      className="rounded p-1.5 text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                      className="rounded p-1.5 text-[#77736C] hover:bg-[#F6F4EF] hover:text-[#252525]"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                     </button>
@@ -570,7 +570,7 @@ export function ClientsPage({
                       type="button"
                       onClick={() => toggleArchiveClient(client.id)}
                       title={client.status === 'Active' ? 'Archive client' : 'Restore client'}
-                      className="rounded p-1.5 text-[#64748B] hover:bg-[#F8FAFC]"
+                      className="rounded p-1.5 text-[#77736C] hover:bg-[#F6F4EF]"
                     >
                       {client.status === 'Active' ? (
                         <Archive className="h-3.5 w-3.5" />
@@ -582,7 +582,7 @@ export function ClientsPage({
                   <button
                     type="button"
                     onClick={() => enterClientPortal(client.id)}
-                    className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px] text-[#3730A3]"
+                    className="lux-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px] text-[#A98555]"
                   >
                     <ExternalLink className="h-3 w-3" /> Client Portal
                   </button>
@@ -596,12 +596,12 @@ export function ClientsPage({
 
       {/* Selected Isolated Client Workspace Container (11 Sub-Sections) */}
       <div className="lux-card space-y-4 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9E3D9] pb-3.5">
           <div>
-            <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#3730A3]">
+            <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#A98555]">
               Isolated Client Workspace
             </div>
-            <h3 className="font-display text-base font-bold text-[#0F172A]">
+            <h3 className="font-display text-base font-bold text-[#252525]">
               {activeClient.businessName}
             </h3>
           </div>
@@ -632,8 +632,8 @@ export function ClientsPage({
                 onClick={() => setWsTab(id)}
                 className={`rounded-[6px] px-2.5 py-1 text-[11px] font-semibold ${
                   wsTab === id
-                    ? 'bg-[#EEF2FF] text-[#0F172A]'
-                    : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                    ? 'bg-[#F5F0E7] text-[#252525]'
+                    : 'text-[#77736C] hover:bg-[#F6F4EF] hover:text-[#252525]'
                 }`}
               >
                 {label}
@@ -644,8 +644,8 @@ export function ClientsPage({
 
         {wsTab === 'overview' && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3 text-xs">
-            <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1.5">
-              <div className="font-bold text-[#0F172A]">Business Information</div>
+            <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 space-y-1.5">
+              <div className="font-bold text-[#252525]">Business Information</div>
               <div><strong>Contact:</strong> {activeClient.contactPerson}</div>
               <div><strong>Email:</strong> {activeClient.email}</div>
               <div><strong>Phone:</strong> {activeClient.phoneNumber}</div>
@@ -653,15 +653,15 @@ export function ClientsPage({
               <div><strong>CRM Stage:</strong> {activeClient.crmStage || 'Active Retainer'}</div>
               <div><strong>Monthly Retainer (Sample):</strong> ₹{(activeClient.monthlyRetainer || 0).toLocaleString()}</div>
             </div>
-            <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1.5">
-              <div className="font-bold text-[#0F172A]">Marketing &amp; AI Memory</div>
+            <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 space-y-1.5">
+              <div className="font-bold text-[#252525]">Marketing &amp; AI Memory</div>
               <div><strong>Audience:</strong> {activeClient.targetAudience}</div>
               <div><strong>Products:</strong> {activeClient.products}</div>
               <div><strong>Goal:</strong> {activeClient.primaryMarketingGoal}</div>
               <div><strong>Competitors:</strong> {activeClient.competitors}</div>
             </div>
-            <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1.5">
-              <div className="font-bold text-[#0F172A]">Brand Guidelines</div>
+            <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 space-y-1.5">
+              <div className="font-bold text-[#252525]">Brand Guidelines</div>
               <div><strong>Tone:</strong> {activeClient.contentTone} ({activeClient.brandVoice})</div>
               <div><strong>Fonts:</strong> {activeClient.preferredFonts}</div>
               <div><strong>Avoid:</strong> {activeClient.wordsToAvoid || 'None'}</div>
@@ -674,28 +674,28 @@ export function ClientsPage({
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {cSocialAccounts.length === 0 ? (
-                <div className="col-span-3 rounded-[8px] border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-5 text-center text-xs text-[#64748B]">
+                <div className="col-span-3 rounded-[8px] border border-dashed border-[#E9E3D9] bg-[#F6F4EF] p-5 text-center text-xs text-[#77736C]">
                   No social media accounts added for {activeClient.businessName} yet.
                 </div>
               ) : (
                 cSocialAccounts.map((acc) => (
                   <div
                     key={acc.id}
-                    className="flex items-start justify-between rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs"
+                    className="flex items-start justify-between rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3.5 text-xs"
                   >
                     <div>
-                      <div className="font-bold text-[#0F172A]">
+                      <div className="font-bold text-[#252525]">
                         {acc.platform} • {acc.accountName}
                       </div>
-                      <div className="text-[#3730A3]">{acc.handle}</div>
-                      <div className="mt-1 text-[11px] text-[#64748B]">
+                      <div className="text-[#A98555]">{acc.handle}</div>
+                      <div className="mt-1 text-[11px] text-[#77736C]">
                         {acc.followersCount.toLocaleString()} followers •{' '}
                         <span
                           className={
                             acc.tokenExpired
-                              ? 'font-semibold text-[#B91C1C]'
+                              ? 'font-semibold text-[#A34B45]'
                               : acc.connectionMode === 'oauth_connected'
-                                ? 'font-semibold text-[#15803D]'
+                                ? 'font-semibold text-[#3D6B4F]'
                                 : ''
                           }
                         >
@@ -703,7 +703,7 @@ export function ClientsPage({
                         </span>
                       </div>
                       {acc.tokenExpiresAt && (
-                        <div className="mt-0.5 text-[10px] text-[#64748B]">
+                        <div className="mt-0.5 text-[10px] text-[#77736C]">
                           Expires: {acc.tokenExpiresAt.slice(0, 10)}
                         </div>
                       )}
@@ -713,14 +713,14 @@ export function ClientsPage({
                         <button
                           type="button"
                           onClick={() => void handleRefreshAccount(acc.id)}
-                          className="text-[11px] font-medium text-[#3730A3] hover:underline"
+                          className="text-[11px] font-medium text-[#A98555] hover:underline"
                         >
                           Verify / Refresh
                         </button>
                         <button
                           type="button"
                           onClick={() => void handleRemoveSocialAccount(acc.id)}
-                          className="text-[11px] text-[#B91C1C] hover:underline"
+                          className="text-[11px] text-[#A34B45] hover:underline"
                         >
                           Remove
                         </button>
@@ -734,7 +734,7 @@ export function ClientsPage({
             {currentUser.permissions.editClients && (
               <form
                 onSubmit={handleAddSocialAccount}
-                className="grid grid-cols-1 gap-2.5 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:grid-cols-5"
+                className="grid grid-cols-1 gap-2.5 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-4 sm:grid-cols-5"
               >
                 <select
                   value={saPlatform}
@@ -792,31 +792,31 @@ export function ClientsPage({
             )}
 
             {oauthReadiness.length > 0 && (
-              <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs">
-                <div className="mb-2 font-semibold text-[#0F172A]">
+              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3.5 text-xs">
+                <div className="mb-2 font-semibold text-[#252525]">
                   Official Social API OAuth Readiness &amp; Permissions
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {oauthReadiness.map((item) => (
                     <div
                       key={item.platform}
-                      className="rounded-[7px] border border-[#E2E8F0] bg-white p-2.5 text-[11px]"
+                      className="rounded-[7px] border border-[#E9E3D9] bg-white p-2.5 text-[11px]"
                     >
-                      <div className="flex items-center justify-between font-bold text-[#0F172A]">
+                      <div className="flex items-center justify-between font-bold text-[#252525]">
                         <span>{item.platform}</span>
                         <span
                           className={
-                            item.configured ? 'text-[#15803D]' : 'text-[#946825]'
+                            item.configured ? 'text-[#3D6B4F]' : 'text-[#946825]'
                           }
                         >
                           {item.configured ? 'Credentials Ready' : 'Pending Env Config'}
                         </span>
                       </div>
-                      <div className="mt-1 text-[#64748B]">
+                      <div className="mt-1 text-[#77736C]">
                         Env: {item.requiredEnvVars.join(', ')}
                       </div>
                       {item.publishingCapabilities && item.publishingCapabilities.length > 0 && (
-                        <div className="mt-1 text-[#64748B]">
+                        <div className="mt-1 text-[#77736C]">
                           Supports: {item.publishingCapabilities.join(', ')}
                         </div>
                       )}
@@ -831,7 +831,7 @@ export function ClientsPage({
         {wsTab === 'projects' && (
           <div className="space-y-3 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-[#64748B]">
+              <span className="text-[#77736C]">
                 {cProjects.length} project(s) and {cTasks.length} deliverable task(s) for{' '}
                 <strong>{activeClient.businessName}</strong>.
               </span>
@@ -847,15 +847,15 @@ export function ClientsPage({
               {cProjects.map((p) => {
                 const done = p.milestones.filter((m) => m.completed).length;
                 return (
-                  <div key={p.id} className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+                  <div key={p.id} className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3.5">
                     <div className="flex items-center justify-between">
-                      <strong className="text-[#0F172A]">{p.name}</strong>
-                      <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[10.5px] font-semibold">
+                      <strong className="text-[#252525]">{p.name}</strong>
+                      <span className="rounded bg-[#F5F0E7] px-2 py-0.5 text-[10.5px] font-semibold">
                         {p.status}
                       </span>
                     </div>
-                    <p className="mt-1 text-[#64748B]">{p.description}</p>
-                    <div className="mt-2 text-[11px] text-[#3730A3]">
+                    <p className="mt-1 text-[#77736C]">{p.description}</p>
+                    <div className="mt-2 text-[11px] text-[#A98555]">
                       Milestones {done}/{p.milestones.length} • Due {p.dueDate}
                     </div>
                   </div>
@@ -868,15 +868,15 @@ export function ClientsPage({
         {wsTab === 'invoices' && (
           <div className="space-y-3 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-[#64748B]">
+              <span className="text-[#77736C]">
                 Client Invoices (Sample Prototype Data) for <strong>{activeClient.businessName}</strong>
               </span>
-              <span className="rounded bg-[#EEF2FF] px-2.5 py-1 font-semibold text-[#0F172A]">
+              <span className="rounded bg-[#F5F0E7] px-2.5 py-1 font-semibold text-[#252525]">
                 Retainer: ₹{(activeClient.monthlyRetainer || 0).toLocaleString()}/mo
               </span>
             </div>
             {cInvoices.length === 0 ? (
-              <p className="text-[#64748B]">No sample invoices issued for this client yet.</p>
+              <p className="text-[#77736C]">No sample invoices issued for this client yet.</p>
             ) : (
               <div className="lux-table-wrap">
                 <table className="lux-table">
@@ -892,12 +892,12 @@ export function ClientsPage({
                   <tbody>
                     {cInvoices.map((inv) => (
                       <tr key={inv.id}>
-                        <td className="font-mono font-semibold text-[#0F172A]">{inv.invoiceNumber}</td>
+                        <td className="font-mono font-semibold text-[#252525]">{inv.invoiceNumber}</td>
                         <td>{inv.retainerLabel}</td>
-                        <td className="text-[#64748B]">{inv.dueDate}</td>
+                        <td className="text-[#77736C]">{inv.dueDate}</td>
                         <td className="font-semibold">₹{inv.totalAmount.toLocaleString()}</td>
                         <td>
-                          <span className="rounded bg-[#F1F5F9] px-2 py-0.5 text-[10.5px] font-semibold">
+                          <span className="rounded bg-[#EFECE5] px-2 py-0.5 text-[10.5px] font-semibold">
                             {inv.status}
                           </span>
                         </td>
@@ -913,7 +913,7 @@ export function ClientsPage({
         {(wsTab === 'calendar' || wsTab === 'posts' || wsTab === 'approvals') && (
           <div className="space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-[#64748B]">
+              <span className="text-[#77736C]">
                 Showing {cPosts.length} client-isolated post(s) for{' '}
                 <strong>{activeClient.businessName}</strong>
               </span>
@@ -943,15 +943,15 @@ export function ClientsPage({
                 <tbody>
                   {cPosts.map((p) => (
                     <tr key={p.id}>
-                      <td className="font-semibold text-[#0F172A]">{p.title}</td>
+                      <td className="font-semibold text-[#252525]">{p.title}</td>
                       <td className="text-xs">{p.platform}</td>
-                      <td className="text-xs text-[#64748B]">{p.contentType}</td>
+                      <td className="text-xs text-[#77736C]">{p.contentType}</td>
                       <td>
-                        <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[10.5px] font-semibold">
+                        <span className="rounded bg-[#F5F0E7] px-2 py-0.5 text-[10.5px] font-semibold">
                           {p.status}
                         </span>
                       </td>
-                      <td className="text-xs text-[#64748B]">{p.scheduledDate || 'Unscheduled'}</td>
+                      <td className="text-xs text-[#77736C]">{p.scheduledDate || 'Unscheduled'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -965,7 +965,7 @@ export function ClientsPage({
             <div className="flex items-center justify-between text-xs">
               <div>
                 <strong>Saved Client AI Assets ({cSavedAI.length})</strong> • Keywords:{' '}
-                <span className="text-[#3730A3]">{activeClient.primaryKeywords}</span>
+                <span className="text-[#A98555]">{activeClient.primaryKeywords}</span>
               </div>
               <button
                 type="button"
@@ -976,14 +976,14 @@ export function ClientsPage({
               </button>
             </div>
             {cSavedAI.length === 0 ? (
-              <p className="text-xs text-[#64748B]">No saved AI scripts or captions for this client yet.</p>
+              <p className="text-xs text-[#77736C]">No saved AI scripts or captions for this client yet.</p>
             ) : (
               cSavedAI.map((s) => (
-                <div key={s.id} className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
-                  <div className="font-semibold text-[#0F172A]">
+                <div key={s.id} className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs">
+                  <div className="font-semibold text-[#252525]">
                     {s.title} ({s.workflow} • {s.language})
                   </div>
-                  <p className="mt-1 whitespace-pre-line text-[#64748B]">{s.content}</p>
+                  <p className="mt-1 whitespace-pre-line text-[#77736C]">{s.content}</p>
                 </div>
               ))
             )}
@@ -993,12 +993,12 @@ export function ClientsPage({
         {wsTab === 'campaigns' && (
           <div className="space-y-2">
             {cCampaigns.map((c) => (
-              <div key={c.id} className="flex items-center justify-between rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
+              <div key={c.id} className="flex items-center justify-between rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs">
                 <div>
-                  <div className="font-semibold text-[#0F172A]">{c.name}</div>
-                  <div className="text-[#64748B]">{c.objective}</div>
+                  <div className="font-semibold text-[#252525]">{c.name}</div>
+                  <div className="text-[#77736C]">{c.objective}</div>
                 </div>
-                <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[11px] font-semibold">{c.status}</span>
+                <span className="rounded bg-[#F5F0E7] px-2 py-0.5 text-[11px] font-semibold">{c.status}</span>
               </div>
             ))}
           </div>
@@ -1007,9 +1007,9 @@ export function ClientsPage({
         {wsTab === 'media' && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {cMedia.map((m) => (
-              <div key={m.id} className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
-                <div className="font-semibold text-[#0F172A]">{m.name}</div>
-                <div className="mt-0.5 text-[11px] text-[#64748B]">
+              <div key={m.id} className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs">
+                <div className="font-semibold text-[#252525]">{m.name}</div>
+                <div className="mt-0.5 text-[11px] text-[#77736C]">
                   {m.folder} • {m.sizeLabel}
                 </div>
               </div>
@@ -1020,21 +1020,21 @@ export function ClientsPage({
         {(wsTab === 'analytics' || wsTab === 'reports') && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
-              <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="text-[#64748B]">Published (Sample)</div>
-                <div className="text-lg font-bold text-[#0F172A]">{cAnalytics.postsPublished}</div>
+              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="text-[#77736C]">Published (Sample)</div>
+                <div className="text-lg font-bold text-[#252525]">{cAnalytics.postsPublished}</div>
               </div>
-              <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="text-[#64748B]">Total Reach (Sample)</div>
-                <div className="text-lg font-bold text-[#0F172A]">{cAnalytics.totalReach.toLocaleString()}</div>
+              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="text-[#77736C]">Total Reach (Sample)</div>
+                <div className="text-lg font-bold text-[#252525]">{cAnalytics.totalReach.toLocaleString()}</div>
               </div>
-              <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="text-[#64748B]">Engagement (Sample)</div>
-                <div className="text-lg font-bold text-[#0F172A]">{cAnalytics.engagement.toLocaleString()}</div>
+              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="text-[#77736C]">Engagement (Sample)</div>
+                <div className="text-lg font-bold text-[#252525]">{cAnalytics.engagement.toLocaleString()}</div>
               </div>
-              <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="text-[#64748B]">Monthly Completion</div>
-                <div className="text-lg font-bold text-[#3730A3]">{cAnalytics.monthlyCompletionPct}%</div>
+              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3">
+                <div className="text-[#77736C]">Monthly Completion</div>
+                <div className="text-lg font-bold text-[#A98555]">{cAnalytics.monthlyCompletionPct}%</div>
               </div>
             </div>
             <button
@@ -1049,7 +1049,7 @@ export function ClientsPage({
 
         {wsTab === 'team' && (
           <div className="space-y-2.5">
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#77736C]">
               Assign agency team members to <strong>{activeClient.businessName}</strong> (Permanent Super Admin always retains oversight):
             </p>
             <div className="flex flex-wrap gap-2">
@@ -1068,8 +1068,8 @@ export function ClientsPage({
                     }}
                     className={`rounded-[7px] border px-3 py-1.5 text-xs ${
                       assigned
-                        ? 'border-[#3730A3] bg-[#EEF2FF] font-semibold text-[#0F172A]'
-                        : 'border-[#E2E8F0] bg-white text-[#64748B]'
+                        ? 'border-[#A98555] bg-[#F5F0E7] font-semibold text-[#252525]'
+                        : 'border-[#E9E3D9] bg-white text-[#77736C]'
                     }`}
                   >
                     {m.fullName} ({m.role})
@@ -1083,27 +1083,27 @@ export function ClientsPage({
 
       {/* Add / Edit Client Full Form Modal */}
       {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <form
             onSubmit={handleSaveClient}
             className="lux-card max-h-[92vh] w-full max-w-4xl space-y-5 overflow-y-auto p-6 shadow-xl"
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h3 className="font-display text-base font-bold text-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-3">
+              <h3 className="font-display text-base font-bold text-[#252525]">
                 {editingId ? 'Edit Client Business & Guidelines' : 'Add New Client Workspace'}
               </h3>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="text-[#64748B] hover:text-[#0F172A]"
+                className="text-[#77736C] hover:text-[#252525]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Section 1: Business Information */}
-            <div className="space-y-3 rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#3730A3]">
+            <div className="space-y-3 rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] p-4">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#A98555]">
                 1. Business Information
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1206,8 +1206,8 @@ export function ClientsPage({
             </div>
 
             {/* Section 2: Marketing Information */}
-            <div className="space-y-3 rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#3730A3]">
+            <div className="space-y-3 rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] p-4">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#A98555]">
                 2. Marketing Information (Powers Client AI Memory)
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1304,8 +1304,8 @@ export function ClientsPage({
                         }
                         className={`rounded-[6px] border px-2.5 py-1 text-xs ${
                           active
-                            ? 'border-[#3730A3] bg-[#EEF2FF] font-semibold text-[#0F172A]'
-                            : 'border-[#E2E8F0] bg-white text-[#64748B]'
+                            ? 'border-[#A98555] bg-[#F5F0E7] font-semibold text-[#252525]'
+                            : 'border-[#E9E3D9] bg-white text-[#77736C]'
                         }`}
                       >
                         {ch}
@@ -1317,8 +1317,8 @@ export function ClientsPage({
             </div>
 
             {/* Section 3: Brand Guidelines */}
-            <div className="space-y-3 rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#3730A3]">
+            <div className="space-y-3 rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] p-4">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#A98555]">
                 3. Brand Guidelines
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

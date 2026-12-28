@@ -131,16 +131,16 @@ export function AnalyticsPage({
   return (
     <div className="space-y-6">
       {data && (
-        <div className="lux-card flex items-start justify-between gap-3 border-[#B45309]/35 bg-[#FDF9F2] p-4 text-xs text-[#0F172A]">
+        <div className="lux-card flex items-start justify-between gap-3 border-[#9E6E2E]/35 bg-[#FDF9F2] p-4 text-xs text-[#252525]">
           <div className="flex items-start gap-2.5">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#3730A3]" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#A98555]" />
             <div>
               <span className="font-semibold">
                 {data.isSampleData
                   ? 'Sample / Demo Analytics Dataset Active'
                   : 'No External Analytics Synced'}
               </span>
-              <p className="mt-0.5 text-[#64748B]">{data.dataNotice}</p>
+              <p className="mt-0.5 text-[#77736C]">{data.dataNotice}</p>
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -149,7 +149,7 @@ export function AnalyticsPage({
               onClick={exportCsv}
               className="lux-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
             >
-              <Download className="h-3.5 w-3.5 text-[#3730A3]" /> CSV
+              <Download className="h-3.5 w-3.5 text-[#A98555]" /> CSV
             </button>
             <button
               type="button"
@@ -179,8 +179,8 @@ export function AnalyticsPage({
               onClick={() => setRange(key)}
               className={`rounded-[9px] px-3 py-1.5 text-xs font-semibold transition ${
                 range === key
-                  ? 'bg-[#3730A3] text-white'
-                  : 'bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#A98555] text-white'
+                  : 'bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
               }`}
             >
               {label}
@@ -192,7 +192,7 @@ export function AnalyticsPage({
           {range === 'custom' && (
             <>
               <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className="lux-input px-3 py-1.5 text-xs" />
-              <span className="text-xs text-[#64748B]">to</span>
+              <span className="text-xs text-[#77736C]">to</span>
               <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className="lux-input px-3 py-1.5 text-xs" />
             </>
           )}
@@ -237,14 +237,14 @@ export function AnalyticsPage({
               return (
                 <div key={m.label} className="lux-card p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-medium text-[#64748B]">{m.label}</span>
-                    <Icon className="h-3.5 w-3.5 text-[#3730A3]" />
+                    <span className="text-[11px] font-medium text-[#77736C]">{m.label}</span>
+                    <Icon className="h-3.5 w-3.5 text-[#A98555]" />
                   </div>
-                  <div className="mt-2 font-display text-xl font-bold tracking-tight text-[#0F172A]">
+                  <div className="mt-2 font-display text-xl font-bold tracking-tight text-[#252525]">
                     {m.val}
                   </div>
                   {data.isSampleData && (
-                    <span className="mt-1 inline-block text-[10px] text-[#64748B]">Sample metric</span>
+                    <span className="mt-1 inline-block text-[10px] text-[#77736C]">Sample metric</span>
                   )}
                 </div>
               );
@@ -255,21 +255,21 @@ export function AnalyticsPage({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="lux-card p-6">
               <div className="mb-4">
-                <h3 className="text-sm font-semibold text-[#0F172A]">
+                <h3 className="text-sm font-semibold text-[#252525]">
                   Audience Reach &amp; Impressions {data.isSampleData ? '(Sample)' : ''}
                 </h3>
-                <p className="mt-0.5 text-xs text-[#64748B]">Daily reach vs total impressions</p>
+                <p className="mt-0.5 text-xs text-[#77736C]">Daily reach vs total impressions</p>
               </div>
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={data.series} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                    <XAxis dataKey="date" axisLine={false} tickLine={false} tickFormatter={(v) => String(v).slice(5)} tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '10px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
-                    <Legend wrapperStyle={{ fontSize: '12px', color: '#64748B' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" vertical={false} />
+                    <XAxis dataKey="date" axisLine={false} tickLine={false} tickFormatter={(v) => String(v).slice(5)} tick={{ fontSize: 11, fill: '#77736C' }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#77736C' }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '10px', border: '1px solid #E9E3D9', fontSize: '12px' }} />
+                    <Legend wrapperStyle={{ fontSize: '12px', color: '#77736C' }} />
                     <Area type="monotone" dataKey="impressions" name="Impressions" stroke="#89867F" strokeWidth={1.75} fill="#89867F" fillOpacity={0.12} />
-                    <Area type="monotone" dataKey="reach" name="Reach" stroke="#3730A3" strokeWidth={2} fill="#3730A3" fillOpacity={0.18} />
+                    <Area type="monotone" dataKey="reach" name="Reach" stroke="#A98555" strokeWidth={2} fill="#A98555" fillOpacity={0.18} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -277,22 +277,22 @@ export function AnalyticsPage({
 
             <div className="lux-card p-6">
               <div className="mb-4">
-                <h3 className="text-sm font-semibold text-[#0F172A]">
+                <h3 className="text-sm font-semibold text-[#252525]">
                   Platform-wise Performance {data.isSampleData ? '(Sample)' : ''}
                 </h3>
-                <p className="mt-0.5 text-xs text-[#64748B]">Reach, likes, and video views per network</p>
+                <p className="mt-0.5 text-xs text-[#77736C]">Reach, likes, and video views per network</p>
               </div>
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.platformBreakdown} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                    <XAxis dataKey="platform" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <Tooltip cursor={{ fill: '#F8FAFC' }} contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '10px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
-                    <Legend wrapperStyle={{ fontSize: '12px', color: '#64748B' }} />
-                    <Bar dataKey="reach" name="Reach" fill="#3730A3" barSize={16} radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="videoViews" name="Video Views" fill="#3730A3" barSize={16} radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="likes" name="Likes" fill="#15803D" barSize={16} radius={[6, 6, 0, 0]} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" vertical={false} />
+                    <XAxis dataKey="platform" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#77736C' }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#77736C' }} />
+                    <Tooltip cursor={{ fill: '#F6F4EF' }} contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '10px', border: '1px solid #E9E3D9', fontSize: '12px' }} />
+                    <Legend wrapperStyle={{ fontSize: '12px', color: '#77736C' }} />
+                    <Bar dataKey="reach" name="Reach" fill="#A98555" barSize={16} radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="videoViews" name="Video Views" fill="#A98555" barSize={16} radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="likes" name="Likes" fill="#3D6B4F" barSize={16} radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -301,13 +301,13 @@ export function AnalyticsPage({
 
           {/* Platform Metrics Breakdown Table */}
           <div className="lux-card p-6">
-            <h3 className="mb-4 text-sm font-semibold text-[#0F172A]">
+            <h3 className="mb-4 text-sm font-semibold text-[#252525]">
               Platform-Specific Metric Matrix {data.isSampleData ? '(Sample)' : ''}
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] text-[11px] uppercase text-[#64748B]">
+                  <tr className="border-b border-[#E9E3D9] text-[11px] uppercase text-[#77736C]">
                     <th className="py-2 pr-3">Platform</th>
                     <th className="py-2 pr-3 text-right">Reach</th>
                     <th className="py-2 pr-3 text-right">Impressions</th>
@@ -318,10 +318,10 @@ export function AnalyticsPage({
                     <th className="py-2 text-right">Watch Time (m)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0]">
+                <tbody className="divide-y divide-[#E9E3D9]">
                   {data.platformBreakdown.map((row) => (
-                    <tr key={row.platform} className="hover:bg-[#F8FAFC]">
-                      <td className="py-2.5 pr-3 font-semibold text-[#0F172A]">{row.platform}</td>
+                    <tr key={row.platform} className="hover:bg-[#F6F4EF]">
+                      <td className="py-2.5 pr-3 font-semibold text-[#252525]">{row.platform}</td>
                       <td className="py-2.5 pr-3 text-right">{row.reach.toLocaleString()}</td>
                       <td className="py-2.5 pr-3 text-right">{row.impressions.toLocaleString()}</td>
                       <td className="py-2.5 pr-3 text-right">{row.likes.toLocaleString()}</td>
@@ -339,13 +339,13 @@ export function AnalyticsPage({
           {/* Top & Category Posts */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="lux-card p-6 lg:col-span-2">
-              <h3 className="mb-4 text-sm font-semibold text-[#0F172A]">
+              <h3 className="mb-4 text-sm font-semibold text-[#252525]">
                 Top Workspace Posts {data.isSampleData ? '(Sample Benchmarks)' : ''}
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E2E8F0] text-[11px] uppercase text-[#64748B]">
+                    <tr className="border-b border-[#E9E3D9] text-[11px] uppercase text-[#77736C]">
                       <th className="py-2 pr-3">Post</th>
                       <th className="py-2 pr-3">Platform</th>
                       <th className="py-2 pr-3">Status</th>
@@ -353,12 +353,12 @@ export function AnalyticsPage({
                       <th className="py-2 text-right">Eng. Rate</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]">
+                  <tbody className="divide-y divide-[#E9E3D9]">
                     {data.topPosts.map((p) => {
                       const st = STATUS_META[p.status] || STATUS_META.Draft;
                       return (
                         <tr key={p.id}>
-                          <td className="py-2.5 pr-3 font-semibold text-[#0F172A]">{p.title}</td>
+                          <td className="py-2.5 pr-3 font-semibold text-[#252525]">{p.title}</td>
                           <td className="py-2.5 pr-3">
                             <div className="flex items-center gap-1.5">
                               <PlatformIcon platform={p.platform} size="sm" /> {p.platform}
@@ -370,7 +370,7 @@ export function AnalyticsPage({
                             </span>
                           </td>
                           <td className="py-2.5 text-right font-semibold">{p.sampleReach.toLocaleString()}</td>
-                          <td className="py-2.5 text-right font-semibold text-[#15803D]">{p.sampleEngagementRate}%</td>
+                          <td className="py-2.5 text-right font-semibold text-[#3D6B4F]">{p.sampleEngagementRate}%</td>
                         </tr>
                       );
                     })}
@@ -380,12 +380,12 @@ export function AnalyticsPage({
             </div>
 
             <div className="lux-card p-6">
-              <h3 className="mb-4 text-sm font-semibold text-[#0F172A]">Content Category Mix</h3>
+              <h3 className="mb-4 text-sm font-semibold text-[#252525]">Content Category Mix</h3>
               <div className="space-y-2.5">
                 {data.categoryPerformance.map((c) => (
-                  <div key={c.category} className="flex items-center justify-between rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs">
-                    <span className="font-medium text-[#0F172A]">{c.category}</span>
-                    <span className="font-semibold text-[#3730A3]">{c.postCount} posts</span>
+                  <div key={c.category} className="flex items-center justify-between rounded-[9px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs">
+                    <span className="font-medium text-[#252525]">{c.category}</span>
+                    <span className="font-semibold text-[#A98555]">{c.postCount} posts</span>
                   </div>
                 ))}
               </div>

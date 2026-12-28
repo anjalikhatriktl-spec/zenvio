@@ -190,14 +190,14 @@ export function CustomerSupportPage({
     <div className="space-y-6">
       <div className="lux-card flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#F1F5F9]/70 text-[#3730A3]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#EFECE5]/70 text-[#A98555]">
             <LifeBuoy className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="font-display text-base font-bold text-[#0F172A]">
+            <h2 className="font-display text-base font-bold text-[#252525]">
               Customer Support &amp; Assistance Center
             </h2>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#77736C]">
               Submit tickets, track issue resolution, and manage temporary diagnostic support access.
             </p>
           </div>
@@ -215,8 +215,8 @@ export function CustomerSupportPage({
       {accessRequests.length > 0 && (
         <div className="lux-card p-5">
           <div className="mb-3 flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#3730A3]" />
-            <h3 className="text-sm font-semibold text-[#0F172A]">
+            <ShieldCheck className="h-4 w-4 text-[#A98555]" />
+            <h3 className="text-sm font-semibold text-[#252525]">
               Support Diagnostic Access Requests
             </h3>
           </div>
@@ -224,16 +224,16 @@ export function CustomerSupportPage({
             {accessRequests.map((req) => (
               <div
                 key={req.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-4 py-3 text-xs"
               >
                 <div>
-                  <div className="font-semibold text-[#0F172A]">
+                  <div className="font-semibold text-[#252525]">
                     {req.requested_by_name} • {req.duration_minutes} minutes
                   </div>
-                  <div className="mt-0.5 text-[#64748B]">Reason: {req.reason}</div>
+                  <div className="mt-0.5 text-[#77736C]">Reason: {req.reason}</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded bg-[#F1F5F9]/70 px-2 py-0.5 text-[11px] font-semibold text-[#0F172A]">
+                  <span className="rounded bg-[#EFECE5]/70 px-2 py-0.5 text-[11px] font-semibold text-[#252525]">
                     {req.status.replace('_', ' ')}
                   </span>
                   {req.status === 'pending_customer' && (
@@ -258,7 +258,7 @@ export function CustomerSupportPage({
                     <button
                       type="button"
                       onClick={() => handleAccessDecision(req.id, false)}
-                      className="rounded-[8px] border border-[#B91C1C]/50 px-3 py-1.5 text-[11px] font-semibold text-[#B91C1C]"
+                      className="rounded-[8px] border border-[#A34B45]/50 px-3 py-1.5 text-[11px] font-semibold text-[#A34B45]"
                     >
                       Revoke Access
                     </button>
@@ -272,10 +272,10 @@ export function CustomerSupportPage({
 
       {newOpen && (
         <form onSubmit={handleCreateTicket} className="lux-card space-y-4 p-6">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">Create Support Ticket</h3>
+          <h3 className="font-display text-sm font-bold text-[#252525]">Create Support Ticket</h3>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="md:col-span-2">
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Subject</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Subject</label>
               <input
                 type="text"
                 required
@@ -286,7 +286,7 @@ export function CustomerSupportPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Category</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Category</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
@@ -306,7 +306,7 @@ export function CustomerSupportPage({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="md:col-span-2">
-              <label className="mb-1 block text-xs font-medium text-[#0F172A]">Description</label>
+              <label className="mb-1 block text-xs font-medium text-[#252525]">Description</label>
               <textarea
                 rows={4}
                 required
@@ -318,7 +318,7 @@ export function CustomerSupportPage({
             </div>
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#0F172A]">Priority</label>
+                <label className="mb-1 block text-xs font-medium text-[#252525]">Priority</label>
                 <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as typeof priority)}
@@ -331,7 +331,7 @@ export function CustomerSupportPage({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#0F172A]">
+                <label className="mb-1 block text-xs font-medium text-[#252525]">
                   Attachment (Optional)
                 </label>
                 <label className="lux-btn-secondary flex cursor-pointer items-center justify-center gap-1.5 px-3 py-2 text-xs">
@@ -361,13 +361,13 @@ export function CustomerSupportPage({
       {/* Tickets Master-Detail Layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lux-card p-4 lg:col-span-5">
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#77736C]">
             Your Tickets ({tickets.length})
           </h3>
           {loading && tickets.length === 0 ? (
-            <div className="h-32 animate-pulse rounded bg-[#F8FAFC]" />
+            <div className="h-32 animate-pulse rounded bg-[#F6F4EF]" />
           ) : tickets.length === 0 ? (
-            <div className="rounded-[8px] border border-dashed border-[#E2E8F0] p-6 text-center text-xs text-[#64748B]">
+            <div className="rounded-[8px] border border-dashed border-[#E9E3D9] p-6 text-center text-xs text-[#77736C]">
               No support tickets yet. Click &ldquo;New Support Ticket&rdquo; if you need help.
             </div>
           ) : (
@@ -381,17 +381,17 @@ export function CustomerSupportPage({
                     onClick={() => selectTicket(t)}
                     className={`w-full rounded-[8px] border p-3 text-left transition ${
                       active
-                        ? 'border-[#3730A3] bg-[#F8FAFC]'
-                        : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]'
+                        ? 'border-[#A98555] bg-[#F6F4EF]'
+                        : 'border-[#E9E3D9] bg-white hover:bg-[#F6F4EF]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#0F172A]">{t.subject}</span>
-                      <span className="shrink-0 rounded bg-[#F1F5F9]/70 px-2 py-0.5 text-[10px] font-semibold text-[#0F172A]">
+                      <span className="text-xs font-semibold text-[#252525]">{t.subject}</span>
+                      <span className="shrink-0 rounded bg-[#EFECE5]/70 px-2 py-0.5 text-[10px] font-semibold text-[#252525]">
                         {t.status}
                       </span>
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#64748B]">
+                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#77736C]">
                       <span>{t.category}</span>
                       <span>Priority: {t.priority}</span>
                     </div>
@@ -404,21 +404,21 @@ export function CustomerSupportPage({
 
         <div className="lux-card flex flex-col p-5 lg:col-span-7">
           {!selectedTicket ? (
-            <div className="flex flex-1 items-center justify-center py-12 text-xs text-[#64748B]">
+            <div className="flex flex-1 items-center justify-center py-12 text-xs text-[#77736C]">
               Select a support ticket to view conversation history.
             </div>
           ) : (
             <div className="flex flex-1 flex-col space-y-4">
-              <div className="border-b border-[#E2E8F0] pb-3">
+              <div className="border-b border-[#E9E3D9] pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                  <h3 className="font-display text-sm font-bold text-[#252525]">
                     {selectedTicket.subject}
                   </h3>
-                  <span className="rounded-full bg-[#3730A3]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#312E81]">
+                  <span className="rounded-full bg-[#A98555]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#8F6D40]">
                     {selectedTicket.status}
                   </span>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-[#64748B]">
+                <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-[#77736C]">
                   <span>Category: {selectedTicket.category}</span>
                   <span>•</span>
                   <span>Priority: {selectedTicket.priority}</span>
@@ -432,7 +432,7 @@ export function CustomerSupportPage({
               </div>
 
               {selectedTicket.resolution_summary && (
-                <div className="rounded-[8px] border border-[#15803D]/35 bg-[#15803D]/10 p-3 text-xs text-[#3F5C47]">
+                <div className="rounded-[8px] border border-[#3D6B4F]/35 bg-[#3D6B4F]/10 p-3 text-xs text-[#3F5C47]">
                   <strong>Resolution Summary:</strong> {selectedTicket.resolution_summary}
                 </div>
               )}
@@ -443,24 +443,24 @@ export function CustomerSupportPage({
                     key={m.id}
                     className={`rounded-[9px] border p-3 text-xs ${
                       m.sender_type === 'admin'
-                        ? 'border-[#3730A3]/35 bg-[#F8FAFC]'
-                        : 'border-[#E2E8F0] bg-white'
+                        ? 'border-[#A98555]/35 bg-[#F6F4EF]'
+                        : 'border-[#E9E3D9] bg-white'
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-semibold text-[#0F172A]">
+                      <span className="font-semibold text-[#252525]">
                         {m.sender_name}{' '}
                         {m.sender_type === 'admin' && (
-                          <span className="ml-1 rounded bg-[#3730A3] px-1.5 py-0.5 text-[9px] text-white">
+                          <span className="ml-1 rounded bg-[#A98555] px-1.5 py-0.5 text-[9px] text-white">
                             Support Team
                           </span>
                         )}
                       </span>
-                      <span className="flex items-center gap-1 text-[#64748B]">
+                      <span className="flex items-center gap-1 text-[#77736C]">
                         <Clock className="h-3 w-3" /> {m.created_at}
                       </span>
                     </div>
-                    <p className="mt-1.5 whitespace-pre-line leading-relaxed text-[#0F172A]">
+                    <p className="mt-1.5 whitespace-pre-line leading-relaxed text-[#252525]">
                       {m.body}
                     </p>
                     {m.attachment_url && (
@@ -468,7 +468,7 @@ export function CustomerSupportPage({
                         href={m.attachment_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#3730A3] hover:underline"
+                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#A98555] hover:underline"
                       >
                         <Paperclip className="h-3 w-3" /> {m.attachment_name || 'Attachment'}
                       </a>
@@ -477,7 +477,7 @@ export function CustomerSupportPage({
                 ))}
               </div>
 
-              <form onSubmit={handleReply} className="flex gap-2 border-t border-[#E2E8F0] pt-3">
+              <form onSubmit={handleReply} className="flex gap-2 border-t border-[#E9E3D9] pt-3">
                 <input
                   type="text"
                   value={replyBody}

@@ -76,12 +76,12 @@ export function AdminSubscriptionsView({ notify }: { notify: NotifyFn }) {
     <div className="space-y-5">
       <div className="lux-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex items-center gap-2">
-          <CreditCard className="h-4 w-4 text-[#3730A3]" />
+          <CreditCard className="h-4 w-4 text-[#A98555]" />
           <div>
-            <h2 className="font-display text-sm font-bold text-[#0F172A]">
+            <h2 className="font-display text-sm font-bold text-[#252525]">
               Subscription &amp; Entitlement Administration
             </h2>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-[#77736C]">
               Plan changes update workspace quotas and entitlements only; no real payment gateway charge is executed.
             </p>
           </div>
@@ -92,11 +92,11 @@ export function AdminSubscriptionsView({ notify }: { notify: NotifyFn }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {Object.entries(data.plans).map(([name, spec]) => (
           <div key={name} className="lux-card p-3.5 text-xs">
-            <div className="font-bold text-[#0F172A]">{name}</div>
-            <div className="mt-0.5 font-display text-base font-bold text-[#3730A3]">
+            <div className="font-bold text-[#252525]">{name}</div>
+            <div className="mt-0.5 font-display text-base font-bold text-[#A98555]">
               {spec.priceLabel}
             </div>
-            <div className="mt-1.5 text-[11px] text-[#64748B]">
+            <div className="mt-1.5 text-[11px] text-[#77736C]">
               {spec.seats} seats • {spec.accounts} channels • {spec.aiCredits} AI/mo
             </div>
           </div>
@@ -118,15 +118,15 @@ export function AdminSubscriptionsView({ notify }: { notify: NotifyFn }) {
           <tbody>
             {data.subscriptions.map((sub) => (
               <tr key={String(sub.id)}>
-                <td className="font-semibold text-[#0F172A]">{String(sub.workspace_name)}</td>
-                <td className="text-xs text-[#64748B]">{String(sub.owner_email)}</td>
+                <td className="font-semibold text-[#252525]">{String(sub.workspace_name)}</td>
+                <td className="text-xs text-[#77736C]">{String(sub.owner_email)}</td>
                 <td>
-                  <span className="rounded bg-[#F1F5F9]/70 px-2 py-0.5 text-xs font-semibold text-[#0F172A]">
+                  <span className="rounded bg-[#EFECE5]/70 px-2 py-0.5 text-xs font-semibold text-[#252525]">
                     {String(sub.plan_name)}
                   </span>
                 </td>
-                <td className="text-xs capitalize text-[#0F172A]">{String(sub.status)}</td>
-                <td className="text-[11px] text-[#64748B]">
+                <td className="text-xs capitalize text-[#252525]">{String(sub.status)}</td>
+                <td className="text-[11px] text-[#77736C]">
                   {String(sub.seats_limit)} seats / {String(sub.accounts_limit)} channels /{' '}
                   {String(sub.ai_credits_limit)} AI
                 </td>
@@ -151,17 +151,17 @@ export function AdminSubscriptionsView({ notify }: { notify: NotifyFn }) {
       </div>
 
       <div className="lux-card p-5">
-        <h3 className="mb-3 text-sm font-semibold text-[#0F172A]">Subscription Audit Ledger</h3>
+        <h3 className="mb-3 text-sm font-semibold text-[#252525]">Subscription Audit Ledger</h3>
         <div className="space-y-1.5">
           {data.history.slice(0, 8).map((ev) => (
             <div
               key={ev.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-[7px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs"
             >
               <span>
                 <strong>{ev.workspace_name}</strong> — {ev.event_type} ({ev.plan_name})
               </span>
-              <span className="text-[11px] text-[#64748B]">
+              <span className="text-[11px] text-[#77736C]">
                 {ev.actor} • {ev.created_at}
               </span>
             </div>
@@ -170,9 +170,9 @@ export function AdminSubscriptionsView({ notify }: { notify: NotifyFn }) {
       </div>
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <form onSubmit={saveSubscription} className="lux-card w-full max-w-md space-y-4 p-6">
-            <h3 className="font-display text-sm font-bold text-[#0F172A]">
+            <h3 className="font-display text-sm font-bold text-[#252525]">
               Edit Subscription: {String(editing.workspace_name)}
             </h3>
             <div>
@@ -290,8 +290,8 @@ export function AdminTeamView({ notify }: { notify: NotifyFn }) {
     <div className="space-y-5">
       <form onSubmit={createAdmin} className="lux-card space-y-4 p-5">
         <div className="flex items-center gap-2">
-          <UserPlus className="h-4 w-4 text-[#3730A3]" />
-          <h2 className="font-display text-sm font-bold text-[#0F172A]">
+          <UserPlus className="h-4 w-4 text-[#A98555]" />
+          <h2 className="font-display text-sm font-bold text-[#252525]">
             Add Internal Administrator
           </h2>
         </div>
@@ -353,8 +353,8 @@ export function AdminTeamView({ notify }: { notify: NotifyFn }) {
             {admins.map((a) => (
               <tr key={a.id}>
                 <td>
-                  <div className="font-semibold text-[#0F172A]">{a.full_name}</div>
-                  <div className="text-[11px] text-[#64748B]">{a.email}</div>
+                  <div className="font-semibold text-[#252525]">{a.full_name}</div>
+                  <div className="text-[11px] text-[#77736C]">{a.email}</div>
                 </td>
                 <td>
                   <select
@@ -373,14 +373,14 @@ export function AdminTeamView({ notify }: { notify: NotifyFn }) {
                   <span
                     className={`rounded px-2 py-0.5 text-[10.5px] font-semibold ${
                       a.status === 'suspended'
-                        ? 'bg-[#B91C1C]/15 text-[#B91C1C]'
-                        : 'bg-[#15803D]/15 text-[#15803D]'
+                        ? 'bg-[#A34B45]/15 text-[#A34B45]'
+                        : 'bg-[#3D6B4F]/15 text-[#3D6B4F]'
                     }`}
                   >
                     {a.status}
                   </span>
                 </td>
-                <td className="text-xs text-[#64748B]">{a.last_login_at || 'Never'}</td>
+                <td className="text-xs text-[#77736C]">{a.last_login_at || 'Never'}</td>
                 <td className="text-right">
                   <button
                     type="button"
@@ -403,20 +403,20 @@ export function AdminTeamView({ notify }: { notify: NotifyFn }) {
       {/* Role Permissions Reference */}
       <div className="lux-card p-5">
         <div className="mb-3 flex items-center gap-2">
-          <Shield className="h-4 w-4 text-[#3730A3]" />
-          <h3 className="text-sm font-semibold text-[#0F172A]">Internal Role Permission Matrix</h3>
+          <Shield className="h-4 w-4 text-[#A98555]" />
+          <h3 className="text-sm font-semibold text-[#252525]">Internal Role Permission Matrix</h3>
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           {Object.entries(matrix).map(([rName, perms]) => (
-            <div key={rName} className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
-              <div className="font-bold text-[#0F172A]">{rName}</div>
+            <div key={rName} className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs">
+              <div className="font-bold text-[#252525]">{rName}</div>
               <div className="mt-2 flex flex-wrap gap-1">
                 {Object.entries(perms)
                   .filter(([, allowed]) => allowed)
                   .map(([p]) => (
                     <span
                       key={p}
-                      className="rounded bg-[#F1F5F9]/80 px-1.5 py-0.5 text-[10px] font-medium text-[#0F172A]"
+                      className="rounded bg-[#EFECE5]/80 px-1.5 py-0.5 text-[10px] font-medium text-[#252525]"
                     >
                       {p}
                     </span>
@@ -466,8 +466,8 @@ export function AdminPlatformAnalyticsView({ notify }: { notify: NotifyFn }) {
     <div className="space-y-5">
       <div className="lux-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-[#3730A3]" />
-          <h2 className="font-display text-sm font-bold text-[#0F172A]">
+          <BarChart3 className="h-4 w-4 text-[#A98555]" />
+          <h2 className="font-display text-sm font-bold text-[#252525]">
             Platform Usage Analytics
           </h2>
         </div>
@@ -478,7 +478,7 @@ export function AdminPlatformAnalyticsView({ notify }: { notify: NotifyFn }) {
               type="button"
               onClick={() => setDays(d)}
               className={`rounded-[7px] px-3 py-1.5 text-xs font-semibold ${
-                days === d ? 'bg-[#3730A3] text-white' : 'bg-[#F8FAFC] text-[#64748B]'
+                days === d ? 'bg-[#A98555] text-white' : 'bg-[#F6F4EF] text-[#77736C]'
               }`}
             >
               Last {d}d
@@ -497,8 +497,8 @@ export function AdminPlatformAnalyticsView({ notify }: { notify: NotifyFn }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {items.map(([label, val]) => (
           <div key={String(label)} className="lux-card p-3.5">
-            <div className="text-[11px] text-[#64748B]">{label}</div>
-            <div className="tabular-nums font-display mt-1 text-lg font-bold text-[#0F172A]">
+            <div className="text-[11px] text-[#77736C]">{label}</div>
+            <div className="tabular-nums font-display mt-1 text-lg font-bold text-[#252525]">
               {val}
             </div>
           </div>
@@ -506,18 +506,18 @@ export function AdminPlatformAnalyticsView({ notify }: { notify: NotifyFn }) {
       </div>
 
       <div className="lux-card p-5">
-        <h3 className="mb-3 text-sm font-semibold text-[#0F172A]">
+        <h3 className="mb-3 text-sm font-semibold text-[#252525]">
           Daily Post Creation vs AI Generation Volume
         </h3>
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data.activitySeries} margin={{ top: 5, right: 10, left: -18, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" vertical={false} />
+              <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#77736C' }} axisLine={false} tickLine={false} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#77736C' }} axisLine={false} tickLine={false} />
               <Tooltip />
-              <Area type="monotone" dataKey="posts" name="Posts Created" stroke="#3730A3" fill="#3730A3" fillOpacity={0.14} strokeWidth={2} />
-              <Area type="monotone" dataKey="aiGenerations" name="AI Generations" stroke="#3730A3" fill="#3730A3" fillOpacity={0.12} strokeWidth={2} />
+              <Area type="monotone" dataKey="posts" name="Posts Created" stroke="#A98555" fill="#A98555" fillOpacity={0.14} strokeWidth={2} />
+              <Area type="monotone" dataKey="aiGenerations" name="AI Generations" stroke="#A98555" fill="#A98555" fillOpacity={0.12} strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -547,12 +547,12 @@ export function AdminIntegrationsView({ notify }: { notify: NotifyFn }) {
     <div className="space-y-5">
       <div className="lux-card flex items-center justify-between p-4">
         <div className="flex items-center gap-2">
-          <Plug className="h-4 w-4 text-[#3730A3]" />
+          <Plug className="h-4 w-4 text-[#A98555]" />
           <div>
-            <h2 className="font-display text-sm font-bold text-[#0F172A]">
+            <h2 className="font-display text-sm font-bold text-[#252525]">
               API &amp; Integration Monitoring Center
             </h2>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-[#77736C]">
               Configuration and telemetry status across AI &amp; social connectors. Secret API keys and OAuth tokens are never displayed.
             </p>
           </div>
@@ -576,24 +576,24 @@ export function AdminIntegrationsView({ notify }: { notify: NotifyFn }) {
           <tbody>
             {data.integrations.map((i) => (
               <tr key={String(i.provider)}>
-                <td className="font-semibold text-[#0F172A]">{String(i.provider)}</td>
+                <td className="font-semibold text-[#252525]">{String(i.provider)}</td>
                 <td>
                   <span
                     className={`rounded px-2 py-0.5 text-[10.5px] font-semibold ${
                       i.configured
-                        ? 'bg-[#15803D]/15 text-[#15803D]'
-                        : 'bg-[#F1F5F9]/80 text-[#64748B]'
+                        ? 'bg-[#3D6B4F]/15 text-[#3D6B4F]'
+                        : 'bg-[#EFECE5]/80 text-[#77736C]'
                     }`}
                   >
                     {String(i.connectionStatus)}
                   </span>
                 </td>
-                <td className="text-xs font-medium text-[#0F172A]">{String(i.apiResponseStatus)}</td>
+                <td className="text-xs font-medium text-[#252525]">{String(i.apiResponseStatus)}</td>
                 <td className="tabular-nums text-xs">{String(i.requests)}</td>
-                <td className="tabular-nums text-xs text-[#B91C1C]">{String(i.errors)}</td>
-                <td className="tabular-nums text-xs text-[#64748B]">{String(i.avgLatencyMs)} ms</td>
+                <td className="tabular-nums text-xs text-[#A34B45]">{String(i.errors)}</td>
+                <td className="tabular-nums text-xs text-[#77736C]">{String(i.avgLatencyMs)} ms</td>
                 <td className="text-xs">{String(i.rateLimitWarning)}</td>
-                <td className="text-[11px] text-[#64748B]">{String(i.lastSync)}</td>
+                <td className="text-[11px] text-[#77736C]">{String(i.lastSync)}</td>
               </tr>
             ))}
           </tbody>
@@ -601,23 +601,23 @@ export function AdminIntegrationsView({ notify }: { notify: NotifyFn }) {
       </div>
 
       <div className="lux-card p-5">
-        <h3 className="mb-3 text-sm font-semibold text-[#0F172A]">
+        <h3 className="mb-3 text-sm font-semibold text-[#252525]">
           Recent API Error Logs ({data.errorLogs.length})
         </h3>
         {data.errorLogs.length === 0 ? (
-          <p className="text-xs text-[#15803D]">No recent integration errors logged.</p>
+          <p className="text-xs text-[#3D6B4F]">No recent integration errors logged.</p>
         ) : (
           <div className="space-y-1.5">
             {data.errorLogs.map((e) => (
               <div
                 key={String(e.id)}
-                className="flex items-center justify-between rounded-[7px] border border-[#B91C1C]/30 bg-[#B91C1C]/5 px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-[7px] border border-[#A34B45]/30 bg-[#A34B45]/5 px-3 py-2 text-xs"
               >
                 <span>
                   <strong>{String(e.provider)}</strong> {String(e.endpoint)} ({String(e.status_code)}) —{' '}
                   {String(e.error_message)}
                 </span>
-                <span className="text-[11px] text-[#64748B]">{String(e.created_at)}</span>
+                <span className="text-[11px] text-[#77736C]">{String(e.created_at)}</span>
               </div>
             ))}
           </div>
@@ -667,8 +667,8 @@ export function AdminSystemHealthView({ notify }: { notify: NotifyFn }) {
   return (
     <div className="space-y-5">
       <div className="lux-card flex items-center gap-2 p-4">
-        <HeartPulse className="h-4 w-4 text-[#3730A3]" />
-        <h2 className="font-display text-sm font-bold text-[#0F172A]">
+        <HeartPulse className="h-4 w-4 text-[#A98555]" />
+        <h2 className="font-display text-sm font-bold text-[#252525]">
           System Health &amp; Service Diagnostics
         </h2>
       </div>
@@ -677,15 +677,15 @@ export function AdminSystemHealthView({ notify }: { notify: NotifyFn }) {
         {data.services.map((s) => (
           <div key={s.name} className="lux-card p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#0F172A]">{s.name}</span>
+              <span className="text-xs font-semibold text-[#252525]">{s.name}</span>
               {s.status === 'Healthy' ? (
-                <CheckCircle2 className="h-4 w-4 text-[#15803D]" />
+                <CheckCircle2 className="h-4 w-4 text-[#3D6B4F]" />
               ) : (
-                <AlertTriangle className="h-4 w-4 text-[#B45309]" />
+                <AlertTriangle className="h-4 w-4 text-[#9E6E2E]" />
               )}
             </div>
-            <div className="mt-1.5 text-sm font-bold text-[#0F172A]">{s.status}</div>
-            <div className="mt-0.5 text-[11px] text-[#64748B]">{s.detail}</div>
+            <div className="mt-1.5 text-sm font-bold text-[#252525]">{s.status}</div>
+            <div className="mt-0.5 text-[11px] text-[#77736C]">{s.detail}</div>
           </div>
         ))}
       </div>
@@ -705,11 +705,11 @@ export function AdminSystemHealthView({ notify }: { notify: NotifyFn }) {
           <tbody>
             {data.events.map((ev) => (
               <tr key={ev.id}>
-                <td className="font-semibold text-[#0F172A]">{ev.service}</td>
-                <td className="uppercase text-[11px] font-semibold text-[#3730A3]">{ev.severity}</td>
-                <td className="text-xs text-[#0F172A]">{ev.message}</td>
+                <td className="font-semibold text-[#252525]">{ev.service}</td>
+                <td className="uppercase text-[11px] font-semibold text-[#A98555]">{ev.severity}</td>
+                <td className="text-xs text-[#252525]">{ev.message}</td>
                 <td className="text-xs capitalize">{ev.status}</td>
-                <td className="text-[11px] text-[#64748B]">{ev.created_at}</td>
+                <td className="text-[11px] text-[#77736C]">{ev.created_at}</td>
                 <td className="text-right">
                   {ev.status !== 'resolved' && (
                     <button
@@ -770,12 +770,12 @@ export function AdminFeaturesView({ notify }: { notify: NotifyFn }) {
     <div className="space-y-5">
       <div className="lux-card flex items-center justify-between p-4">
         <div className="flex items-center gap-2">
-          <Flag className="h-4 w-4 text-[#3730A3]" />
+          <Flag className="h-4 w-4 text-[#A98555]" />
           <div>
-            <h2 className="font-display text-sm font-bold text-[#0F172A]">
+            <h2 className="font-display text-sm font-bold text-[#252525]">
               Feature Flags &amp; Plan Entitlements
             </h2>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-[#77736C]">
               Control feature rollouts safely by plan tier. Flags never bypass authentication or workspace permissions.
             </p>
           </div>
@@ -795,21 +795,21 @@ export function AdminFeaturesView({ notify }: { notify: NotifyFn }) {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-[#0F172A]">{String(f.name)}</span>
-                    <code className="rounded bg-[#F8FAFC] px-1.5 py-0.5 text-[10px] text-[#64748B]">
+                    <span className="text-sm font-semibold text-[#252525]">{String(f.name)}</span>
+                    <code className="rounded bg-[#F6F4EF] px-1.5 py-0.5 text-[10px] text-[#77736C]">
                       {String(f.key)}
                     </code>
                     {Boolean(f.is_beta) && (
-                      <span className="rounded bg-[#B45309]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#312E81]">
+                      <span className="rounded bg-[#9E6E2E]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#8F6D40]">
                         BETA
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-[#64748B]">{String(f.description)}</p>
+                  <p className="mt-0.5 text-xs text-[#77736C]">{String(f.description)}</p>
                 </div>
 
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-[11px] text-[#64748B]">
+                  <span className="text-[11px] text-[#77736C]">
                     Usage: {String(f.usage_count || 0)}
                   </span>
                   <button
@@ -824,8 +824,8 @@ export function AdminFeaturesView({ notify }: { notify: NotifyFn }) {
                     onClick={() => patchFlag(String(f.id), { isEnabled: !f.is_enabled })}
                     className={`rounded-[7px] px-3 py-1 text-xs font-semibold ${
                       f.is_enabled
-                        ? 'bg-[#15803D] text-white'
-                        : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                        ? 'bg-[#3D6B4F] text-white'
+                        : 'border border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C]'
                     }`}
                   >
                     {f.is_enabled ? 'Enabled' : 'Disabled'}
@@ -833,9 +833,9 @@ export function AdminFeaturesView({ notify }: { notify: NotifyFn }) {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E9E3D9] pt-2.5 text-xs">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-medium text-[#64748B]">Allowed Plans:</span>
+                  <span className="text-[11px] font-medium text-[#77736C]">Allowed Plans:</span>
                   {plans.map((p) => {
                     const active = allowed.includes(p);
                     return (
@@ -848,8 +848,8 @@ export function AdminFeaturesView({ notify }: { notify: NotifyFn }) {
                         }}
                         className={`rounded border px-2 py-0.5 text-[10.5px] font-semibold ${
                           active
-                            ? 'border-[#3730A3]/50 bg-[#F1F5F9]/80 text-[#0F172A]'
-                            : 'border-[#E2E8F0] bg-white text-[#64748B]'
+                            ? 'border-[#A98555]/50 bg-[#EFECE5]/80 text-[#252525]'
+                            : 'border-[#E9E3D9] bg-white text-[#77736C]'
                         }`}
                       >
                         {p}
@@ -858,7 +858,7 @@ export function AdminFeaturesView({ notify }: { notify: NotifyFn }) {
                   })}
                 </div>
                 <div className="flex items-center gap-2 text-[11px]">
-                  <span className="text-[#64748B]">Rollout: {String(f.rollout_percentage)}%</span>
+                  <span className="text-[#77736C]">Rollout: {String(f.rollout_percentage)}%</span>
                   <input
                     type="range"
                     min={0}
@@ -868,7 +868,7 @@ export function AdminFeaturesView({ notify }: { notify: NotifyFn }) {
                     onChange={(e) =>
                       patchFlag(String(f.id), { rolloutPercentage: Number(e.target.value) })
                     }
-                    className="accent-[#3730A3]"
+                    className="accent-[#A98555]"
                   />
                 </div>
               </div>
@@ -899,8 +899,8 @@ export function AdminAuditLogsView({ notify }: { notify: NotifyFn }) {
     <div className="space-y-5">
       <div className="lux-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex items-center gap-2">
-          <FileSearch className="h-4 w-4 text-[#3730A3]" />
-          <h2 className="font-display text-sm font-bold text-[#0F172A]">
+          <FileSearch className="h-4 w-4 text-[#A98555]" />
+          <h2 className="font-display text-sm font-bold text-[#252525]">
             Administrative Audit Trail ({logs.length})
           </h2>
         </div>
@@ -936,11 +936,11 @@ export function AdminAuditLogsView({ notify }: { notify: NotifyFn }) {
           <tbody>
             {logs.map((l) => (
               <tr key={l.id}>
-                <td className="text-[11px] text-[#64748B]">{l.created_at}</td>
-                <td className="text-xs font-semibold text-[#0F172A]">{l.admin_email}</td>
-                <td className="text-xs text-[#3730A3]">{l.admin_role}</td>
-                <td className="text-xs font-medium text-[#0F172A]">{l.action}</td>
-                <td className="text-[11px] text-[#64748B]">
+                <td className="text-[11px] text-[#77736C]">{l.created_at}</td>
+                <td className="text-xs font-semibold text-[#252525]">{l.admin_email}</td>
+                <td className="text-xs text-[#A98555]">{l.admin_role}</td>
+                <td className="text-xs font-medium text-[#252525]">{l.action}</td>
+                <td className="text-[11px] text-[#77736C]">
                   {l.target_type} {l.target_id ? `(${l.target_id})` : ''}
                 </td>
               </tr>
@@ -1028,21 +1028,21 @@ export function AdminSecurityView({ notify }: { notify: NotifyFn }) {
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <form onSubmit={changePassword} className="lux-card space-y-4 p-5">
         <div className="flex items-center gap-2">
-          <Lock className="h-4 w-4 text-[#3730A3]" />
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">
+          <Lock className="h-4 w-4 text-[#A98555]" />
+          <h3 className="font-display text-sm font-bold text-[#252525]">
             Administrator Security &amp; MFA
           </h3>
         </div>
-        <label className="flex items-center justify-between rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
+        <label className="flex items-center justify-between rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs">
           <div>
-            <div className="font-semibold text-[#0F172A]">Multi-Factor Authentication (MFA)</div>
-            <div className="text-[#64748B]">Required 6-digit verification step on sign-in</div>
+            <div className="font-semibold text-[#252525]">Multi-Factor Authentication (MFA)</div>
+            <div className="text-[#77736C]">Required 6-digit verification step on sign-in</div>
           </div>
           <input
             type="checkbox"
             checked={Boolean(data.adminRow.mfa_enabled)}
             onChange={(e) => toggleMfa(e.target.checked)}
-            className="h-4 w-4 accent-[#3730A3]"
+            className="h-4 w-4 accent-[#A98555]"
           />
         </label>
         <div>
@@ -1072,31 +1072,31 @@ export function AdminSecurityView({ notify }: { notify: NotifyFn }) {
       </form>
 
       <div className="lux-card space-y-3 p-5">
-        <h3 className="font-display text-sm font-bold text-[#0F172A]">
+        <h3 className="font-display text-sm font-bold text-[#252525]">
           Active Admin Sessions ({data.sessions.length})
         </h3>
         <div className="space-y-2">
           {data.sessions.map((s) => (
             <div
               key={s.id}
-              className="flex items-center justify-between gap-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs"
+              className="flex items-center justify-between gap-2 rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs"
             >
               <div className="min-w-0">
-                <div className="truncate font-semibold text-[#0F172A]">
+                <div className="truncate font-semibold text-[#252525]">
                   {s.user_agent || 'Admin Browser Session'}{' '}
                   {s.isCurrent && (
-                    <span className="ml-1 rounded bg-[#15803D]/15 px-1.5 py-0.5 text-[10px] text-[#15803D]">
+                    <span className="ml-1 rounded bg-[#3D6B4F]/15 px-1.5 py-0.5 text-[10px] text-[#3D6B4F]">
                       Current
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] text-[#64748B]">Started {s.created_at}</div>
+                <div className="text-[11px] text-[#77736C]">Started {s.created_at}</div>
               </div>
               {!s.isCurrent && (
                 <button
                   type="button"
                   onClick={() => revokeSession(s.token_jti)}
-                  className="lux-btn-secondary px-2.5 py-1 text-[11px] text-[#B91C1C]"
+                  className="lux-btn-secondary px-2.5 py-1 text-[11px] text-[#A34B45]"
                 >
                   Revoke
                 </button>

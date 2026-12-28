@@ -38,11 +38,11 @@ export function SuperAdminControlCenter({
   if (!isSuperAdminOwner) {
     return (
       <div className="lux-card max-w-xl space-y-3 p-6">
-        <div className="flex items-center gap-2 text-[#B91C1C]">
+        <div className="flex items-center gap-2 text-[#A34B45]">
           <AlertTriangle className="h-5 w-5" />
           <h2 className="font-display text-base font-bold">Super Admin Access Restricted</h2>
         </div>
-        <p className="text-xs leading-relaxed text-[#64748B]">
+        <p className="text-xs leading-relaxed text-[#77736C]">
           Only the permanent platform owner (<strong>Anjali Khatri — {PERMANENT_OWNER_EMAIL}</strong>)
           has Super Admin privileges across all clients, permissions, subscriptions, and AI settings.
         </p>
@@ -73,18 +73,18 @@ export function SuperAdminControlCenter({
           <ZenvioLogo size="md" collapsed />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-display text-xs font-bold tracking-[0.18em] text-[#3730A3]">
+              <span className="font-display text-xs font-bold tracking-[0.18em] text-[#A98555]">
                 ZENVIO
               </span>
-              <span className="text-[#E2E8F0]">•</span>
-              <h2 className="font-display text-base font-bold text-[#0F172A]">
+              <span className="text-[#E9E3D9]">•</span>
+              <h2 className="font-display text-base font-bold text-[#252525]">
                 Super Admin Control Center
               </h2>
-              <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#3730A3]">
+              <span className="rounded-full bg-[#F5F0E7] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#A98555]">
                 Permanent Platform Owner
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-[#64748B]">
+            <p className="mt-0.5 text-xs text-[#77736C]">
               Signed in as <strong>{currentUser.fullName}</strong> ({currentUser.email}) • Full
               agency control over clients, team permissions, subscriptions &amp; AI workflows
             </p>
@@ -106,8 +106,8 @@ export function SuperAdminControlCenter({
               onClick={() => setTab(id)}
               className={`rounded-[7px] px-3 py-1.5 text-xs font-semibold ${
                 tab === id
-                  ? 'bg-[#3730A3] text-white'
-                  : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#A98555] text-white'
+                  : 'border border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
               }`}
             >
               {label}
@@ -132,10 +132,10 @@ export function SuperAdminControlCenter({
               return (
                 <div key={k.label} className="lux-card p-3.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-[#64748B]">{k.label}</span>
-                    <Icon className="h-3.5 w-3.5 text-[#3730A3]" />
+                    <span className="text-[11px] text-[#77736C]">{k.label}</span>
+                    <Icon className="h-3.5 w-3.5 text-[#A98555]" />
                   </div>
-                  <div className="tabular-nums font-display mt-1.5 text-xl font-bold text-[#0F172A]">
+                  <div className="tabular-nums font-display mt-1.5 text-xl font-bold text-[#252525]">
                     {k.value}
                   </div>
                 </div>
@@ -147,13 +147,13 @@ export function SuperAdminControlCenter({
             {/* Client Performance Table */}
             <div className="lux-card p-5 lg:col-span-7">
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#0F172A]">
+                <h3 className="text-sm font-semibold text-[#252525]">
                   Client Workspace Performance
                 </h3>
                 <button
                   type="button"
                   onClick={() => onNavigate('clients')}
-                  className="text-xs font-semibold text-[#3730A3] hover:underline"
+                  className="text-xs font-semibold text-[#A98555] hover:underline"
                 >
                   Open Clients →
                 </button>
@@ -176,16 +176,16 @@ export function SuperAdminControlCenter({
                       return (
                         <tr key={c.id}>
                           <td>
-                            <div className="font-semibold text-[#0F172A]">{c.businessName}</div>
-                            <div className="text-[11px] text-[#64748B]">{c.industry}</div>
+                            <div className="font-semibold text-[#252525]">{c.businessName}</div>
+                            <div className="text-[11px] text-[#77736C]">{c.industry}</div>
                           </td>
                           <td>
-                            <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[11px] font-semibold text-[#0F172A]">
+                            <span className="rounded bg-[#F5F0E7] px-2 py-0.5 text-[11px] font-semibold text-[#252525]">
                               {c.subscriptionPlan}
                             </span>
                           </td>
                           <td className="tabular-nums text-xs">{cPosts.length}</td>
-                          <td className="tabular-nums text-xs text-[#3730A3]">{cPend}</td>
+                          <td className="tabular-nums text-xs text-[#A98555]">{cPend}</td>
                           <td className="text-right">
                             <button
                               type="button"
@@ -200,7 +200,7 @@ export function SuperAdminControlCenter({
                             <button
                               type="button"
                               onClick={() => enterClientPortal(c.id)}
-                              className="inline-flex items-center gap-1 rounded-[7px] border border-[#E2E8F0] px-2 py-1 text-[11px] font-medium text-[#3730A3]"
+                              className="inline-flex items-center gap-1 rounded-[7px] border border-[#E9E3D9] px-2 py-1 text-[11px] font-medium text-[#A98555]"
                             >
                               <ExternalLink className="h-3 w-3" /> Portal
                             </button>
@@ -215,22 +215,22 @@ export function SuperAdminControlCenter({
 
             {/* Agency Activity Timeline */}
             <div className="lux-card p-5 lg:col-span-5">
-              <h3 className="mb-3 text-sm font-semibold text-[#0F172A]">Recent Agency Activity</h3>
+              <h3 className="mb-3 text-sm font-semibold text-[#252525]">Recent Agency Activity</h3>
               <div className="max-h-72 space-y-2 overflow-y-auto">
                 {state.activity.slice(0, 10).map((a) => (
                   <div
                     key={a.id}
-                    className="rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs"
+                    className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[#0F172A]">
+                      <span className="font-semibold text-[#252525]">
                         {a.actorName}{' '}
-                        <span className="font-normal text-[#3730A3]">({a.actorRole})</span>
+                        <span className="font-normal text-[#A98555]">({a.actorRole})</span>
                       </span>
-                      <span className="text-[10px] text-[#64748B]">{a.createdAt}</span>
+                      <span className="text-[10px] text-[#77736C]">{a.createdAt}</span>
                     </div>
-                    <div className="mt-0.5 text-[11px] text-[#64748B]">
-                      {a.action} • <strong className="text-[#0F172A]">{a.target}</strong>
+                    <div className="mt-0.5 text-[11px] text-[#77736C]">
+                      {a.action} • <strong className="text-[#252525]">{a.target}</strong>
                     </div>
                   </div>
                 ))}
@@ -256,15 +256,15 @@ export function SuperAdminControlCenter({
               {state.clients.map((c) => (
                 <tr key={c.id}>
                   <td>
-                    <div className="font-semibold text-[#0F172A]">{c.businessName}</div>
-                    <div className="text-[11px] text-[#64748B]">{c.targetLocation}</div>
+                    <div className="font-semibold text-[#252525]">{c.businessName}</div>
+                    <div className="text-[11px] text-[#77736C]">{c.targetLocation}</div>
                   </td>
-                  <td className="text-xs text-[#64748B]">
+                  <td className="text-xs text-[#77736C]">
                     {c.contactPerson} • {c.email}
                   </td>
                   <td className="text-xs">{c.assignedMemberIds.length} member(s)</td>
                   <td>
-                    <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[11px] font-semibold">
+                    <span className="rounded bg-[#F5F0E7] px-2 py-0.5 text-[11px] font-semibold">
                       {c.status}
                     </span>
                   </td>
@@ -290,8 +290,8 @@ export function SuperAdminControlCenter({
       {tab === 'subscriptions' && (
         <div className="lux-card space-y-4 p-5">
           <div className="flex items-center gap-2">
-            <CreditCard className="h-4 w-4 text-[#3730A3]" />
-            <h3 className="text-sm font-semibold text-[#0F172A]">
+            <CreditCard className="h-4 w-4 text-[#A98555]" />
+            <h3 className="text-sm font-semibold text-[#252525]">
               Client Subscription Plans (Frontend Prototype Mode)
             </h3>
           </div>
@@ -307,7 +307,7 @@ export function SuperAdminControlCenter({
               <tbody>
                 {state.clients.map((c) => (
                   <tr key={c.id}>
-                    <td className="font-semibold text-[#0F172A]">{c.businessName}</td>
+                    <td className="font-semibold text-[#252525]">{c.businessName}</td>
                     <td className="tabular-nums text-xs">{c.monthlyPostGoal} posts/mo</td>
                     <td>
                       <select
@@ -339,12 +339,12 @@ export function SuperAdminControlCenter({
       {tab === 'ai-config' && (
         <div className="lux-card max-w-2xl space-y-4 p-5">
           <div className="flex items-center gap-2">
-            <Settings className="h-4 w-4 text-[#3730A3]" />
-            <h3 className="text-sm font-semibold text-[#0F172A]">
+            <Settings className="h-4 w-4 text-[#A98555]" />
+            <h3 className="text-sm font-semibold text-[#252525]">
               AI Studio &amp; Application Configuration
             </h3>
           </div>
-          <div className="rounded-[8px] border border-[#B45309]/40 bg-[#FDF7EC] p-3 text-xs text-[#0F172A]">
+          <div className="rounded-[8px] border border-[#9E6E2E]/40 bg-[#FDF7EC] p-3 text-xs text-[#252525]">
             <strong>Current Mode:</strong> Local Demo AI Generation with Client-Specific Memory (no
             external Gemini/OpenAI API connected in this frontend development phase).
           </div>
@@ -385,7 +385,7 @@ export function SuperAdminControlCenter({
               />
             </div>
           </div>
-          <label className="flex items-center justify-between rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
+          <label className="flex items-center justify-between rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-xs">
             <span>Strictly isolate Client AI Memory per client workspace</span>
             <input
               type="checkbox"
@@ -398,7 +398,7 @@ export function SuperAdminControlCenter({
                   },
                 })
               }
-              className="accent-[#3730A3]"
+              className="accent-[#A98555]"
             />
           </label>
         </div>

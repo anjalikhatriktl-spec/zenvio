@@ -134,28 +134,28 @@ export function InstagramGridPage({
       <div className="lux-card p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#3730A3] bg-[#F1F5F9] font-display text-lg font-bold text-[#0F172A]">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#A98555] bg-[#EFECE5] font-display text-lg font-bold text-[#252525]">
               {(igAccount?.account_name || 'ZV').slice(0, 2).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-display text-base font-bold text-[#0F172A]">
+                <h2 className="font-display text-base font-bold text-[#252525]">
                   {igAccount?.handle || '@zenvio.studio'}
                 </h2>
-                <span className="rounded bg-[#F1F5F9]/70 px-2 py-0.5 text-[10px] font-semibold text-[#64748B]">
+                <span className="rounded bg-[#EFECE5]/70 px-2 py-0.5 text-[10px] font-semibold text-[#77736C]">
                   3-Column Feed Preview
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[#64748B]">
+              <p className="mt-1 text-xs text-[#77736C]">
                 {igAccount?.bio || 'AI-powered content planning for modern editorial brands.'}
               </p>
-              <div className="mt-2 flex gap-4 text-xs font-semibold text-[#0F172A]">
+              <div className="mt-2 flex gap-4 text-xs font-semibold text-[#252525]">
                 <span>{igPosts.length} planned posts</span>
                 <span>{(igAccount?.followers_count || 24800).toLocaleString()} followers</span>
               </div>
             </div>
           </div>
-          <div className="text-xs text-[#64748B]">
+          <div className="text-xs text-[#77736C]">
             {savingOrder ? 'Saving order...' : 'Drag & drop tiles to rearrange your feed'}
           </div>
         </div>
@@ -169,7 +169,7 @@ export function InstagramGridPage({
           ))}
         </div>
       ) : igPosts.length === 0 ? (
-        <div className="lux-card p-12 text-center text-sm text-[#64748B]">
+        <div className="lux-card p-12 text-center text-sm text-[#77736C]">
           No Instagram posts found. Create Instagram posts in the Post Composer to preview your grid.
         </div>
       ) : (
@@ -185,15 +185,15 @@ export function InstagramGridPage({
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => handleGridDrop(idx)}
                 className={`lux-card group relative aspect-square overflow-hidden transition ${
-                  dragIndex === idx ? 'opacity-50 ring-2 ring-[#3730A3]' : ''
+                  dragIndex === idx ? 'opacity-50 ring-2 ring-[#A98555]' : ''
                 }`}
               >
                 {thumb ? (
                   <img src={thumb} alt={post.title} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#F8FAFC] p-4 text-center">
-                    <span className="text-xs font-semibold text-[#0F172A]">{post.title}</span>
-                    <span className="mt-1 line-clamp-2 text-[11px] text-[#64748B]">
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#F6F4EF] p-4 text-center">
+                    <span className="text-xs font-semibold text-[#252525]">{post.title}</span>
+                    <span className="mt-1 line-clamp-2 text-[11px] text-[#77736C]">
                       {post.caption}
                     </span>
                   </div>
@@ -208,18 +208,18 @@ export function InstagramGridPage({
                   </span>
                   <div className="flex items-center gap-1">
                     {post.contentFormat === 'Carousel' && (
-                      <span className="rounded bg-[#0F172A]/75 p-1 text-white" title="Carousel">
+                      <span className="rounded bg-[#252525]/75 p-1 text-white" title="Carousel">
                         <Layers className="h-3 w-3" />
                       </span>
                     )}
-                    <span className="cursor-grab rounded bg-[#0F172A]/75 p-1 text-white">
+                    <span className="cursor-grab rounded bg-[#252525]/75 p-1 text-white">
                       <GripVertical className="h-3 w-3" />
                     </span>
                   </div>
                 </div>
 
                 {/* Hover Action Bar */}
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-[#0F172A]/85 px-2.5 py-2 text-white opacity-0 transition group-hover:opacity-100">
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-[#252525]/85 px-2.5 py-2 text-white opacity-0 transition group-hover:opacity-100">
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
@@ -271,13 +271,13 @@ export function InstagramGridPage({
 
       {/* Quick Caption Editor Modal */}
       {editingPost && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252525]/40 p-4 backdrop-blur-[2px]">
           <div className="lux-card w-full max-w-md space-y-4 p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-3">
+              <h3 className="font-display text-sm font-bold text-[#252525]">
                 Edit Grid Caption: {editingPost.title}
               </h3>
-              <button onClick={() => setEditingPost(null)} className="text-[#64748B]">
+              <button onClick={() => setEditingPost(null)} className="text-[#77736C]">
                 <X className="h-4 w-4" />
               </button>
             </div>

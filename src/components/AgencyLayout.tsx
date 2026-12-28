@@ -281,7 +281,7 @@ export function AgencyLayout({
     allowExpandToggle?: boolean;
   }) => {
     return (
-      <div className="flex h-full flex-col border-r border-[#E6E4DF] bg-white select-none">
+      <div className="flex h-full flex-col border-r border-[#E9E3D9] bg-white select-none">
         {/* Top Header: ZENVIO Lockup + Agency/Client Switcher */}
         <div className={`shrink-0 ${isCollapsed ? 'px-2 pt-3 pb-2' : 'px-3 pt-3 pb-2'}`}>
           <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
@@ -310,7 +310,7 @@ export function AgencyLayout({
                   setCollapsed(true);
                 }}
                 title="Collapse sidebar"
-                className="hidden rounded-[6px] p-1 text-[#64748B] transition-colors hover:bg-[#EEF2FF] hover:text-[#0F172A] lg:inline-flex"
+                className="hidden rounded-[6px] p-1 text-[#77736C] transition-colors hover:bg-[#F5F0E7] hover:text-[#252525] lg:inline-flex"
               >
                 <PanelLeftClose className="h-3.5 w-3.5 stroke-[1.5]" />
               </button>
@@ -318,7 +318,7 @@ export function AgencyLayout({
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="rounded-[6px] p-1 text-[#64748B] hover:bg-[#EEF2FF] md:hidden"
+              className="rounded-[6px] p-1 text-[#77736C] hover:bg-[#F5F0E7] md:hidden"
               aria-label="Close navigation"
             >
               <X className="h-4 w-4" />
@@ -347,7 +347,7 @@ export function AgencyLayout({
                       setMobileOpen(true);
                     }
                   }}
-                  className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#E2E8F0] bg-white text-[10.5px] font-semibold text-[#0F172A] transition-colors hover:border-[#3730A3]"
+                  className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#E9E3D9] bg-white text-[10.5px] font-semibold text-[#252525] transition-colors hover:border-[#A98555]"
                 >
                   {activeClient.businessName.slice(0, 2).toUpperCase()}
                 </button>
@@ -360,7 +360,7 @@ export function AgencyLayout({
                       setHoveredTip(null);
                       setCollapsed(false);
                     }}
-                    className="hidden rounded-[5px] p-1 text-[#64748B] transition-colors hover:bg-[#EEF2FF] hover:text-[#0F172A] lg:inline-flex"
+                    className="hidden rounded-[5px] p-1 text-[#77736C] transition-colors hover:bg-[#F5F0E7] hover:text-[#252525] lg:inline-flex"
                   >
                     <PanelLeftOpen className="h-3.5 w-3.5 stroke-[1.5]" />
                   </button>
@@ -371,25 +371,25 @@ export function AgencyLayout({
                 <button
                   type="button"
                   onClick={() => setClientDropOpen((o) => !o)}
-                  className="flex w-full items-center gap-2 rounded-[7px] border border-[#E8E6E1] bg-[#FAF9F6] px-2.5 py-1.5 text-left transition-all hover:border-[#D6D3CD] hover:bg-white"
+                  className="flex w-full items-center gap-2 rounded-[7px] border border-[#E9E3D9] bg-[#FAF9F6] px-2.5 py-1.5 text-left transition-all hover:border-[#D6D3CD] hover:bg-white"
                 >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] border border-[#E8E6E1] bg-white text-[10px] font-semibold text-[#312E81] shadow-2xs">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] border border-[#E9E3D9] bg-white text-[10px] font-semibold text-[#8F6D40] shadow-2xs">
                     {activeClient.businessName.slice(0, 2).toUpperCase()}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[11.5px] font-semibold leading-tight text-[#1E293B]">
+                    <div className="truncate text-[11.5px] font-semibold leading-tight text-[#252525]">
                       {activeClient.businessName}
                     </div>
-                    <div className="truncate text-[10px] leading-tight text-[#64748B]">
+                    <div className="truncate text-[10px] leading-tight text-[#77736C]">
                       {activeClient.industry}
                     </div>
                   </div>
-                  <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
+                  <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#9A958C]" />
                 </button>
 
                 {clientDropOpen && (
                   <div className="lux-card absolute right-0 left-0 z-50 mt-1.5 p-1.5 shadow-lg">
-                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#77736C]">
                       Agency Workspaces ({accessibleClients.length})
                     </div>
                     <div className="max-h-48 space-y-0.5 overflow-y-auto py-0.5">
@@ -405,25 +405,25 @@ export function AgencyLayout({
                             }}
                             className={`flex w-full items-center justify-between rounded-[5px] px-2 py-1.5 text-left text-xs transition-colors ${
                               active
-                                ? 'bg-[#EEF2FF] font-medium text-[#0F172A]'
-                                : 'text-[#0F172A] hover:bg-[#F8FAFC]'
+                                ? 'bg-[#F5F0E7] font-medium text-[#252525]'
+                                : 'text-[#252525] hover:bg-[#F6F4EF]'
                             }`}
                           >
                             <div className="min-w-0 flex-1 pr-2">
                               <div className="truncate">{c.businessName}</div>
-                              <div className="truncate text-[10px] text-[#64748B]">{c.industry}</div>
+                              <div className="truncate text-[10px] text-[#77736C]">{c.industry}</div>
                             </div>
-                            {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#3730A3]" />}
+                            {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#A98555]" />}
                           </button>
                         );
                       })}
                     </div>
                     {currentUser.permissions.addClients && (
-                      <div className="mt-1 border-t border-[#E2E8F0] pt-1">
+                      <div className="mt-1 border-t border-[#E9E3D9] pt-1">
                         <button
                           type="button"
                           onClick={() => go('clients')}
-                          className="flex w-full items-center gap-1.5 rounded-[5px] px-2 py-1.5 text-xs font-medium text-[#3730A3] hover:bg-[#F8FAFC]"
+                          className="flex w-full items-center gap-1.5 rounded-[5px] px-2 py-1.5 text-xs font-medium text-[#A98555] hover:bg-[#F6F4EF]"
                         >
                           <Plus className="h-3.5 w-3.5" /> Manage All Clients
                         </button>
@@ -462,7 +462,7 @@ export function AgencyLayout({
                         settings: group.id === 'settings' ? !isOpen : false,
                       }))
                     }
-                    className="mb-1 flex w-full items-center justify-between px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#94A3B8] transition-colors hover:text-[#1E293B]"
+                    className="mb-1 flex w-full items-center justify-between px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#9A958C] transition-colors hover:text-[#252525]"
                   >
                     <span>{group.title}</span>
                     {isOpen ? (
@@ -489,21 +489,21 @@ export function AgencyLayout({
                             isCollapsed ? 'justify-center px-0' : 'gap-2.5 px-2.5 text-[12px]'
                           } ${
                             isActive
-                              ? 'bg-[#EEF2FF]/90 font-medium text-[#1E293B] shadow-2xs'
-                              : 'font-normal text-[#475569] hover:bg-[#F8F7F4] hover:text-[#1E293B]'
+                              ? 'bg-[#F5F0E7]/90 font-medium text-[#252525] shadow-2xs'
+                              : 'font-normal text-[#5A5650] hover:bg-[#F6F4EF] hover:text-[#252525]'
                           }`}
                         >
                           {isActive && (
                             <span
                               aria-hidden="true"
-                              className="absolute top-1.5 bottom-1.5 left-0 w-[2.5px] rounded-r-full bg-[#312E81]"
+                              className="absolute top-1.5 bottom-1.5 left-0 w-[2.5px] rounded-r-full bg-[#8F6D40]"
                             />
                           )}
                           <Icon
                             className={`h-3.5 w-3.5 shrink-0 stroke-[1.7] transition-colors ${
                               isActive
-                                ? 'text-[#312E81]'
-                                : 'text-[#64748B] group-hover:text-[#1E293B]'
+                                ? 'text-[#8F6D40]'
+                                : 'text-[#77736C] group-hover:text-[#252525]'
                             }`}
                           />
                           {!isCollapsed && <span className="truncate">{item.label}</span>}
@@ -518,9 +518,9 @@ export function AgencyLayout({
 
           {/* Separated Administration Section — ONLY visible to Permanent Owner */}
           {isSuperAdminOwner && (
-            <div className="border-t border-[#E2E8F0] pt-2.5">
+            <div className="border-t border-[#E9E3D9] pt-2.5">
               {!isCollapsed && (
-                <div className="mb-1 px-2 text-[9.5px] font-semibold tracking-[0.07em] text-[#64748B]">
+                <div className="mb-1 px-2 text-[9.5px] font-semibold tracking-[0.07em] text-[#77736C]">
                   ADMINISTRATION
                 </div>
               )}
@@ -533,17 +533,17 @@ export function AgencyLayout({
                   isCollapsed ? 'justify-center px-0' : 'gap-2 px-2 text-[12px]'
                 } ${
                   activeNav === 'owner-console' || activeNav === 'super-admin'
-                    ? 'bg-[#EEF2FF] font-medium text-[#0F172A]'
-                    : 'font-medium text-[#3730A3] hover:bg-[#F1F5F9]/70'
+                    ? 'bg-[#F5F0E7] font-medium text-[#252525]'
+                    : 'font-medium text-[#A98555] hover:bg-[#EFECE5]/70'
                 }`}
               >
                 {(activeNav === 'owner-console' || activeNav === 'super-admin') && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-1 bottom-1 left-0 w-[2px] rounded-r-full bg-[#3730A3]"
+                    className="absolute top-1 bottom-1 left-0 w-[2px] rounded-r-full bg-[#A98555]"
                   />
                 )}
-                <Shield className="h-4 w-4 shrink-0 stroke-[1.5] text-[#3730A3]" />
+                <Shield className="h-4 w-4 shrink-0 stroke-[1.5] text-[#A98555]" />
                 {!isCollapsed && <span className="truncate">Super Admin</span>}
               </button>
             </div>
@@ -552,7 +552,7 @@ export function AgencyLayout({
 
         {/* Fixed Bottom Profile Section */}
         <div
-          className={`relative shrink-0 border-t border-[#E8E6E1] bg-white ${
+          className={`relative shrink-0 border-t border-[#E9E3D9] bg-white ${
             isCollapsed ? 'p-1.5' : 'p-2.5'
           }`}
         >
@@ -564,12 +564,12 @@ export function AgencyLayout({
                   : 'right-3 bottom-full left-3 mb-1.5'
               }`}
             >
-              <div className="border-b border-[#E2E8F0] px-2.5 py-2">
-                <div className="truncate text-xs font-semibold text-[#0F172A]">
+              <div className="border-b border-[#E9E3D9] px-2.5 py-2">
+                <div className="truncate text-xs font-semibold text-[#252525]">
                   {currentUser.fullName}
                 </div>
-                <div className="truncate text-[11px] text-[#64748B]">{currentUser.email}</div>
-                <div className="mt-0.5 text-[10px] font-medium text-[#3730A3]">
+                <div className="truncate text-[11px] text-[#77736C]">{currentUser.email}</div>
+                <div className="mt-0.5 text-[10px] font-medium text-[#A98555]">
                   {currentUser.role}
                   {isSuperAdminOwner ? ' (Permanent Owner)' : ''}
                 </div>
@@ -578,17 +578,17 @@ export function AgencyLayout({
                 <button
                   type="button"
                   onClick={() => go('profile-settings')}
-                  className="flex w-full items-center gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="flex w-full items-center gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs font-medium text-[#252525] hover:bg-[#F6F4EF]"
                 >
-                  <User className="h-3.5 w-3.5 text-[#64748B]" />
+                  <User className="h-3.5 w-3.5 text-[#77736C]" />
                   My Profile
                 </button>
                 <button
                   type="button"
                   onClick={() => go('workspace-settings')}
-                  className="flex w-full items-center gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="flex w-full items-center gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs font-medium text-[#252525] hover:bg-[#F6F4EF]"
                 >
-                  <Settings className="h-3.5 w-3.5 text-[#64748B]" />
+                  <Settings className="h-3.5 w-3.5 text-[#77736C]" />
                   Workspace Settings
                 </button>
                 <button
@@ -597,19 +597,19 @@ export function AgencyLayout({
                     setProfileMenuOpen(false);
                     enterClientPortal(activeClient.id);
                   }}
-                  className="flex w-full items-center gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs font-medium text-[#3730A3] hover:bg-[#F8FAFC]"
+                  className="flex w-full items-center gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs font-medium text-[#A98555] hover:bg-[#F6F4EF]"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   Client Portal Preview
                 </button>
-                <div className="my-1 h-px bg-[#E2E8F0]" />
+                <div className="my-1 h-px bg-[#E9E3D9]" />
                 <button
                   type="button"
                   onClick={() => {
                     setProfileMenuOpen(false);
                     onLogout();
                   }}
-                  className="flex w-full items-center gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs font-medium text-[#B91C1C] hover:bg-[#FEF2F2]"
+                  className="flex w-full items-center gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs font-medium text-[#A34B45] hover:bg-[#FAF1F0]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Logout
@@ -625,7 +625,7 @@ export function AgencyLayout({
             }
             onMouseLeave={() => setHoveredTip(null)}
             onClick={() => setProfileMenuOpen((o) => !o)}
-            className={`flex w-full items-center rounded-[7px] transition-colors hover:bg-[#F8F7F4] ${
+            className={`flex w-full items-center rounded-[7px] transition-colors hover:bg-[#F6F4EF] ${
               isCollapsed ? 'justify-center p-1' : 'justify-between gap-2 px-2 py-1.5 text-left'
             }`}
           >
@@ -637,16 +637,16 @@ export function AgencyLayout({
               />
               {!isCollapsed && (
                 <div className="min-w-0">
-                  <div className="truncate text-[12px] font-semibold leading-tight text-[#1E293B]">
+                  <div className="truncate text-[12px] font-semibold leading-tight text-[#252525]">
                     {currentUser.fullName}
                   </div>
-                  <div className="truncate text-[10.5px] leading-tight text-[#64748B]">
+                  <div className="truncate text-[10.5px] leading-tight text-[#77736C]">
                     {currentUser.email}
                   </div>
                 </div>
               )}
             </div>
-            {!isCollapsed && <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />}
+            {!isCollapsed && <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#9A958C]" />}
           </button>
         </div>
       </div>
@@ -654,7 +654,7 @@ export function AgencyLayout({
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8F7F4]">
+    <div className="flex h-screen overflow-hidden bg-[#F6F4EF]">
       {/* Desktop Sidebar (Compact 228px or Collapsed 64px with Smooth Animation) */}
       <aside
         className={`hidden shrink-0 transition-[width] duration-200 ease-out lg:block ${
@@ -673,7 +673,7 @@ export function AgencyLayout({
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex md:hidden">
           <div
-            className="fixed inset-0 bg-[#0F172A]/30 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#252525]/30 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-50 w-[228px] max-w-[85vw] shadow-xl">
@@ -686,7 +686,7 @@ export function AgencyLayout({
       {hoveredTip && (
         <div
           style={{ top: hoveredTip.top, left: hoveredTip.left }}
-          className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-[5px] bg-[#0F172A] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white shadow-md"
+          className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-[5px] bg-[#252525] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white shadow-md"
         >
           {hoveredTip.label}
         </div>
@@ -694,29 +694,29 @@ export function AgencyLayout({
 
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Enterprise Header */}
-        <header className="flex h-[56px] shrink-0 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
+        <header className="flex h-[56px] shrink-0 items-center justify-between gap-3 border-b border-[#E9E3D9] bg-white px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-[6px] border border-[#E2E8F0] p-1.5 text-[#64748B] md:hidden"
+              className="rounded-[6px] border border-[#E9E3D9] p-1.5 text-[#77736C] md:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
-                <span className="truncate font-medium text-[#0F172A]">
+              <div className="flex items-center gap-1.5 text-[11px] text-[#77736C]">
+                <span className="truncate font-medium text-[#252525]">
                   {activeClient.businessName}
                 </span>
                 <span>/</span>
-                <span className="truncate text-[#3730A3]">{activeLabel}</span>
+                <span className="truncate text-[#A98555]">{activeLabel}</span>
               </div>
             </div>
           </div>
 
           {/* Global Workspace Search */}
           <div className="relative hidden max-w-xs flex-1 md:block lg:max-w-sm">
-            <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+            <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#77736C]" />
             <input
               type="search"
               value={globalQuery}
@@ -727,7 +727,7 @@ export function AgencyLayout({
             {globalQuery.trim().length > 0 && (
               <div className="lux-card absolute right-0 left-0 z-50 mt-1 p-1.5 shadow-lg">
                 {searchResults.length === 0 ? (
-                  <div className="px-3 py-2 text-xs text-[#64748B]">No matching items found.</div>
+                  <div className="px-3 py-2 text-xs text-[#77736C]">No matching items found.</div>
                 ) : (
                   searchResults.map((hit) => (
                     <button
@@ -737,13 +737,13 @@ export function AgencyLayout({
                         setActiveClientId(hit.clientId);
                         go(hit.nav);
                       }}
-                      className="flex w-full items-center justify-between gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs hover:bg-[#F8FAFC]"
+                      className="flex w-full items-center justify-between gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs hover:bg-[#F6F4EF]"
                     >
                       <div className="min-w-0">
-                        <div className="truncate font-medium text-[#0F172A]">{hit.title}</div>
-                        <div className="truncate text-[10.5px] text-[#64748B]">{hit.sub}</div>
+                        <div className="truncate font-medium text-[#252525]">{hit.title}</div>
+                        <div className="truncate text-[10.5px] text-[#77736C]">{hit.sub}</div>
                       </div>
-                      <span className="shrink-0 rounded bg-[#F1F5F9] px-1.5 py-0.5 text-[10px] font-medium text-[#64748B]">
+                      <span className="shrink-0 rounded bg-[#EFECE5] px-1.5 py-0.5 text-[10px] font-medium text-[#77736C]">
                         {hit.kind}
                       </span>
                     </button>
@@ -754,10 +754,10 @@ export function AgencyLayout({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden text-[11px] font-medium text-[#64748B] xl:inline">
+            <span className="hidden text-[11px] font-medium text-[#77736C] xl:inline">
               {formattedDate}
             </span>
-            <span className="hidden rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[10.5px] font-medium text-[#64748B] sm:inline-flex">
+            <span className="hidden rounded-[5px] border border-[#E9E3D9] bg-[#F6F4EF] px-2 py-1 text-[10.5px] font-medium text-[#77736C] sm:inline-flex">
               {userExperience === 'owner-admin' ? 'Agency Owner' : 'Employee'}
             </span>
             <NotificationBellDrawer onNavigate={go} />
@@ -766,19 +766,19 @@ export function AgencyLayout({
               onClick={() => enterClientPortal(activeClient.id)}
               className="lux-btn-secondary hidden items-center gap-1.5 px-2.5 py-1.5 text-xs sm:inline-flex"
             >
-              <ExternalLink className="h-3.5 w-3.5 text-[#3730A3]" />
+              <ExternalLink className="h-3.5 w-3.5 text-[#A98555]" />
               Client Portal
             </button>
             <button
               type="button"
               onClick={onToggleTheme}
               title="Toggle Light / Dark Mode"
-              className="rounded-[6px] border border-[#E2E8F0] bg-white p-1.5 text-[#64748B] hover:bg-[#F8FAFC]"
+              className="rounded-[6px] border border-[#E9E3D9] bg-white p-1.5 text-[#77736C] hover:bg-[#F6F4EF]"
             >
               {themeMode === 'light' ? (
                 <Moon className="h-3.5 w-3.5 stroke-[1.6]" />
               ) : (
-                <Sun className="h-3.5 w-3.5 stroke-[1.6] text-[#3730A3]" />
+                <Sun className="h-3.5 w-3.5 stroke-[1.6] text-[#A98555]" />
               )}
             </button>
             {currentUser.permissions.createPosts && activeNav !== 'dashboard' && (
@@ -796,9 +796,9 @@ export function AgencyLayout({
 
         <main className="flex flex-1 flex-col justify-between overflow-y-auto p-4 sm:p-6">
           <div className="mx-auto w-full max-w-[1440px]">{children}</div>
-          <footer className="mx-auto mt-8 flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3.5 text-[11px] text-[#64748B]">
+          <footer className="mx-auto mt-8 flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-[#E9E3D9] pt-3.5 text-[11px] text-[#77736C]">
             <div className="flex items-center gap-2">
-              <span className="font-display font-semibold tracking-[0.14em] text-[#0F172A]">
+              <span className="font-display font-semibold tracking-[0.14em] text-[#252525]">
                 ZENVIO
               </span>
               <span>•</span>
