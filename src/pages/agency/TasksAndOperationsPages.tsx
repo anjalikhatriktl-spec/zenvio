@@ -21,6 +21,12 @@ import {
   Search,
   Edit3,
   FileText,
+  Building2,
+  CalendarClock,
+  FileCheck2,
+  CheckSquare,
+  FolderKanban,
+  ArrowUpRight,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -37,9 +43,11 @@ import { useAgency } from '../../context/AgencyContext';
 import { zenvioApi } from '../../lib/zenvioApi';
 import { PERMANENT_OWNER_EMAIL, ROLE_PERMISSION_PRESETS } from '../../data/agencySeed';
 import { UserAvatar } from '../../components/UserAvatar';
+import { PlatformIcon } from '../../components/PlatformIcon';
 import { ZenvioLogo } from '../../components/ZenvioLogo';
 import { EmptyState, PageHeader, StatusBadge } from '../../components/ui/DesignSystem';
 import { WorkflowAutomationPage } from './WorkflowAutomationPage';
+import type { Platform } from '../../types';
 import type {
   AgencyMediaAsset,
   AgencyNavId,
@@ -82,6 +90,7 @@ export function AgencyDashboardPage({
   } = useAgency();
 
   const [dateRange, setDateRange] = useState<'today' | '7d' | '30d' | '90d'>('30d');
+  const todayIso = new Date().toISOString().slice(0, 10);
 
   const allowedClientIds = new Set(accessibleClients.map((c) => c.id));
   const activeClientsList = accessibleClients.filter((c) => c.status === 'Active');
@@ -91,6 +100,7 @@ export function AgencyDashboardPage({
   const pendingTasks = state.tasks.filter(
     (t) => allowedClientIds.has(t.clientId) && t.status !== 'Completed'
   );
+  const overdueTasksCount = pendingTasks.filter((t) => t.dueDate && t.dueDate < todayIso).length;
   const scheduledPosts = state.posts.filter(
     (p) =>
       allowedClientIds.has(p.clientId) &&
@@ -115,90 +125,166 @@ export function AgencyDashboardPage({
 
   const firstName = currentUser.fullName.trim().split(/\s+/)[0] || 'there';
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title={`Welcome back, ${firstName}`}
-        subtitle="Here's what's happening in your agency."
-        actions={
-          <>
-            <select
-              value={activeClient.id}
-              onChange={(e) => setActiveClientId(e.target.value)}
-              aria-label="Select workspace"
-              className="lux-input w-auto bg-white py-1.5 text-xs font-medium"
-            >
-              {accessibleClients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.businessName}
-                </option>
-              ))}
-            </select>
-            <select
-              value={dateRange}
-              onChange={(e) => setDateRange(e.target.value as 'today' | '7d' | '30d' | '90d')}
-              aria-label="Dashboard date filter"
-              className="lux-input w-auto bg-white py-1.5 text-xs"
-            >
-              <option value="today">Today</option>
-              <option value="7d">Last 7 Days</option>
-              <option value="30d">Last 30 Days</option>
-              <option value="90d">Last 90 Days</option>
-            </select>
-            {currentUser.permissions.createPosts && (
-              <button
-                type="button"
-                onClick={onQuickCreatePost}
-                className="lux-btn-primary inline-flex items-center gap-1.5 text-xs"
-              >
-                <Plus className="h-3.5 w-3.5" /> New Post
-              </button>
-            )}
-          </>
-        }
-      />
+  const toIconPlatform = (ch: SocialChannel): Platform =>
+    ch === 'Twitter/X' ? 'X' : (ch as Platform);
 
-      {/* 4 Compact Key Metrics */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {(
-          [
-            { label: 'Active Clients', value: activeClientsList.length, nav: 'clients' },
-            { label: 'Scheduled Posts', value: scheduledPosts.length, nav: 'calendar' },
-            { label: 'Pending Approvals', value: pendingApprovals.length, nav: 'approvals' },
-            { label: 'Pending Tasks', value: pendingTasks.length, nav: 'tasks' },
-          ] as const
-        ).map((metric) => (
-          <button
-            key={metric.label}
-            type="button"
-            onClick={() => onNavigate(metric.nav)}
-            className="lux-card px-4 py-3.5 text-left transition-colors hover:border-[#CBD5E1]"
+  const kpiCards = [
+    {
+      label: 'Active Clients',
+      value: activeClientsList.length,
+      sublabel: `${accessibleClients.length} client workspace${accessibleClients.length === 1 ? '' : 's'}`,
+      nav: 'clients' as AgencyNavId,
+      icon: Building2,
+      iconWrap: 'bg-[#EEF2FF] text-[#312E81] border border-[#E0E7FF]',
+      accentBar: 'bg-[#312E81]',
+    },
+    {
+      label: 'Scheduled Posts',
+      value: scheduledPosts.length,
+      sublabel: `${upcomingContent.length} queued in selected range`,
+      nav: 'calendar' as AgencyNavId,
+      icon: CalendarClock,
+      iconWrap: 'bg-[#F1F5F9] text-[#1E293B] border border-[#E2E8F0]',
+      accentBar: 'bg-[#1E293B]',
+    },
+    {
+      label: 'Pending Approvals',
+      value: pendingApprovals.length,
+      sublabel: pendingApprovals.length > 0 ? 'Awaiting review or sign-off' : 'All content reviewed',
+      nav: 'approvals' as AgencyNavId,
+      icon: FileCheck2,
+      iconWrap: 'bg-[#FBF7F0] text-[#9A7440] border border-[#EFE4D2]',
+      accentBar: 'bg-[#B08D57]',
+    },
+    {
+      label: 'Pending Tasks',
+      value: pendingTasks.length,
+      sublabel: overdueTasksCount > 0 ? `${overdueTasksCount} past due date` : 'On schedule',
+      nav: 'tasks' as AgencyNavId,
+      icon: CheckSquare,
+      iconWrap: 'bg-[#F5F3FF] text-[#4338CA] border border-[#EDE9FE]',
+      accentBar: 'bg-[#6366F1]',
+    },
+  ];
+
+  return (
+    <div className="space-y-6 pb-2">
+      {/* Premium Welcome Header */}
+      <div className="flex flex-col gap-4 border-b border-[#E8E6E1] pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-[22px] font-semibold tracking-tight text-[#1E293B]">
+            Welcome back, {firstName}
+          </h1>
+          <p className="mt-1 text-[13px] text-[#64748B]">
+            Here&apos;s what&apos;s happening in your agency.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={activeClient.id}
+            onChange={(e) => setActiveClientId(e.target.value)}
+            aria-label="Select workspace"
+            className="lux-input h-9 w-auto bg-white py-1.5 pr-7 text-xs font-medium text-[#1E293B] shadow-2xs"
           >
-            <div className="text-xs font-medium text-[#6B7280]">{metric.label}</div>
-            <div className="font-display mt-1 text-2xl font-semibold tracking-tight text-[#252525] tabular-nums">
-              {metric.value}
-            </div>
-          </button>
-        ))}
+            {accessibleClients.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.businessName}
+              </option>
+            ))}
+          </select>
+          <select
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value as 'today' | '7d' | '30d' | '90d')}
+            aria-label="Dashboard date filter"
+            className="lux-input h-9 w-auto bg-white py-1.5 pr-7 text-xs text-[#475569] shadow-2xs"
+          >
+            <option value="today">Today</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
+            <option value="90d">Last 90 Days</option>
+          </select>
+          {currentUser.permissions.createPosts && (
+            <button
+              type="button"
+              onClick={onQuickCreatePost}
+              className="lux-btn-primary inline-flex h-9 items-center gap-1.5 px-3.5 text-xs font-medium shadow-xs"
+            >
+              <Plus className="h-3.5 w-3.5 stroke-[2]" /> New Post
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Simple Project Overview (Latest 5, 4 Columns) */}
+      {/* 4 Premium Core Statistics Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {kpiCards.map((metric) => {
+          const Icon = metric.icon;
+          return (
+            <button
+              key={metric.label}
+              type="button"
+              onClick={() => onNavigate(metric.nav)}
+              className="lux-card group relative overflow-hidden px-4 py-4 text-left transition-all duration-150 hover:border-[#D4D1CA] hover:shadow-sm"
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute top-0 right-0 left-0 h-[2px] opacity-80 transition-opacity group-hover:opacity-100 ${metric.accentBar}`}
+              />
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[12px] font-medium text-[#64748B]">{metric.label}</div>
+                  <div className="font-display mt-1.5 text-[26px] leading-none font-semibold tracking-tight text-[#1E293B] tabular-nums">
+                    {metric.value}
+                  </div>
+                </div>
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] ${metric.iconWrap}`}
+                >
+                  <Icon className="h-4 w-4 stroke-[1.75]" />
+                </span>
+              </div>
+              <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#64748B]">
+                <span className="truncate">{metric.sublabel}</span>
+                <ArrowUpRight className="h-3 w-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-70" />
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Project Overview (Latest 5, 4 Columns) */}
       <div className="lux-card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#E6E4DF] px-4 py-3">
-          <h3 className="font-display text-sm font-semibold text-[#252525]">Project Overview</h3>
+        <div className="flex items-center justify-between border-b border-[#E8E6E1] px-5 py-3.5">
+          <div className="flex items-center gap-2">
+            <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#EEF2FF] text-[#312E81]">
+              <FolderKanban className="h-3.5 w-3.5 stroke-[1.75]" />
+            </span>
+            <h3 className="font-display text-[14px] font-semibold text-[#1E293B]">
+              Project Overview
+            </h3>
+          </div>
           <button
             type="button"
             onClick={() => onNavigate('projects')}
-            className="text-xs font-medium text-[#3730A3] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#312E81] transition-colors hover:text-[#1E1B4B] hover:underline"
           >
-            View all
+            View all <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
         </div>
         {agencyProjects.length === 0 ? (
-          <div className="p-4">
+          <div className="p-6">
             <EmptyState
-              title="No active projects"
-              description="Create your first project to track deliverables and due dates."
+              title="No active projects yet"
+              description="Create your first client project to track campaigns, milestones, and delivery due dates."
+              action={
+                <button
+                  type="button"
+                  onClick={() => onNavigate('projects')}
+                  className="lux-btn-secondary text-xs"
+                >
+                  Open Projects
+                </button>
+              }
             />
           </div>
         ) : (
@@ -206,14 +292,14 @@ export function AgencyDashboardPage({
             <table className="lux-table">
               <thead>
                 <tr>
-                  <th>Project Name</th>
+                  <th className="pl-5">Project Name</th>
                   <th>Client</th>
                   <th>Due Date</th>
-                  <th>Status</th>
+                  <th className="pr-5 text-right">Status</th>
                 </tr>
               </thead>
               <tbody>
-                {agencyProjects.slice(0, 5).map((p) => {
+                {agencyProjects.slice(0, 5).map((p, idx) => {
                   const client = state.clients.find((c) => c.id === p.clientId);
                   return (
                     <tr
@@ -222,12 +308,16 @@ export function AgencyDashboardPage({
                         setActiveClientId(p.clientId);
                         onNavigate('projects');
                       }}
-                      className="cursor-pointer"
+                      className={`cursor-pointer transition-colors hover:bg-[#F5F4F0]/80 ${
+                        idx % 2 === 1 ? 'bg-[#FAF9F6]/60' : 'bg-white'
+                      }`}
                     >
-                      <td className="font-medium text-[#252525]">{p.name}</td>
-                      <td className="text-xs text-[#6B7280]">{client?.businessName || '—'}</td>
-                      <td className="text-xs text-[#6B7280] tabular-nums">{p.dueDate}</td>
-                      <td>
+                      <td className="py-3 pl-5">
+                        <div className="font-medium text-[#1E293B]">{p.name}</div>
+                      </td>
+                      <td className="py-3 text-xs text-[#64748B]">{client?.businessName || '—'}</td>
+                      <td className="py-3 text-xs text-[#64748B] tabular-nums">{p.dueDate}</td>
+                      <td className="py-3 pr-5 text-right">
                         <StatusBadge label={p.status} />
                       </td>
                     </tr>
@@ -241,23 +331,36 @@ export function AgencyDashboardPage({
 
       {/* Balanced 2-Column Operational Sections: Upcoming Content + Recent Activity */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="lux-card overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E6E4DF] px-4 py-3">
-            <h3 className="font-display text-sm font-semibold text-[#252525]">Upcoming Content</h3>
+        {/* Upcoming Content */}
+        <div className="lux-card flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#E8E6E1] px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#F1F5F9] text-[#1E293B]">
+                <CalendarClock className="h-3.5 w-3.5 stroke-[1.75]" />
+              </span>
+              <h3 className="font-display text-[14px] font-semibold text-[#1E293B]">
+                Upcoming Content
+              </h3>
+            </div>
             <button
               type="button"
               onClick={() => onNavigate('calendar')}
-              className="text-xs font-medium text-[#3730A3] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#312E81] transition-colors hover:text-[#1E1B4B] hover:underline"
             >
-              Calendar
+              Calendar <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="divide-y divide-[#E6E4DF]">
+          <div className="divide-y divide-[#E8E6E1]">
             {upcomingContent.length === 0 ? (
-              <p className="p-4 text-xs text-[#6B7280]">No scheduled content in this date range.</p>
+              <div className="p-5 text-xs text-[#64748B]">
+                No scheduled content in this date range.
+              </div>
             ) : (
               upcomingContent.map((post) => {
                 const client = state.clients.find((c) => c.id === post.clientId);
+                const hasImageThumb =
+                  Boolean(post.mediaUrl) &&
+                  !/\.(mp4|mov|webm|pdf)(\?|$)/i.test(post.mediaUrl);
                 return (
                   <button
                     key={post.id}
@@ -266,12 +369,33 @@ export function AgencyDashboardPage({
                       setActiveClientId(post.clientId);
                       onNavigate('calendar');
                     }}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs transition-colors hover:bg-[#FAF9F6]"
+                    className="flex w-full items-center justify-between gap-3 px-5 py-3 text-left text-xs transition-colors hover:bg-[#FAF9F6]"
                   >
-                    <div className="min-w-0">
-                      <div className="truncate font-medium text-[#252525]">{post.title}</div>
-                      <div className="mt-0.5 text-[11px] text-[#6B7280]">
-                        {client?.businessName} • {post.platform} • {post.scheduledDate || 'Unscheduled'}
+                    <div className="flex min-w-0 items-center gap-3">
+                      {hasImageThumb ? (
+                        <img
+                          src={post.mediaUrl}
+                          alt={post.title}
+                          className="h-9 w-9 shrink-0 rounded-[7px] border border-[#E8E6E1] object-cover"
+                        />
+                      ) : (
+                        <PlatformIcon platform={toIconPlatform(post.platform)} size="md" />
+                      )}
+                      <div className="min-w-0">
+                        <div className="truncate font-medium text-[#1E293B]">{post.title}</div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]">
+                          {hasImageThumb && (
+                            <PlatformIcon platform={toIconPlatform(post.platform)} size="sm" />
+                          )}
+                          <span className="truncate">{client?.businessName}</span>
+                          <span>•</span>
+                          <span>{post.platform}</span>
+                          <span>•</span>
+                          <span className="tabular-nums">
+                            {post.scheduledDate || 'Unscheduled'}
+                            {post.scheduledTime ? ` ${post.scheduledTime}` : ''}
+                          </span>
+                        </div>
                       </div>
                     </div>
                     <StatusBadge label={post.status} />
@@ -282,31 +406,71 @@ export function AgencyDashboardPage({
           </div>
         </div>
 
-        <div className="lux-card overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E6E4DF] px-4 py-3">
-            <h3 className="font-display text-sm font-semibold text-[#252525]">Recent Activity</h3>
+        {/* Recent Activity */}
+        <div className="lux-card flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#E8E6E1] px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#FBF7F0] text-[#9A7440]">
+                <Clock className="h-3.5 w-3.5 stroke-[1.75]" />
+              </span>
+              <h3 className="font-display text-[14px] font-semibold text-[#1E293B]">
+                Recent Activity
+              </h3>
+            </div>
             <button
               type="button"
               onClick={() => onNavigate('approvals')}
-              className="text-xs font-medium text-[#3730A3] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#312E81] transition-colors hover:text-[#1E1B4B] hover:underline"
             >
-              Approvals
+              Approvals <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="divide-y divide-[#E6E4DF]">
+          <div className="divide-y divide-[#E8E6E1]">
             {state.activity.length === 0 ? (
-              <p className="p-4 text-xs text-[#6B7280]">No recent activity recorded.</p>
+              <div className="p-5 text-xs text-[#64748B]">No recent activity recorded.</div>
             ) : (
-              state.activity.slice(0, 5).map((a) => (
-                <div key={a.id} className="flex items-baseline justify-between gap-3 px-4 py-2.5 text-xs">
-                  <div className="min-w-0 truncate text-[#252525]">
-                    <span className="font-medium">{a.actorName}</span>{' '}
-                    <span className="text-[#6B7280]">{a.action}</span>{' '}
-                    <span className="font-medium text-[#3730A3]">{a.target}</span>
+              state.activity.slice(0, 5).map((a) => {
+                const actor = state.team.find(
+                  (m) => m.fullName.toLowerCase() === a.actorName.toLowerCase()
+                );
+                const actionLower = a.action.toLowerCase();
+                const dotColor =
+                  actionLower.includes('approve') || actionLower.includes('publish')
+                    ? 'bg-[#15803D]'
+                    : actionLower.includes('review') || actionLower.includes('request')
+                      ? 'bg-[#B08D57]'
+                      : 'bg-[#312E81]';
+                return (
+                  <div
+                    key={a.id}
+                    className="flex items-center justify-between gap-3 px-5 py-3 text-xs transition-colors hover:bg-[#FAF9F6]"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="relative shrink-0">
+                        <UserAvatar
+                          fullName={a.actorName}
+                          avatarUrl={actor?.avatarUrl}
+                          size="sm"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-white ${dotColor}`}
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate text-[#1E293B]">
+                          <span className="font-medium">{a.actorName}</span>{' '}
+                          <span className="text-[#64748B]">{a.action}</span>{' '}
+                          <span className="font-medium text-[#312E81]">{a.target}</span>
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-[#64748B] tabular-nums">
+                          {a.createdAt}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <span className="shrink-0 text-[11px] text-[#6B7280] tabular-nums">{a.createdAt}</span>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>

@@ -371,20 +371,20 @@ export function AgencyLayout({
                 <button
                   type="button"
                   onClick={() => setClientDropOpen((o) => !o)}
-                  className="flex w-full items-center gap-2 rounded-[6px] border border-[#E2E8F0] bg-white px-2 py-1.5 text-left transition-colors hover:border-[#CBD5E1]"
+                  className="flex w-full items-center gap-2 rounded-[7px] border border-[#E8E6E1] bg-[#FAF9F6] px-2.5 py-1.5 text-left transition-all hover:border-[#D6D3CD] hover:bg-white"
                 >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] bg-[#F1F5F9] text-[9.5px] font-semibold text-[#3730A3]">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] border border-[#E8E6E1] bg-white text-[10px] font-semibold text-[#312E81] shadow-2xs">
                     {activeClient.businessName.slice(0, 2).toUpperCase()}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[11.5px] font-medium leading-tight text-[#0F172A]">
+                    <div className="truncate text-[11.5px] font-semibold leading-tight text-[#1E293B]">
                       {activeClient.businessName}
                     </div>
                     <div className="truncate text-[10px] leading-tight text-[#64748B]">
                       {activeClient.industry}
                     </div>
                   </div>
-                  <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#64748B]" />
+                  <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
                 </button>
 
                 {clientDropOpen && (
@@ -462,13 +462,13 @@ export function AgencyLayout({
                         settings: group.id === 'settings' ? !isOpen : false,
                       }))
                     }
-                    className="mb-1 flex w-full items-center justify-between px-2 py-0.5 text-[10px] font-semibold tracking-[0.06em] text-[#6B7280] transition-colors hover:text-[#252525]"
+                    className="mb-1 flex w-full items-center justify-between px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#94A3B8] transition-colors hover:text-[#1E293B]"
                   >
                     <span>{group.title}</span>
                     {isOpen ? (
-                      <ChevronDown className="h-3 w-3 opacity-60" />
+                      <ChevronDown className="h-3 w-3 opacity-70" />
                     ) : (
-                      <ChevronRight className="h-3 w-3 opacity-60" />
+                      <ChevronRight className="h-3 w-3 opacity-70" />
                     )}
                   </button>
                 )}
@@ -485,25 +485,25 @@ export function AgencyLayout({
                           onMouseEnter={(e) => showFloatingTip(e, item.label, isCollapsed)}
                           onMouseLeave={() => setHoveredTip(null)}
                           onClick={() => go(item.id)}
-                          className={`group relative flex h-7 w-full items-center rounded-[5px] transition-colors duration-150 ${
-                            isCollapsed ? 'justify-center px-0' : 'gap-2 px-2 text-[12px]'
+                          className={`group relative flex h-7.5 w-full items-center rounded-[6px] transition-all duration-150 ${
+                            isCollapsed ? 'justify-center px-0' : 'gap-2.5 px-2.5 text-[12px]'
                           } ${
                             isActive
-                              ? 'bg-[#EEF2FF] font-medium text-[#252525]'
-                              : 'font-normal text-[#4B5563] hover:bg-[#F7F6F3] hover:text-[#252525]'
+                              ? 'bg-[#EEF2FF]/90 font-medium text-[#1E293B] shadow-2xs'
+                              : 'font-normal text-[#475569] hover:bg-[#F8F7F4] hover:text-[#1E293B]'
                           }`}
                         >
                           {isActive && (
                             <span
                               aria-hidden="true"
-                              className="absolute top-1 bottom-1 left-0 w-[2px] rounded-r-full bg-[#3730A3]"
+                              className="absolute top-1.5 bottom-1.5 left-0 w-[2.5px] rounded-r-full bg-[#312E81]"
                             />
                           )}
                           <Icon
-                            className={`h-3.5 w-3.5 shrink-0 stroke-[1.6] transition-colors ${
+                            className={`h-3.5 w-3.5 shrink-0 stroke-[1.7] transition-colors ${
                               isActive
-                                ? 'text-[#3730A3]'
-                                : 'text-[#6B7280] group-hover:text-[#252525]'
+                                ? 'text-[#312E81]'
+                                : 'text-[#64748B] group-hover:text-[#1E293B]'
                             }`}
                           />
                           {!isCollapsed && <span className="truncate">{item.label}</span>}
@@ -552,8 +552,8 @@ export function AgencyLayout({
 
         {/* Fixed Bottom Profile Section */}
         <div
-          className={`relative shrink-0 border-t border-[#E2E8F0] bg-white ${
-            isCollapsed ? 'p-1.5' : 'p-2'
+          className={`relative shrink-0 border-t border-[#E8E6E1] bg-white ${
+            isCollapsed ? 'p-1.5' : 'p-2.5'
           }`}
         >
           {profileMenuOpen && (
@@ -625,11 +625,11 @@ export function AgencyLayout({
             }
             onMouseLeave={() => setHoveredTip(null)}
             onClick={() => setProfileMenuOpen((o) => !o)}
-            className={`flex w-full items-center rounded-[6px] transition-colors hover:bg-[#EEF2FF]/70 ${
-              isCollapsed ? 'justify-center p-1' : 'justify-between gap-2 px-1.5 py-1 text-left'
+            className={`flex w-full items-center rounded-[7px] transition-colors hover:bg-[#F8F7F4] ${
+              isCollapsed ? 'justify-center p-1' : 'justify-between gap-2 px-2 py-1.5 text-left'
             }`}
           >
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
               <UserAvatar
                 fullName={currentUser.fullName}
                 avatarUrl={currentUser.avatarUrl}
@@ -637,16 +637,16 @@ export function AgencyLayout({
               />
               {!isCollapsed && (
                 <div className="min-w-0">
-                  <div className="truncate text-[11.5px] font-medium leading-tight text-[#0F172A]">
+                  <div className="truncate text-[12px] font-semibold leading-tight text-[#1E293B]">
                     {currentUser.fullName}
                   </div>
-                  <div className="truncate text-[10px] leading-tight text-[#64748B]">
+                  <div className="truncate text-[10.5px] leading-tight text-[#64748B]">
                     {currentUser.email}
                   </div>
                 </div>
               )}
             </div>
-            {!isCollapsed && <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#64748B]" />}
+            {!isCollapsed && <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />}
           </button>
         </div>
       </div>
@@ -654,7 +654,7 @@ export function AgencyLayout({
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F7F6F3]">
+    <div className="flex h-screen overflow-hidden bg-[#F8F7F4]">
       {/* Desktop Sidebar (Compact 228px or Collapsed 64px with Smooth Animation) */}
       <aside
         className={`hidden shrink-0 transition-[width] duration-200 ease-out lg:block ${
