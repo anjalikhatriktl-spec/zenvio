@@ -21,6 +21,15 @@ import {
   requireAuth,
   type AuthedRequest,
 } from '../auth.ts';
+import {
+  checkLoginLockout,
+  clearLoginAttempts,
+  isAdminOnlyMode,
+  isAuthorizedPrimaryAdminEmail,
+  recordFailedLoginAttempt,
+  zenvioRateLimit,
+} from '../zenvio/middleware/zenvioAuth.ts';
+import { isSecureRecoveryConfigured } from '../zenvio/controllers/authController.ts';
 
 const router = Router();
 
@@ -53,14 +62,19 @@ const loginSchema = z.object({
 });
 
 function setSessionCookie(
+  req: import('express').Request,
   res: import('express').Response,
   token: string,
   rememberMe = false
 ): void {
+  const isHttps =
+    process.env.NODE_ENV === 'production' ||
+    req.secure ||
+    req.headers['x-forwarded-proto'] === 'https';
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    secure: Boolean(isHttps),
     ...(rememberMe ? { maxAge: SESSION_REMEMBER_MS } : {}),
     path: '/',
   });
@@ -139,6 +153,12 @@ function buildAuthResponse(userId: string, workspaceId: string) {
 }
 
 router.post('/register', (req, res) => {
+  if (isAdminOnlyMode()) {
+    res.status(403).json({
+      error: 'Public signup is disabled. ZENVIO is a private Admin-only application.',
+    });
+    return;
+  }
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid registration data.' });
@@ -225,7 +245,7 @@ router.post('/register', (req, res) => {
     userId
   );
 
-  const verifyInfo = issueAuthToken(userId, 'email_verify', email, 60);
+  issueAuthToken(userId, 'email_verify', email, 60);
   const { token } = createSession(
     userId,
     workspaceId,
@@ -234,20 +254,18 @@ router.post('/register', (req, res) => {
     req.get('user-agent') || ''
   );
 
-  setSessionCookie(res, token, true);
+  setSessionCookie(req, res, token, true);
   res.status(201).json({
     token,
     emailVerification: {
       verified: false,
-      deliveryMode: 'local_preview',
-      previewCode: verifyInfo.code,
-      previewToken: verifyInfo.rawToken,
+      deliveryMode: 'smtp_pending',
     },
     ...buildAuthResponse(userId, workspaceId),
   });
 });
 
-router.post('/login', (req, res) => {
+router.post('/login', zenvioRateLimit(25, 60_000), (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'Valid email and password are required.' });
@@ -256,7 +274,17 @@ router.post('/login', (req, res) => {
 
   const email = parsed.data.email.toLowerCase().trim();
   const rememberMe = Boolean(parsed.data.rememberMe);
-  let user = db
+  const clientIp = req.ip || req.socket?.remoteAddress || 'local';
+
+  const lockout = checkLoginLockout(email, clientIp);
+  if (lockout.locked) {
+    res.status(429).json({
+      error: `Too many failed login attempts. Try again in ${lockout.retryMinutes} minute(s).`,
+    });
+    return;
+  }
+
+  const user = db
     .prepare(`SELECT id, email, password_hash, account_status, suspended_reason FROM users WHERE email = ?`)
     .get(email) as
     | {
@@ -268,22 +296,16 @@ router.post('/login', (req, res) => {
       }
     | undefined;
 
-  if (!user && email === 'demo@socialflow.ai') {
-    user = db
-      .prepare(`SELECT id, email, password_hash, account_status, suspended_reason FROM users WHERE id = 'usr_demo_01'`)
-      .get() as
-      | {
-          id: string;
-          email: string;
-          password_hash: string;
-          account_status?: string;
-          suspended_reason?: string;
-        }
-      | undefined;
+  if (!user || !verifyPassword(parsed.data.password, user.password_hash)) {
+    recordFailedLoginAttempt(email, clientIp);
+    res.status(401).json({ error: 'Invalid email address or password.' });
+    return;
   }
 
-  if (!user || !verifyPassword(parsed.data.password, user.password_hash)) {
-    res.status(401).json({ error: 'Invalid email address or password. Please check your credentials and try again.' });
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(user.email)) {
+    res.status(403).json({
+      error: 'Access denied: ZENVIO is in private Admin-only mode. Only the authorized primary Admin may sign in.',
+    });
     return;
   }
 
@@ -291,11 +313,12 @@ router.post('/login', (req, res) => {
     res.status(403).json({
       error: user.suspended_reason
         ? `Account suspended: ${user.suspended_reason}`
-        : 'Your account has been suspended. Please contact SocialFlow AI Support.',
+        : 'Your account has been suspended. Please contact ZENVIO Support.',
     });
     return;
   }
 
+  clearLoginAttempts(email, clientIp);
   db.prepare(`UPDATE users SET last_login_at = datetime('now') WHERE id = ?`).run(user.id);
 
   const workspace = db
@@ -321,36 +344,12 @@ router.post('/login', (req, res) => {
     req.get('user-agent') || ''
   );
 
-  setSessionCookie(res, token, rememberMe);
+  setSessionCookie(req, res, token, rememberMe);
   res.json({ token, rememberMe, ...buildAuthResponse(user.id, workspace.id) });
 });
 
-router.post('/demo', (req, res) => {
-  const user = db
-    .prepare(
-      `SELECT id, email FROM users WHERE id = 'usr_demo_01' OR email IN ('anjalikhatri@gmail.com', 'demo@socialflow.ai')
-       ORDER BY CASE WHEN id = 'usr_demo_01' THEN 0 ELSE 1 END LIMIT 1`
-    )
-    .get() as { id: string; email: string } | undefined;
-  const workspace = db
-    .prepare(`SELECT id FROM workspaces WHERE id = ?`)
-    .get('ws_demo_01') as { id: string } | undefined;
-
-  if (!user || !workspace) {
-    res.status(500).json({ error: 'Demo workspace is not initialized.' });
-    return;
-  }
-
-  const { token } = createSession(
-    user.id,
-    workspace.id,
-    user.email,
-    true,
-    req.get('user-agent') || ''
-  );
-
-  setSessionCookie(res, token, true);
-  res.json({ token, ...buildAuthResponse(user.id, workspace.id) });
+router.post('/demo', (_req, res) => {
+  res.status(403).json({ error: 'Demo authentication is disabled.' });
 });
 
 router.post('/logout', (req, res) => {
@@ -369,7 +368,13 @@ router.post('/logout', (req, res) => {
   res.json({ success: true });
 });
 
-router.post('/forgot-password', (req, res) => {
+router.post('/forgot-password', zenvioRateLimit(15, 60_000), (req, res) => {
+  if (!isSecureRecoveryConfigured()) {
+    res.status(501).json({
+      error: 'Password recovery is disabled because no secure recovery email transport is configured.',
+    });
+    return;
+  }
   const schema = z.object({
     email: z.string().trim().email('Please enter a valid email address.'),
   });
@@ -380,25 +385,25 @@ router.post('/forgot-password', (req, res) => {
   }
 
   const email = parsed.data.email.toLowerCase().trim();
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(email)) {
+    res.status(403).json({ error: 'Forbidden.' });
+    return;
+  }
   const user = db
     .prepare(`SELECT id, email, full_name FROM users WHERE email = ?`)
     .get(email) as { id: string; email: string; full_name: string } | undefined;
 
   if (!user) {
-    res.status(404).json({ error: 'No SocialFlow AI account was found with that email address.' });
+    res.status(404).json({ error: 'No account was found with that email address.' });
     return;
   }
 
-  const issued = issueAuthToken(user.id, 'password_reset', user.email, 15);
+  issueAuthToken(user.id, 'password_reset', user.email, 15);
   res.json({
     success: true,
     email: user.email,
     expiresInMinutes: 15,
-    deliveryMode: 'local_preview',
-    previewCode: issued.code,
-    resetToken: issued.rawToken,
-    message:
-      'Verification code & recovery link generated (local workspace mode — no external email server configured).',
+    message: 'Password recovery instructions dispatched.',
   });
 });
 
@@ -597,11 +602,9 @@ router.post('/verify-email', (req, res) => {
 
 router.post('/resend-verification', requireAuth, (req: AuthedRequest, res) => {
   const { userId, email } = req.auth!;
-  const issued = issueAuthToken(userId, 'email_verify', email, 60);
+  issueAuthToken(userId, 'email_verify', email, 60);
   res.json({
     success: true,
-    deliveryMode: 'local_preview',
-    previewCode: issued.code,
   });
 });
 
@@ -670,7 +673,7 @@ router.post('/workspaces', requireAuth, (req: AuthedRequest, res) => {
     req.get('user-agent') || ''
   );
   if (req.auth?.sessionJti) revokeSession(req.auth.sessionJti);
-  setSessionCookie(res, token, Boolean(req.auth?.rememberMe));
+  setSessionCookie(req, res, token, Boolean(req.auth?.rememberMe));
   res.status(201).json({ token, ...buildAuthResponse(userId, workspaceId) });
 });
 
@@ -706,7 +709,7 @@ router.post('/switch-workspace', requireAuth, (req: AuthedRequest, res) => {
     req.get('user-agent') || ''
   );
   if (req.auth?.sessionJti) revokeSession(req.auth.sessionJti);
-  setSessionCookie(res, token, Boolean(req.auth?.rememberMe));
+  setSessionCookie(req, res, token, Boolean(req.auth?.rememberMe));
   res.json({ token, ...buildAuthResponse(userId, targetId) });
 });
 

@@ -1,5 +1,7 @@
+import crypto from 'node:crypto';
 import { db } from '../../db.ts';
-import { hashPasswordScrypt } from '../utils/cryptoUtils.ts';
+import { hashPasswordBcrypt, hashSha256 } from '../utils/cryptoUtils.ts';
+import { PERMANENT_OWNER_EMAIL } from '../../../src/services/rbac.ts';
 import {
   INITIAL_ACCOUNT_AUDIT_LOGS,
   INITIAL_ACTIVITY,
@@ -350,11 +352,35 @@ export function initZenvioSchema(): void {
       updated_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS z_sessions (
+      jti TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      portal_type TEXT NOT NULL,
+      expires_at INTEGER NOT NULL,
+      revoked_at TEXT DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS z_login_attempts (
+      bucket_key TEXT PRIMARY KEY,
+      failed_count INTEGER NOT NULL DEFAULT 0,
+      first_failed_at INTEGER NOT NULL DEFAULT 0,
+      locked_until INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS z_security_state (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_z_users_email ON z_users(email);
     CREATE INDEX IF NOT EXISTS idx_z_posts_client_date ON z_posts(client_id, scheduled_date);
     CREATE INDEX IF NOT EXISTS idx_z_tasks_client_assignee ON z_tasks(client_id, assigned_member_id);
     CREATE INDEX IF NOT EXISTS idx_z_media_client ON z_media_assets(client_id, folder);
     CREATE INDEX IF NOT EXISTS idx_z_jobs_status ON z_scheduled_jobs(status, run_at);
+    CREATE INDEX IF NOT EXISTS idx_z_sessions_user ON z_sessions(user_id, revoked_at);
   `);
 
   // Safe incremental schema additions for existing SQLite databases
@@ -373,11 +399,62 @@ export function initZenvioSchema(): void {
   }
 }
 
+export function applyAdminInitialPasswordFromEnv(): void {
+  const initialPw = process.env.ADMIN_INITIAL_PASSWORD?.trim();
+  if (!initialPw) return;
+
+  const forceFirstChange = process.env.ADMIN_FORCE_PASSWORD_CHANGE === 'true' ? 1 : 0;
+  const digest = `${hashSha256(initialPw)}:force=${forceFirstChange}`;
+  const existing = db
+    .prepare(`SELECT value FROM z_security_state WHERE key = 'admin_initial_pw_digest'`)
+    .get() as { value: string } | undefined;
+
+  if (existing?.value === digest) return;
+
+  const bcryptHash = hashPasswordBcrypt(initialPw);
+  const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+  db.prepare(
+    `UPDATE z_users
+     SET password_hash = ?, must_change_password = ?, temp_password_expires_at = ''
+     WHERE id = 'tm_owner_anjali' OR (LOWER(email) = ? AND is_permanent_owner = 1)`
+  ).run(bcryptHash, forceFirstChange, PERMANENT_OWNER_EMAIL);
+
+  db.prepare(
+    `UPDATE z_platform_admins
+     SET password_hash = ?, must_change_password = ?, temp_password_expires_at = ''
+     WHERE id = 'pa_owner_anjali' OR (LOWER(email) = ? AND is_permanent_platform_owner = 1)`
+  ).run(bcryptHash, forceFirstChange, PERMANENT_OWNER_EMAIL);
+
+  db.prepare(
+    `UPDATE users SET password_hash = ? WHERE id = 'usr_demo_01' OR LOWER(email) = ?`
+  ).run(bcryptHash, PERMANENT_OWNER_EMAIL);
+
+  db.prepare(
+    `UPDATE admin_users SET password_hash = ?, email = ?, full_name = 'Anjali Khatri', mfa_enabled = 0
+     WHERE id = 'adm_super_01'`
+  ).run(bcryptHash, PERMANENT_OWNER_EMAIL);
+
+  // Revoke any pre-existing sessions so Admin signs in cleanly with the newly applied password
+  db.prepare(`UPDATE z_sessions SET revoked_at = ? WHERE revoked_at = ''`).run(now);
+  db.prepare(`UPDATE sessions SET revoked_at = datetime('now') WHERE revoked_at = ''`).run();
+  db.prepare(`UPDATE admin_sessions SET revoked_at = datetime('now') WHERE revoked_at = ''`).run();
+
+  db.prepare(
+    `INSERT INTO z_security_state (key, value, updated_at)
+     VALUES ('admin_initial_pw_digest', ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+  ).run(digest, now);
+}
+
 export function seedZenvioWorkspace(): void {
   const existingUser = db.prepare(`SELECT id FROM z_users LIMIT 1`).get();
-  if (existingUser) return;
+  if (existingUser) {
+    applyAdminInitialPasswordFromEnv();
+    return;
+  }
 
-  const defaultDemoHash = hashPasswordScrypt('DemoPass2026!');
+  const unguessableRandomHash = () => hashPasswordBcrypt(crypto.randomBytes(32).toString('hex'));
 
   // Seed Clients first so FK references succeed cleanly
   const insertClient = db.prepare(
@@ -422,7 +499,7 @@ export function seedZenvioWorkspace(): void {
       u.id,
       u.fullName,
       u.email.toLowerCase(),
-      defaultDemoHash,
+      unguessableRandomHash(),
       u.avatarUrl || '',
       u.role,
       u.jobTitle || '',
@@ -447,7 +524,7 @@ export function seedZenvioWorkspace(): void {
       a.id,
       a.fullName,
       a.email.toLowerCase(),
-      defaultDemoHash,
+      unguessableRandomHash(),
       a.role,
       a.isPermanentPlatformOwner ? 1 : 0,
       a.status,
@@ -757,4 +834,6 @@ export function seedZenvioWorkspace(): void {
   db.prepare(`INSERT INTO z_workspace_settings (id, settings_json) VALUES ('default', ?)`).run(
     JSON.stringify(INITIAL_WORKSPACE_SETTINGS)
   );
+
+  applyAdminInitialPasswordFromEnv();
 }

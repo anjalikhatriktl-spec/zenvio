@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
 import { db, ADMIN_ROLE_PERMISSIONS } from './db.ts';
+import { isAdminOnlyMode, isAuthorizedPrimaryAdminEmail } from './zenvio/middleware/zenvioAuth.ts';
 
 const ADMIN_SESSION_SECRET =
   process.env.ADMIN_SESSION_SECRET ||
@@ -185,6 +186,12 @@ export function requireAdminAuth(req: AdminAuthedRequest, res: Response, next: N
 
   if (!admin || admin.status !== 'active') {
     res.status(403).json({ error: 'Internal administrator account is suspended or inactive.' });
+    return;
+  }
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(admin.email)) {
+    res.status(403).json({
+      error: 'Forbidden: ZENVIO is restricted to the authorized primary Admin.',
+    });
     return;
   }
 

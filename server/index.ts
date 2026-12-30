@@ -16,6 +16,11 @@ import contentRoutes from './routes/contentRoutes.ts';
 import workspaceRoutes from './routes/workspaceRoutes.ts';
 import platformRoutes from './routes/platformRoutes.ts';
 import zenvioRoutes from './zenvio/routes/zenvioRoutes.ts';
+import {
+  requireAdminOnlyAccess,
+  requirePasswordReady,
+  requireZenvioAuth,
+} from './zenvio/middleware/zenvioAuth.ts';
 
 export function createServerApp() {
   initSchema();
@@ -66,8 +71,14 @@ export function createServerApp() {
   app.use(express.json({ limit: '10mb' }));
   app.use(cookieParser());
 
-  // Serve uploaded media files
-  app.use(['/uploads', '/api/uploads'], express.static(UPLOADS_DIR));
+  // Protect uploaded media files behind authentication & Admin-only authorization
+  app.use(
+    ['/uploads', '/api/uploads'],
+    requireZenvioAuth,
+    requireAdminOnlyAccess,
+    requirePasswordReady,
+    express.static(UPLOADS_DIR)
+  );
 
   // Lightweight API monitoring middleware
   app.use('/api', (req, res, next) => {

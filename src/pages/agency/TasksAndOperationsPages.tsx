@@ -41,10 +41,14 @@ import {
 } from 'recharts';
 import { useAgency } from '../../context/AgencyContext';
 import { zenvioApi } from '../../lib/zenvioApi';
-import { PERMANENT_OWNER_EMAIL, ROLE_PERMISSION_PRESETS } from '../../data/agencySeed';
+import { PERMANENT_OWNER_EMAIL } from '../../data/agencySeed';
 import { UserAvatar } from '../../components/UserAvatar';
 import { PlatformIcon } from '../../components/PlatformIcon';
 import { ZenvioLogo } from '../../components/ZenvioLogo';
+import {
+  evaluatePasswordStrength,
+  PasswordStrengthMeter,
+} from '../../components/PasswordStrengthMeter';
 import { EmptyState, PageHeader, StatusBadge } from '../../components/ui/DesignSystem';
 import { WorkflowAutomationPage } from './WorkflowAutomationPage';
 import type { Platform } from '../../types';
@@ -1859,6 +1863,7 @@ export function AgencySettingsPage({
     isSuperAdminOwner,
     updateOwnerOrMemberProfile,
     updateWorkspaceSettings,
+    changePassword,
     switchMemberSession,
     resetDemoWorkspace,
   } = useAgency();
@@ -1873,6 +1878,14 @@ export function AgencySettingsPage({
   const [fullName, setFullName] = useState(currentUser.fullName);
   const [jobTitle, setJobTitle] = useState(currentUser.jobTitle);
   const [avatarUrl, setAvatarUrl] = useState(currentUser.avatarUrl);
+
+  const [currentPw, setCurrentPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwError, setPwError] = useState('');
 
   const [infraStatus, setInfraStatus] = useState<{
     database?: { activeDriver: string; mongoAtlasConnected: boolean; mongoDatabaseName?: string };
@@ -2119,6 +2132,35 @@ export function AgencySettingsPage({
     e.preventDefault();
     updateOwnerOrMemberProfile({ fullName, jobTitle, avatarUrl });
     notify('success', 'Profile updated.');
+  }
+
+  async function handleChangePasswordSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setPwError('');
+    if (!currentPw) {
+      setPwError('Enter your current password.');
+      return;
+    }
+    const strength = evaluatePasswordStrength(newPw);
+    if (!strength.isAcceptable) {
+      setPwError('New password must be at least 8 characters with letters and numbers.');
+      return;
+    }
+    if (newPw !== confirmPw) {
+      setPwError('New password and confirmation do not match.');
+      return;
+    }
+    setPwBusy(true);
+    const res = await changePassword(currentPw, newPw, confirmPw);
+    setPwBusy(false);
+    if (!res.ok) {
+      setPwError(res.error || 'Could not update password.');
+      return;
+    }
+    setCurrentPw('');
+    setNewPw('');
+    setConfirmPw('');
+    notify('success', 'Admin password updated securely.');
   }
 
   function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -2612,43 +2654,129 @@ export function AgencySettingsPage({
       )}
 
       {tab === 'profile' && (
-        <form onSubmit={saveProfile} className="lux-card max-w-2xl space-y-4 p-5">
-          <div className="flex items-center gap-4">
-            <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
-            <div>
-              <div className="text-sm font-bold text-[#252525]">{currentUser.fullName}</div>
-              <div className="text-xs text-[#77736C]">
-                {currentUser.email} • {currentUser.role}
-                {isSuperAdminOwner && ' (Permanent Platform Owner)'}
+        <div className="grid max-w-4xl grid-cols-1 gap-5 lg:grid-cols-2">
+          <form onSubmit={saveProfile} className="lux-card space-y-4 p-5">
+            <div className="flex items-center gap-4">
+              <UserAvatar fullName={fullName} avatarUrl={avatarUrl} size="lg" />
+              <div>
+                <div className="text-sm font-bold text-[#252525]">{currentUser.fullName}</div>
+                <div className="text-xs text-[#77736C]">
+                  {currentUser.email} • {currentUser.role}
+                  {isSuperAdminOwner && ' (Permanent Platform Owner)'}
+                </div>
+                <label className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#A98555] hover:underline">
+                  <Upload className="h-3.5 w-3.5" /> Change Photo
+                  <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
+                </label>
               </div>
-              <label className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#A98555] hover:underline">
-                <Upload className="h-3.5 w-3.5" /> Change Photo
-                <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
-              </label>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Full Name</label>
-              <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="lux-input" />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Full Name</label>
+                <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="lux-input" />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Job Title</label>
+                <input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} className="lux-input" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
+                  Account Email {currentUser.isPermanentOwner ? '(Permanent Owner Locked)' : ''}
+                </label>
+                <input value={currentUser.email} disabled className="lux-input bg-[#EFECE5]/40" />
+              </div>
             </div>
+
+            <button type="submit" className="lux-btn-primary text-xs">
+              Update Profile
+            </button>
+          </form>
+
+          <form onSubmit={(e) => void handleChangePasswordSubmit(e)} className="lux-card space-y-4 p-5">
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Job Title</label>
-              <input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} className="lux-input" />
+              <h3 className="font-display text-sm font-bold text-[#252525]">Change Admin Password</h3>
+              <p className="mt-0.5 text-xs text-[#77736C]">
+                Passwords are stored with bcrypt hashing. Updating your password signs out older sessions.
+              </p>
             </div>
-            <div className="sm:col-span-2">
+
+            {pwError && (
+              <div className="rounded-[6px] border border-[#E7C9C6] bg-[#FAF1F0] px-3 py-2 text-xs text-[#A34B45]">
+                {pwError}
+              </div>
+            )}
+
+            <div>
               <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
-                Account Email {currentUser.isPermanentOwner ? '(Permanent Owner Locked)' : ''}
+                Current Password
               </label>
-              <input value={currentUser.email} disabled className="lux-input bg-[#EFECE5]/40" />
+              <div className="flex h-[40px] items-center rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] pl-3 pr-2 focus-within:border-[#A98555]">
+                <input
+                  type={showCurrentPw ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={currentPw}
+                  onChange={(e) => setCurrentPw(e.target.value)}
+                  placeholder="Enter current password"
+                  className="h-full min-w-0 flex-1 bg-transparent text-xs text-[#252525] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  aria-label={showCurrentPw ? 'Hide current password' : 'Show current password'}
+                  onClick={() => setShowCurrentPw((v) => !v)}
+                  className="ml-1 rounded p-1 text-[#77736C] hover:text-[#252525]"
+                >
+                  {showCurrentPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                </button>
+              </div>
             </div>
-          </div>
 
-          <button type="submit" className="lux-btn-primary text-xs">
-            Update Profile
-          </button>
-        </form>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
+                New Password
+              </label>
+              <div className="flex h-[40px] items-center rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] pl-3 pr-2 focus-within:border-[#A98555]">
+                <input
+                  type={showNewPw ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={newPw}
+                  onChange={(e) => setNewPw(e.target.value)}
+                  placeholder="Min 8 chars, letters + numbers"
+                  className="h-full min-w-0 flex-1 bg-transparent text-xs text-[#252525] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
+                  onClick={() => setShowNewPw((v) => !v)}
+                  className="ml-1 rounded p-1 text-[#77736C] hover:text-[#252525]"
+                >
+                  {showNewPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+              <div className="mt-2">
+                <PasswordStrengthMeter password={newPw} />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">
+                Confirm New Password
+              </label>
+              <input
+                type={showNewPw ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={confirmPw}
+                onChange={(e) => setConfirmPw(e.target.value)}
+                placeholder="Re-enter new password"
+                className="lux-input text-xs"
+              />
+            </div>
+
+            <button type="submit" disabled={pwBusy} className="lux-btn-primary text-xs">
+              {pwBusy ? 'Updating...' : 'Save New Password'}
+            </button>
+          </form>
+        </div>
       )}
 
       {tab === 'automation' && <WorkflowAutomationPage notify={notify} />}
@@ -2723,85 +2851,35 @@ export function AgencySettingsPage({
 }
 
 /* ============================================================================
- * 7. PROTOTYPE LOGIN SCREEN (FRONTEND-ONLY AUTH READY FOR REAL AUTH LATER)
+ * 7. ADMIN SIGN-IN SCREEN FALLBACK
  * ========================================================================== */
 export function AgencyAuthScreen({
   notify,
 }: {
   notify: (type: 'success' | 'error' | 'info', msg: string) => void;
 }) {
-  const { state, signInDemo, inviteTeamMember, accessibleClients } = useAgency();
-  const [authTab, setAuthTab] = useState<'login' | 'signup' | 'forgot'>('login');
-  const [email, setEmail] = useState(PERMANENT_OWNER_EMAIL);
-  const [password, setPassword] = useState('••••••••••••');
-  const [signupName, setSignupName] = useState('');
-  const [signupEmail, setSignupEmail] = useState('');
-  const [signupPassword, setSignupPassword] = useState('');
-  const [signupConfirm, setSignupConfirm] = useState('');
-  const [recoveryEmail, setRecoveryEmail] = useState('');
+  const { signInToPortal } = useAgency();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!email.trim() || !password.trim()) {
+    if (!email.trim() || !password) {
       setError('Please enter your email and password.');
       return;
     }
     setSubmitting(true);
-    const res = signInDemo(email);
+    const res = await signInToPortal('agency', email.trim(), password, true);
     setSubmitting(false);
     if (!res.ok) {
       setError(res.error || 'Sign-in failed.');
       return;
     }
     notify('success', 'Signed in to ZENVIO.');
-  }
-
-  function handleSignup(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    if (!signupName.trim() || !signupEmail.trim() || signupPassword.length < 8) {
-      setError('Enter your full name, valid email, and an 8+ character password.');
-      return;
-    }
-    if (signupPassword !== signupConfirm) {
-      setError('Passwords do not match.');
-      return;
-    }
-    if (signupEmail.trim().toLowerCase() === PERMANENT_OWNER_EMAIL) {
-      setError('This email belongs to the permanent Super Admin owner.');
-      return;
-    }
-    const created = inviteTeamMember({
-      fullName: signupName.trim(),
-      email: signupEmail.trim(),
-      avatarUrl: '',
-      role: 'Content Creator',
-      jobTitle: 'Team Collaborator',
-      assignedClientIds: accessibleClients.slice(0, 1).map((c) => c.id),
-      permissions: { ...ROLE_PERMISSION_PRESETS['Content Creator'] },
-    });
-    if (!created.ok) {
-      setError(created.error || 'Could not register account.');
-      return;
-    }
-    notify('success', 'Account request registered in local ZENVIO workspace. You can now sign in.');
-    setEmail(signupEmail.trim());
-    setAuthTab('login');
-  }
-
-  function handleForgot(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    if (!recoveryEmail.trim()) {
-      setError('Enter your registered email address.');
-      return;
-    }
-    notify('info', `Password reset instructions prepared for ${recoveryEmail.trim()} (frontend prototype mode).`);
-    setAuthTab('login');
   }
 
   return (
@@ -2814,44 +2892,12 @@ export function AgencyAuthScreen({
           </p>
         </div>
 
-        <div className="flex rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-0.5 text-xs">
-          {(
-            [
-              ['login', 'Sign In'],
-              ['signup', 'Create Account'],
-              ['forgot', 'Reset Password'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                setError('');
-                setAuthTab(id);
-              }}
-              className={`flex-1 rounded-[6px] px-2.5 py-1.5 font-semibold transition ${
-                authTab === id ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
         <div>
           <h2 className="font-display text-base font-bold text-[#252525]">
-            {authTab === 'login'
-              ? 'Welcome back to ZENVIO'
-              : authTab === 'signup'
-                ? 'Create your ZENVIO account'
-                : 'Recover workspace access'}
+            Agency Workspace Sign In
           </h2>
           <p className="mt-0.5 text-xs text-[#77736C]">
-            {authTab === 'login'
-              ? 'Sign in with the permanent Super Admin account or an invited team member email.'
-              : authTab === 'signup'
-                ? 'Register a new team collaborator profile inside this local workspace.'
-                : 'Enter your account email to trigger a prototype password reset.'}
+            Sign in with your authorized Admin credentials to access ZENVIO.
           </p>
         </div>
 
@@ -2861,143 +2907,52 @@ export function AgencyAuthScreen({
           </div>
         )}
 
-        {authTab === 'login' && (
-          <form onSubmit={handleSubmit} className="space-y-3.5">
-            <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Email Address</label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#77736C]" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="lux-input pl-9"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Password</label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#77736C]" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="lux-input pr-9 pl-9"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute top-2.5 right-3 text-[#77736C] hover:text-[#252525]"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="lux-btn-primary flex w-full items-center justify-center gap-2 text-xs"
-            >
-              <Send className="h-3.5 w-3.5" />
-              {submitting ? 'Signing in to ZENVIO...' : 'Sign In to ZENVIO'}
-            </button>
-          </form>
-        )}
-
-        {authTab === 'signup' && (
-          <form onSubmit={handleSignup} className="space-y-3">
-            <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Full Name</label>
-              <input
-                type="text"
-                value={signupName}
-                onChange={(e) => setSignupName(e.target.value)}
-                placeholder="Aarohi Sharma"
-                className="lux-input"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Work Email</label>
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3.5">
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Email Address</label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#77736C]" />
               <input
                 type="email"
-                value={signupEmail}
-                onChange={(e) => setSignupEmail(e.target.value)}
-                placeholder="name@zenvio.agency"
-                className="lux-input"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@company.com"
+                className="lux-input pl-9"
               />
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Password</label>
-                <input
-                  type="password"
-                  value={signupPassword}
-                  onChange={(e) => setSignupPassword(e.target.value)}
-                  placeholder="8+ chars"
-                  className="lux-input"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Confirm</label>
-                <input
-                  type="password"
-                  value={signupConfirm}
-                  onChange={(e) => setSignupConfirm(e.target.value)}
-                  placeholder="Repeat"
-                  className="lux-input"
-                />
-              </div>
-            </div>
-            <button type="submit" className="lux-btn-primary flex w-full items-center justify-center gap-2 text-xs">
-              Create ZENVIO Account
-            </button>
-          </form>
-        )}
+          </div>
 
-        {authTab === 'forgot' && (
-          <form onSubmit={handleForgot} className="space-y-3">
-            <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Registered Email</label>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold text-[#77736C]">Password</label>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#77736C]" />
               <input
-                type="email"
-                value={recoveryEmail}
-                onChange={(e) => setRecoveryEmail(e.target.value)}
-                placeholder="you@zenvio.agency"
-                className="lux-input"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="lux-input pr-9 pl-9"
               />
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute top-2.5 right-3 text-[#77736C] hover:text-[#252525]"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
-            <button type="submit" className="lux-btn-primary w-full text-xs">
-              Send Reset Instructions
-            </button>
-          </form>
-        )}
+          </div>
 
-        <div className="border-t border-[#E9E3D9] pt-3">
-          <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-[#77736C]">
-            ZENVIO Frontend Prototype Quick Sign-In
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {state.team
-              .filter((m) => m.invitationStatus === 'Accepted' || m.invitationStatus === 'Pending')
-              .slice(0, 4)
-              .map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => {
-                    signInDemo(m.email);
-                    notify('success', `Signed in to ZENVIO as ${m.fullName} (${m.role}).`);
-                  }}
-                  className="rounded-md border border-[#E9E3D9] bg-[#F6F4EF] px-2.5 py-1 text-[11px] font-medium text-[#252525] hover:border-[#A98555]"
-                >
-                  {m.fullName} ({m.role})
-                </button>
-              ))}
-          </div>
-        </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="lux-btn-primary flex w-full items-center justify-center gap-2 text-xs"
+          >
+            <Send className="h-3.5 w-3.5" />
+            {submitting ? 'Signing in to ZENVIO...' : 'Sign In to ZENVIO'}
+          </button>
+        </form>
       </div>
 
       <footer className="mt-5 text-center text-[11px] text-[#77736C]">

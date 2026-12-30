@@ -12,12 +12,23 @@ import {
 import { scheduleMongoSync } from '../db/migrateSqliteToMongo.ts';
 import { verifyFirebaseGoogleIdToken } from '../services/firebaseService.ts';
 import {
+  checkLoginLockout,
+  clearLoginAttempts,
   clearZenvioSessionCookie,
+  extractTokenFromRequest,
+  isAdminOnlyMode,
+  isAuthorizedPrimaryAdmin,
+  isAuthorizedPrimaryAdminEmail,
   mapDbUserRow,
+  recordFailedLoginAttempt,
+  revokeAllZenvioSessions,
+  revokeZenvioSession,
   setZenvioSessionCookie,
+  verifyZenvioJwt,
   type ZenvioAuthedRequest,
 } from '../middleware/zenvioAuth.ts';
 import {
+  zenvioChangePasswordSchema,
   zenvioCreateUserSchema,
   zenvioFirstLoginChangeSchema,
   zenvioLoginSchema,
@@ -72,13 +83,34 @@ function insertAccountAudit(entry: {
   );
 }
 
+export function isSecureRecoveryConfigured(): boolean {
+  return Boolean(process.env.SMTP_HOST?.trim() && process.env.SMTP_USER?.trim());
+}
+
+export function isGoogleAdminLoginEnabled(): boolean {
+  return process.env.GOOGLE_LOGIN_ENABLED === 'true';
+}
+
+export function getAuthConfigHandler(_req: Request, res: Response): void {
+  res.json({
+    adminOnlyMode: isAdminOnlyMode(),
+    passwordRecoveryConfigured: isSecureRecoveryConfigured(),
+    googleLoginEnabled: isGoogleAdminLoginEnabled(),
+  });
+}
+
 export function getAuthSession(req: ZenvioAuthedRequest, res: Response): void {
-  if (!req.zAuth) {
-    res.json({ authenticated: false });
+  const config = {
+    adminOnlyMode: isAdminOnlyMode(),
+    passwordRecoveryConfigured: isSecureRecoveryConfigured(),
+  };
+  if (!req.zAuth || (config.adminOnlyMode && !isAuthorizedPrimaryAdmin(req.zAuth))) {
+    res.json({ authenticated: false, ...config });
     return;
   }
   res.json({
     authenticated: true,
+    ...config,
     portalType: req.zAuth.portalType,
     user: req.zAuth.user,
     platformAdmin: req.zAuth.platformAdmin || null,
@@ -94,7 +126,16 @@ export function loginToPortal(req: Request, res: Response): void {
 
   const { portalType, password, rememberMe } = parsed.data;
   const email = parsed.data.email.toLowerCase().trim();
+  const clientIp = req.ip || req.socket?.remoteAddress || 'local';
   const now = nowMinute();
+
+  const lockout = checkLoginLockout(email, clientIp);
+  if (lockout.locked) {
+    res.status(429).json({
+      error: `Too many failed login attempts. Try again in ${lockout.retryMinutes} minute(s).`,
+    });
+    return;
+  }
 
   if (portalType === 'super-admin') {
     const admin = db
@@ -102,7 +143,28 @@ export function loginToPortal(req: Request, res: Response): void {
       .get(email) as Record<string, unknown> | undefined;
 
     if (!admin || !verifyPasswordScrypt(password, String(admin.password_hash || ''))) {
-      res.status(401).json({ error: 'Invalid Platform Super Admin email or password.' });
+      const attempt = recordFailedLoginAttempt(email, clientIp);
+      if (attempt.lockedNow) {
+        insertAccountAudit({
+          scope: 'platform',
+          actorEmail: email,
+          actorRole: 'Anonymous',
+          action: 'LOGIN_LOCKOUT',
+          targetEmail: email,
+          detail: 'Temporarily locked after 5 consecutive failed login attempts.',
+        });
+      }
+      res.status(401).json({ error: 'Invalid email address or password.' });
+      return;
+    }
+
+    if (
+      isAdminOnlyMode() &&
+      (!Boolean(admin.is_permanent_platform_owner) || !isAuthorizedPrimaryAdminEmail(email))
+    ) {
+      res.status(403).json({
+        error: 'Access denied: ZENVIO is in private Admin-only mode. Only the authorized primary Admin may sign in.',
+      });
       return;
     }
 
@@ -119,6 +181,8 @@ export function loginToPortal(req: Request, res: Response): void {
       return;
     }
 
+    clearLoginAttempts(email, clientIp);
+
     if (!isBcryptHash(String(admin.password_hash || ''))) {
       db.prepare(`UPDATE z_platform_admins SET password_hash = ?, last_login_at = ? WHERE id = ?`).run(
         hashPasswordBcrypt(password),
@@ -134,6 +198,7 @@ export function loginToPortal(req: Request, res: Response): void {
     ).run(`aud_${crypto.randomUUID().slice(0, 8)}`, email, String(admin.role), now);
 
     setZenvioSessionCookie(
+      req,
       res,
       { sub: String(admin.id), portalType: 'super-admin', role: String(admin.role) },
       rememberMe
@@ -166,11 +231,45 @@ export function loginToPortal(req: Request, res: Response): void {
     .get(email) as Record<string, unknown> | undefined;
 
   if (!userRow || !verifyPasswordScrypt(password, String(userRow.password_hash || ''))) {
-    res.status(401).json({ error: 'Incorrect email address or password.' });
+    const attempt = recordFailedLoginAttempt(email, clientIp);
+    if (attempt.lockedNow) {
+      insertAccountAudit({
+        scope: 'agency',
+        actorEmail: email,
+        actorRole: 'Anonymous',
+        action: 'LOGIN_LOCKOUT',
+        targetEmail: email,
+        detail: 'Temporarily locked after 5 consecutive failed login attempts.',
+      });
+    }
+    res.status(401).json({ error: 'Invalid email address or password.' });
     return;
   }
 
   const user = mapDbUserRow(userRow);
+
+  if (
+    isAdminOnlyMode() &&
+    (!user.isPermanentOwner ||
+      !isAuthorizedPrimaryAdminEmail(user.email) ||
+      portalType === 'employee' ||
+      portalType === 'client')
+  ) {
+    insertAccountAudit({
+      scope: 'agency',
+      actorEmail: email,
+      actorRole: user.role,
+      action: 'NON_ADMIN_LOGIN_BLOCKED',
+      targetEmail: email,
+      targetRole: user.role,
+      detail: `Rejected /${portalType}/login attempt in private Admin-only mode.`,
+    });
+    res.status(403).json({
+      error: 'Access denied: ZENVIO is in private Admin-only mode. Only the authorized primary Admin may sign in.',
+    });
+    return;
+  }
+
   if (user.accountStatus === 'Suspended' || user.accountStatus === 'Deactivated') {
     res.status(403).json({
       error: `Account is ${user.accountStatus}. Contact your Agency Owner (${PERMANENT_OWNER_EMAIL}).`,
@@ -199,6 +298,8 @@ export function loginToPortal(req: Request, res: Response): void {
     return;
   }
 
+  clearLoginAttempts(email, clientIp);
+
   if (!isBcryptHash(String(userRow.password_hash || ''))) {
     db.prepare(`UPDATE z_users SET password_hash = ?, last_login_at = ? WHERE id = ?`).run(
       hashPasswordBcrypt(password),
@@ -222,7 +323,7 @@ export function loginToPortal(req: Request, res: Response): void {
     now
   );
 
-  setZenvioSessionCookie(res, { sub: user.id, portalType, role: user.role }, rememberMe);
+  setZenvioSessionCookie(req, res, { sub: user.id, portalType, role: user.role }, rememberMe);
   res.json({
     authenticated: true,
     portalType,
@@ -231,6 +332,12 @@ export function loginToPortal(req: Request, res: Response): void {
 }
 
 export async function firebaseGoogleLoginHandler(req: Request, res: Response): Promise<void> {
+  if (!isGoogleAdminLoginEnabled()) {
+    res.status(403).json({
+      error: 'Google authentication is disabled for this private Admin-only workspace.',
+    });
+    return;
+  }
   const { idToken, portalType = 'agency' } = req.body as {
     idToken?: string;
     portalType?: PortalLoginKind;
@@ -246,18 +353,31 @@ export async function firebaseGoogleLoginHandler(req: Request, res: Response): P
       return;
     }
 
+    if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(verified.email)) {
+      res.status(403).json({
+        error: 'Access denied: Google authentication is restricted to the authorized primary Admin.',
+      });
+      return;
+    }
+
     const userRow = db
       .prepare(`SELECT * FROM z_users WHERE LOWER(email) = ?`)
-      .get(verified.email) as Record<string, unknown> | undefined;
+      .get(verified.email.toLowerCase().trim()) as Record<string, unknown> | undefined;
 
     if (!userRow) {
       res.status(403).json({
-        error: `No ZENVIO account found for ${verified.email}. Ask your Agency Owner to provision your account first.`,
+        error: 'Access denied: no authorized Admin account matches this Google identity.',
       });
       return;
     }
 
     const user = mapDbUserRow(userRow);
+    if (isAdminOnlyMode() && (!user.isPermanentOwner || !isAuthorizedPrimaryAdminEmail(user.email))) {
+      res.status(403).json({
+        error: 'Access denied: private Admin-only mode restricts access to the primary Admin.',
+      });
+      return;
+    }
     if (user.accountStatus === 'Suspended' || user.accountStatus === 'Deactivated') {
       res.status(403).json({ error: `Account is ${user.accountStatus}.` });
       return;
@@ -279,7 +399,7 @@ export async function firebaseGoogleLoginHandler(req: Request, res: Response): P
 
     const now = nowMinute();
     db.prepare(`UPDATE z_users SET last_login_at = ? WHERE id = ?`).run(now, user.id);
-    setZenvioSessionCookie(res, { sub: user.id, portalType, role: user.role }, true);
+    setZenvioSessionCookie(req, res, { sub: user.id, portalType, role: user.role }, true);
     res.json({
       authenticated: true,
       portalType,
@@ -292,8 +412,15 @@ export async function firebaseGoogleLoginHandler(req: Request, res: Response): P
   }
 }
 
-export function logoutPortal(_req: Request, res: Response): void {
-  clearZenvioSessionCookie(res);
+export function logoutPortal(req: Request, res: Response): void {
+  const token = extractTokenFromRequest(req);
+  if (token) {
+    const payload = verifyZenvioJwt(token);
+    if (payload?.jti) {
+      revokeZenvioSession(payload.jti);
+    }
+  }
+  clearZenvioSessionCookie(res, req);
   res.json({ success: true });
 }
 
@@ -310,20 +437,34 @@ export function completeFirstLoginPassword(req: ZenvioAuthedRequest, res: Respon
     return;
   }
   const now = nowMinute();
-  const nextHash = hashPasswordScrypt(newPassword);
+  const nextHash = hashPasswordBcrypt(newPassword);
 
   if (auth.portalType === 'super-admin' && auth.platformAdmin) {
     const adminRow = db
-      .prepare(`SELECT password_hash, status FROM z_platform_admins WHERE id = ?`)
-      .get(auth.platformAdmin.id) as { password_hash: string; status: string } | undefined;
+      .prepare(`SELECT password_hash, status, is_permanent_platform_owner, email FROM z_platform_admins WHERE id = ?`)
+      .get(auth.platformAdmin.id) as
+      | { password_hash: string; status: string; is_permanent_platform_owner: number; email: string }
+      | undefined;
     if (!adminRow || !verifyPasswordScrypt(currentTempPassword, adminRow.password_hash)) {
-      res.status(400).json({ error: 'Current temporary password is incorrect.' });
+      res.status(400).json({ error: 'Current password is incorrect.' });
       return;
     }
     const nextStatus = adminRow.status === 'Pending Activation' ? 'Active' : adminRow.status;
     db.prepare(
       `UPDATE z_platform_admins SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', status = ?, last_login_at = ? WHERE id = ?`
     ).run(nextHash, nextStatus, now, auth.platformAdmin.id);
+
+    if (adminRow.is_permanent_platform_owner) {
+      db.prepare(
+        `UPDATE z_users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', last_login_at = ? WHERE id = 'tm_owner_anjali' OR LOWER(email) = ?`
+      ).run(nextHash, now, adminRow.email.toLowerCase());
+      db.prepare(
+        `UPDATE users SET password_hash = ? WHERE id = 'usr_demo_01' OR LOWER(email) = ?`
+      ).run(nextHash, adminRow.email.toLowerCase());
+    }
+
+    revokeAllZenvioSessions(auth.platformAdmin.id, auth.jti);
+    scheduleMongoSync();
 
     insertAccountAudit({
       scope: 'platform',
@@ -332,23 +473,35 @@ export function completeFirstLoginPassword(req: ZenvioAuthedRequest, res: Respon
       action: 'PASSWORD_CHANGED',
       targetEmail: auth.platformAdmin.email,
       targetRole: auth.platformAdmin.role,
-      detail: 'Completed first-login temporary password replacement via Express auth.',
+      detail: 'Completed mandatory first-login password update.',
     });
     res.json({ success: true });
     return;
   }
 
   const userRow = db
-    .prepare(`SELECT password_hash FROM z_users WHERE id = ?`)
-    .get(auth.user.id) as { password_hash: string } | undefined;
+    .prepare(`SELECT password_hash, is_permanent_owner, email FROM z_users WHERE id = ?`)
+    .get(auth.user.id) as { password_hash: string; is_permanent_owner: number; email: string } | undefined;
   if (!userRow || !verifyPasswordScrypt(currentTempPassword, userRow.password_hash)) {
-    res.status(400).json({ error: 'Current temporary password is incorrect.' });
+    res.status(400).json({ error: 'Current password is incorrect.' });
     return;
   }
 
   db.prepare(
     `UPDATE z_users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', account_status = 'Active', invitation_status = 'Accepted', last_login_at = ? WHERE id = ?`
   ).run(nextHash, now, auth.user.id);
+
+  if (userRow.is_permanent_owner) {
+    db.prepare(
+      `UPDATE z_platform_admins SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', last_login_at = ? WHERE id = 'pa_owner_anjali' OR LOWER(email) = ?`
+    ).run(nextHash, now, userRow.email.toLowerCase());
+    db.prepare(
+      `UPDATE users SET password_hash = ? WHERE id = 'usr_demo_01' OR LOWER(email) = ?`
+    ).run(nextHash, userRow.email.toLowerCase());
+  }
+
+  revokeAllZenvioSessions(auth.user.id, auth.jti);
+  scheduleMongoSync();
 
   insertAccountAudit({
     scope: 'agency',
@@ -363,7 +516,80 @@ export function completeFirstLoginPassword(req: ZenvioAuthedRequest, res: Respon
   res.json({ success: true });
 }
 
+export function changePasswordHandler(req: ZenvioAuthedRequest, res: Response): void {
+  const parsed = zenvioChangePasswordSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid password change payload.' });
+    return;
+  }
+  const auth = req.zAuth!;
+  const { currentPassword, newPassword } = parsed.data;
+  if (currentPassword === newPassword) {
+    res.status(400).json({ error: 'New password must be different from your current password.' });
+    return;
+  }
+
+  const targetUserId = auth.platformAdmin?.id || auth.user.id;
+  const currentHashRow = auth.platformAdmin
+    ? (db.prepare(`SELECT password_hash FROM z_platform_admins WHERE id = ?`).get(auth.platformAdmin.id) as
+        | { password_hash: string }
+        | undefined)
+    : (db.prepare(`SELECT password_hash FROM z_users WHERE id = ?`).get(auth.user.id) as
+        | { password_hash: string }
+        | undefined);
+
+  if (!currentHashRow || !verifyPasswordScrypt(currentPassword, currentHashRow.password_hash)) {
+    res.status(401).json({ error: 'Current password is incorrect.' });
+    return;
+  }
+
+  const nextHash = hashPasswordBcrypt(newPassword);
+  const now = nowMinute();
+
+  if (auth.user.isPermanentOwner || auth.platformAdmin?.isPermanentPlatformOwner) {
+    db.prepare(
+      `UPDATE z_users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '' WHERE id = 'tm_owner_anjali' OR LOWER(email) = ?`
+    ).run(nextHash, PERMANENT_OWNER_EMAIL);
+    db.prepare(
+      `UPDATE z_platform_admins SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '' WHERE id = 'pa_owner_anjali' OR LOWER(email) = ?`
+    ).run(nextHash, PERMANENT_OWNER_EMAIL);
+    db.prepare(
+      `UPDATE users SET password_hash = ? WHERE id = 'usr_demo_01' OR LOWER(email) = ?`
+    ).run(nextHash, PERMANENT_OWNER_EMAIL);
+    db.prepare(
+      `UPDATE admin_users SET password_hash = ? WHERE id = 'adm_super_01' OR LOWER(email) = ?`
+    ).run(nextHash, PERMANENT_OWNER_EMAIL);
+  } else {
+    db.prepare(`UPDATE z_users SET password_hash = ?, must_change_password = 0 WHERE id = ?`).run(
+      nextHash,
+      auth.user.id
+    );
+  }
+
+  revokeAllZenvioSessions(targetUserId, auth.jti);
+  scheduleMongoSync();
+
+  insertAccountAudit({
+    scope: auth.platformAdmin ? 'platform' : 'agency',
+    actorEmail: auth.user.email,
+    actorRole: auth.platformAdmin?.role || auth.user.role,
+    action: 'PASSWORD_CHANGED',
+    targetEmail: auth.user.email,
+    targetRole: auth.user.role,
+    detail: `Updated account password securely at ${now}.`,
+  });
+
+  res.json({ ok: true, message: 'Password updated securely.' });
+}
+
 export function requestPasswordResetHandler(req: Request, res: Response): void {
+  if (!isSecureRecoveryConfigured()) {
+    res.status(501).json({
+      error: 'Password recovery is disabled because no secure recovery email transport is configured on the server.',
+    });
+    return;
+  }
+
   const parsed = zenvioResetRequestSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'Valid email required.' });
@@ -371,6 +597,13 @@ export function requestPasswordResetHandler(req: Request, res: Response): void {
   }
   const email = parsed.data.email.toLowerCase().trim();
   const { portalScope } = parsed.data;
+
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(email)) {
+    res.status(403).json({
+      error: 'Password recovery is restricted to the authorized primary Admin.',
+    });
+    return;
+  }
 
   if (portalScope === 'super-admin') {
     const admin = db
@@ -417,22 +650,31 @@ export function requestPasswordResetHandler(req: Request, res: Response): void {
     detail: `Issued SHA-256 hashed single-use reset token (expires ${expiresAt}).`,
   });
 
-  // Return local preview token ONLY in non-production / unconfigured-SMTP prototype mode
-  const smtpConfigured = Boolean(process.env.SMTP_HOST?.trim());
+  // Never expose reset tokens in HTTP responses
   res.json({
     ok: true,
     expiresAt,
-    ...(smtpConfigured ? {} : { previewToken: rawToken }),
+    message: 'If the account is eligible, password recovery instructions have been dispatched.',
   });
 }
 
 export function completePasswordResetHandler(req: Request, res: Response): void {
+  if (!isSecureRecoveryConfigured()) {
+    res.status(501).json({
+      error: 'Password recovery is disabled because no secure recovery email transport is configured on the server.',
+    });
+    return;
+  }
   const parsed = zenvioResetCompleteSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid reset request.' });
     return;
   }
   const email = parsed.data.email.toLowerCase().trim();
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(email)) {
+    res.status(403).json({ error: 'Forbidden.' });
+    return;
+  }
   const tokenHash = hashSha256(parsed.data.rawToken.trim().toUpperCase());
 
   const tok = db
@@ -452,7 +694,7 @@ export function completePasswordResetHandler(req: Request, res: Response): void 
     return;
   }
 
-  const nextHash = hashPasswordScrypt(parsed.data.newPassword);
+  const nextHash = hashPasswordBcrypt(parsed.data.newPassword);
   db.prepare(`UPDATE z_password_reset_tokens SET used = 1 WHERE id = ?`).run(tok.id);
 
   if (tok.portal_scope === 'super-admin') {

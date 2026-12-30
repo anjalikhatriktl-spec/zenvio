@@ -32,10 +32,10 @@ export function SuperAdminAuth({
   const [showPw, setShowPw] = useState(false);
 
   const [mfaCode, setMfaCode] = useState('');
-  const [previewMfa, setPreviewMfa] = useState('');
+  const [previewMfa] = useState('');
 
   const [recoveryCode, setRecoveryCode] = useState('');
-  const [previewRecovery, setPreviewRecovery] = useState('');
+  const [previewRecovery] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [recoveryStep, setRecoveryStep] = useState<'email' | 'reset'>('email');
 
@@ -56,7 +56,6 @@ export function SuperAdminAuth({
         body: JSON.stringify({ email: email.trim(), password }),
       });
       if (res.mfaRequired) {
-        setPreviewMfa(res.previewMfaCode || '');
         setView('mfa');
       } else if (res.admin) {
         onAuthenticated(res.admin);
@@ -90,11 +89,10 @@ export function SuperAdminAuth({
     setError('');
     setLoading(true);
     try {
-      const res = await apiRequest<{ previewCode?: string }>('/api/admin/auth/forgot-password', {
+      await apiRequest<{ previewCode?: string }>('/api/admin/auth/forgot-password', {
         method: 'POST',
         body: JSON.stringify({ email: email.trim() }),
       });
-      setPreviewRecovery(res.previewCode || '');
       setRecoveryStep('reset');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Recovery request failed.');
@@ -207,18 +205,8 @@ export function SuperAdminAuth({
               )}
 
               <button type="submit" disabled={loading} className="lux-btn-primary w-full py-2.5 text-sm">
-                {loading ? 'Verifying...' : 'Continue to MFA Verification'}
+                {loading ? 'Verifying...' : 'Sign In to Admin Portal'}
               </button>
-
-              <div className="rounded-[8px] border border-[#E9E3D9] bg-[#F6F4EF] p-3 text-[11px] text-[#77736C]">
-                <div className="font-semibold text-[#252525]">Seeded Internal Role Accounts:</div>
-                <div className="mt-1 space-y-0.5 font-mono">
-                  <div>Super Admin: admin@zenvio.internal / AdminVault2026!</div>
-                  <div>Support Admin: support@zenvio.internal / SupportDesk2026!</div>
-                  <div>Technical Admin: ops@zenvio.internal / TechOps2026!</div>
-                  <div>Billing Admin: billing@zenvio.internal / BillingOps2026!</div>
-                </div>
-              </div>
             </form>
           )}
 

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
 import { db, DEFAULT_ROLE_PERMISSIONS } from './db.ts';
+import { isAdminOnlyMode, isAuthorizedPrimaryAdminEmail } from './zenvio/middleware/zenvioAuth.ts';
 
 const SESSION_SECRET =
   process.env.SESSION_SECRET || 'socialflow-dev-secret-change-in-production-2026';
@@ -152,6 +153,12 @@ export function requireAuth(req: AuthedRequest, res: Response, next: NextFunctio
 
   if (!user) {
     res.status(401).json({ error: 'User account not found.' });
+    return;
+  }
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(user.email)) {
+    res.status(403).json({
+      error: 'Forbidden: ZENVIO is restricted to the authorized primary Admin.',
+    });
     return;
   }
   if (user.account_status === 'suspended') {

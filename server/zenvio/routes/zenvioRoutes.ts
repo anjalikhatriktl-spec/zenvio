@@ -5,6 +5,7 @@ import multer from 'multer';
 import { UPLOADS_DIR } from '../../db.ts';
 import {
   forbidClientRole,
+  requireAdminOnlyAccess,
   requirePasswordReady,
   requireSuperAdminClearance,
   requireZenvioAuth,
@@ -15,10 +16,12 @@ import {
 } from '../middleware/zenvioAuth.ts';
 import {
   changeAccountStatusHandler,
+  changePasswordHandler,
   completeFirstLoginPassword,
   completePasswordResetHandler,
   createManagedUserHandler,
   firebaseGoogleLoginHandler,
+  getAuthConfigHandler,
   getAuthSession,
   issueTempPasswordHandler,
   loginToPortal,
@@ -113,6 +116,7 @@ const mediaUpload = multer({
 const router = Router();
 
 // ---------- AUTHENTICATION & PASSWORD LIFECYCLE ----------
+router.get('/auth/config', getAuthConfigHandler);
 router.get('/auth/me', (req: ZenvioAuthedRequest, res) => {
   req.zAuth = resolveSessionFromRequest(req) || undefined;
   getAuthSession(req, res);
@@ -120,15 +124,17 @@ router.get('/auth/me', (req: ZenvioAuthedRequest, res) => {
 router.post('/auth/login', zenvioRateLimit(25, 60_000), loginToPortal);
 router.post('/auth/firebase-google', zenvioRateLimit(25, 60_000), firebaseGoogleLoginHandler);
 router.post('/auth/logout', logoutPortal);
-router.get('/integrations/firebase/public', getFirebasePublicConfigHandler);
+router.get('/integrations/firebase/public', requireZenvioAuth, requireAdminOnlyAccess, getFirebasePublicConfigHandler);
 router.post('/auth/reset-request', zenvioRateLimit(15, 60_000), requestPasswordResetHandler);
 router.post('/auth/reset-complete', zenvioRateLimit(15, 60_000), completePasswordResetHandler);
-router.post('/auth/first-login-password', requireZenvioAuth, completeFirstLoginPassword);
+router.post('/auth/first-login-password', requireZenvioAuth, requireAdminOnlyAccess, completeFirstLoginPassword);
+router.post('/auth/change-password', requireZenvioAuth, requireAdminOnlyAccess, requirePasswordReady, changePasswordHandler);
 // Signed OAuth callback endpoint (protected via HMAC-SHA256 signed state parameter)
 router.get('/oauth/:platform/callback', oauthCallbackHandler);
 
-// Protected ZENVIO Workspace APIs (requires valid HttpOnly JWT + first-login password cleared)
+// Protected ZENVIO Workspace APIs (requires valid HttpOnly JWT + Admin-only authorization + first-login password cleared)
 router.use(requireZenvioAuth);
+router.use(requireAdminOnlyAccess);
 router.use(requirePasswordReady);
 
 // Bootstrap, Infrastructure Readiness & OAuth

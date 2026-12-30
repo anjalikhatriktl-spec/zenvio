@@ -16,6 +16,19 @@ export const zenvioFirstLoginChangeSchema = z.object({
     .regex(STRONG_PW_REGEX, 'New password must be 8+ chars with letters and numbers.'),
 });
 
+export const zenvioChangePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Current password is required.'),
+    newPassword: z
+      .string()
+      .regex(STRONG_PW_REGEX, 'New password must be 8+ chars with letters and numbers.'),
+    confirmPassword: z.string().min(1, 'Password confirmation is required.'),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: 'New password and confirmation do not match.',
+    path: ['confirmPassword'],
+  });
+
 export const zenvioResetRequestSchema = z.object({
   portalScope: z.enum(['super-admin', 'agency', 'employee', 'client']),
   email: z.string().trim().email('Valid email address required.'),

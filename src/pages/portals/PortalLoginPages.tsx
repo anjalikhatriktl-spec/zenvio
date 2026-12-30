@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Eye,
   EyeOff,
@@ -7,51 +7,43 @@ import {
   Building2,
   Users,
   Briefcase,
-  AlertCircle,
   CheckCircle2,
 } from 'lucide-react';
 import { useAgency } from '../../context/AgencyContext';
-import { zenvioApi } from '../../lib/zenvioApi';
 import { ZenvioLogo } from '../../components/ZenvioLogo';
 import { PasswordStrengthMeter } from '../../components/PasswordStrengthMeter';
-import { PERMANENT_OWNER_EMAIL } from '../../services/rbac';
 import type { PortalLoginKind } from '../../types/agency';
 
 interface PortalMeta {
   title: string;
   subtitle: string;
   badge: string;
-  defaultEmail: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const PORTAL_META: Record<PortalLoginKind, PortalMeta> = {
   'super-admin': {
     title: 'Platform Administration Sign In',
-    subtitle: 'Restricted console for authorized ZENVIO Super Admin & Platform Support staff.',
+    subtitle: 'Restricted console for the authorized ZENVIO Super Admin.',
     badge: 'Internal Platform Control',
-    defaultEmail: PERMANENT_OWNER_EMAIL,
     icon: Shield,
   },
   agency: {
     title: 'Agency Workspace Sign In',
-    subtitle: 'Sign in as Agency Owner or Agency Administrator to manage clients, operations, and billing.',
-    badge: 'Agency Owner & Admin Portal',
-    defaultEmail: PERMANENT_OWNER_EMAIL,
+    subtitle: 'Sign in with your authorized Admin credentials to manage your workspace.',
+    badge: 'Private Admin Workspace',
     icon: Building2,
   },
   employee: {
-    title: 'Employee Workspace Sign In',
-    subtitle: 'Sign in with your team credentials to view assigned clients, tasks, and production schedules.',
-    badge: 'Team Member Portal',
-    defaultEmail: 'priya@zenvio.agency',
+    title: 'Agency Workspace Sign In',
+    subtitle: 'Sign in with your authorized Admin credentials to manage your workspace.',
+    badge: 'Private Admin Workspace',
     icon: Users,
   },
   client: {
-    title: 'Client Portal Sign In',
-    subtitle: 'Access your dedicated workspace to review content, approve posts, download reports, and message your team.',
-    badge: 'Private Client Workspace',
-    defaultEmail: 'admissions@rksdskillcenter.example.in',
+    title: 'Agency Workspace Sign In',
+    subtitle: 'Sign in with your authorized Admin credentials to manage your workspace.',
+    badge: 'Private Admin Workspace',
     icon: Briefcase,
   },
 };
@@ -67,12 +59,14 @@ export function PortalLoginScreen({
   onAuthenticated: (dashboardPath: string) => void;
   notify: (type: 'success' | 'error' | 'info', msg: string) => void;
 }) {
-  const { signInToPortal, requestPasswordReset, completePasswordReset } = useAgency();
-  const meta = PORTAL_META[portalKind];
+  const { authConfig, signInToPortal, requestPasswordReset, completePasswordReset } = useAgency();
+  const effectivePortal: PortalLoginKind =
+    authConfig.adminOnlyMode && portalKind !== 'super-admin' ? 'agency' : portalKind;
+  const meta = PORTAL_META[effectivePortal];
   const BadgeIcon = meta.icon;
 
-  const [email, setEmail] = useState(meta.defaultEmail);
-  const [password, setPassword] = useState('DemoPass2026!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [forgotMode, setForgotMode] = useState(false);
@@ -80,97 +74,9 @@ export function PortalLoginScreen({
   const [resetTokenInput, setResetTokenInput] = useState('');
   const [resetNewPw, setResetNewPw] = useState('');
   const [resetConfirmPw, setResetConfirmPw] = useState('');
-  const [mockDispatchNotice, setMockDispatchNotice] = useState<{
-    token: string;
-    expiresAt: string;
-  } | null>(null);
   const [resetCompletedMsg, setResetCompletedMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [firebasePublic, setFirebasePublic] = useState<{
-    enabled: boolean;
-    googleSignInReady: boolean;
-    webConfig: {
-      apiKey: string;
-      authDomain: string;
-      projectId: string;
-      storageBucket: string;
-      appId: string;
-    } | null;
-  } | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    zenvioApi<typeof firebasePublic>('/integrations/firebase/public')
-      .then((res) => {
-        if (mounted) setFirebasePublic(res);
-      })
-      .catch(() => {
-        // optional Firebase Google login stays hidden if unavailable
-      });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  async function handleFirebaseGoogleLogin() {
-    if (!firebasePublic?.googleSignInReady || !firebasePublic.webConfig) return;
-    setError('');
-    setLoading(true);
-    try {
-      const { initializeApp, getApps } = await import('firebase/app');
-      const { getAuth, GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
-      const app =
-        getApps().find((a) => a.name === 'zenvio-web') ||
-        initializeApp(firebasePublic.webConfig, 'zenvio-web');
-      const auth = getAuth(app);
-      const cred = await signInWithPopup(auth, new GoogleAuthProvider());
-      const idToken = await cred.user.getIdToken();
-      await zenvioApi('/auth/firebase-google', {
-        method: 'POST',
-        body: JSON.stringify({ idToken, portalType: portalKind }),
-      });
-      const target =
-        portalKind === 'super-admin'
-          ? '/super-admin/dashboard'
-          : portalKind === 'client'
-            ? '/client/dashboard'
-            : portalKind === 'employee'
-              ? '/employee/dashboard'
-              : '/agency/dashboard';
-      window.location.assign(target);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google Sign-In failed.');
-      setLoading(false);
-    }
-  }
-
-  const portalDemoAccounts = (() => {
-    if (portalKind === 'super-admin') {
-      return [
-        { label: 'Anjali Khatri (Platform Super Admin)', email: PERMANENT_OWNER_EMAIL },
-        { label: 'Aarav Deshpande (Platform Support)', email: 'support@zenvio.internal' },
-      ];
-    }
-    if (portalKind === 'agency') {
-      return [
-        { label: 'Anjali Khatri (Agency Owner)', email: PERMANENT_OWNER_EMAIL },
-        { label: 'Vikramaditya Rao (Agency Admin)', email: 'vikram@zenvio.agency' },
-      ];
-    }
-    if (portalKind === 'client') {
-      return [
-        { label: 'Rajeev Sharma (RKSD Client)', email: 'admissions@rksdskillcenter.example.in' },
-        { label: 'Meera Malhotra (Luxe Atelier)', email: 'studio@luxeatelier.example.com' },
-      ];
-    }
-    return [
-      { label: 'Priya Nair (Account Manager)', email: 'priya@zenvio.agency' },
-      { label: 'Rohan Kapoor (Content Creator)', email: 'rohan@zenvio.agency' },
-      { label: 'Sanya Verma (Social Media Manager)', email: 'sanya@zenvio.agency' },
-      { label: 'Meenakshi Iyer (Finance Manager)', email: 'meenakshi@zenvio.agency' },
-    ];
-  })();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -181,22 +87,17 @@ export function PortalLoginScreen({
       return;
     }
 
-    if (forgotMode) {
+    if (forgotMode && authConfig.passwordRecoveryConfigured) {
       if (resetStage === 'request') {
         setLoading(true);
-        const res = await requestPasswordReset(portalKind, email.trim());
+        const res = await requestPasswordReset(effectivePortal, email.trim());
         setLoading(false);
         if (!res.ok) {
           setError(res.error || 'Could not initiate password reset.');
           return;
         }
-        setMockDispatchNotice(
-          res.previewToken
-            ? { token: res.previewToken, expiresAt: res.expiresAt || '' }
-            : null
-        );
         setResetStage('confirm');
-        notify('info', `Single-use reset token generated for ${email.trim()}.`);
+        notify('info', 'If eligible, recovery instructions were sent to your email.');
         return;
       }
 
@@ -217,7 +118,6 @@ export function PortalLoginScreen({
       }
       setForgotMode(false);
       setResetStage('request');
-      setMockDispatchNotice(null);
       setResetTokenInput('');
       setResetNewPw('');
       setResetConfirmPw('');
@@ -233,21 +133,15 @@ export function PortalLoginScreen({
     }
 
     setLoading(true);
-    const res = await signInToPortal(portalKind, email, password, rememberMe);
+    const res = await signInToPortal(effectivePortal, email, password, rememberMe);
     setLoading(false);
     if (!res.ok) {
       setError(res.error || 'Authentication failed.');
       return;
     }
-    notify('success', `Signed in to ZENVIO (${meta.badge}).`);
+    notify('success', 'Signed in to ZENVIO.');
     const target =
-      portalKind === 'super-admin'
-        ? '/super-admin/dashboard'
-        : portalKind === 'client'
-          ? '/client/dashboard'
-          : portalKind === 'employee'
-            ? '/employee/dashboard'
-            : '/agency/dashboard';
+      effectivePortal === 'super-admin' ? '/super-admin/dashboard' : '/agency/dashboard';
     onAuthenticated(target);
   }
 
@@ -272,13 +166,6 @@ export function PortalLoginScreen({
             <p className="mt-1 text-xs leading-relaxed text-[#77736C]">{meta.subtitle}</p>
           </div>
 
-          <div className="flex items-start gap-2 rounded-[6px] border border-[#E9E3D9] bg-[#F6F4EF] px-3 py-2 text-[11px] text-[#77736C]">
-            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A98555]" />
-            <span>
-              <strong className="font-medium text-[#252525]">Server Session Auth:</strong> Express scrypt &amp; HttpOnly JWT cookie authentication. Demo password: <code className="font-mono text-[#252525]">DemoPass2026!</code>
-            </span>
-          </div>
-
           {error && (
             <div
               role="alert"
@@ -292,20 +179,6 @@ export function PortalLoginScreen({
             <div className="flex items-center gap-2 rounded-[6px] border border-[#C7DBC9] bg-[#F1F6F2] px-3 py-2.5 text-xs text-[#3D6B4F]">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{resetCompletedMsg}</span>
-            </div>
-          )}
-
-          {mockDispatchNotice && forgotMode && resetStage === 'confirm' && (
-            <div className="space-y-1 rounded-[6px] border border-[#C7DBC9] bg-[#F1F6F2] px-3 py-2.5 text-xs text-[#3D6B4F]">
-              <div className="flex items-center gap-1.5 font-semibold">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span>Reset Token Issued (Mock Email Preview)</span>
-              </div>
-              <p className="text-[11px]">
-                Single-use token:{' '}
-                <strong className="font-mono text-[#252525]">{mockDispatchNotice.token}</strong>{' '}
-                (expires {mockDispatchNotice.expiresAt})
-              </p>
             </div>
           )}
 
@@ -428,7 +301,6 @@ export function PortalLoginScreen({
                   onClick={() => {
                     setForgotMode(false);
                     setResetStage('request');
-                    setMockDispatchNotice(null);
                     setError('');
                   }}
                   className="font-medium text-[#A98555] hover:underline"
@@ -437,13 +309,12 @@ export function PortalLoginScreen({
                 </button>
               )}
 
-              {!forgotMode && (
+              {!forgotMode && authConfig.passwordRecoveryConfigured && (
                 <button
                   type="button"
                   onClick={() => {
                     setForgotMode(true);
                     setResetStage('request');
-                    setMockDispatchNotice(null);
                     setError('');
                   }}
                   className="font-medium text-[#A98555] hover:underline"
@@ -463,97 +334,17 @@ export function PortalLoginScreen({
                   ? 'Please wait...'
                   : forgotMode
                     ? resetStage === 'request'
-                      ? 'Generate Reset Token'
+                      ? 'Send Recovery Email'
                       : 'Verify Token & Update Password'
                     : 'Sign In to ZENVIO'}
               </span>
               {!loading && <ArrowRight className="h-3.5 w-3.5" />}
             </button>
-
-            {!forgotMode && portalKind !== 'super-admin' && firebasePublic?.googleSignInReady && (
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => void handleFirebaseGoogleLogin()}
-                className="lux-btn-secondary flex w-full items-center justify-center gap-2 py-2.5 text-xs font-medium"
-              >
-                <span>Continue with Google (Firebase Auth)</span>
-              </button>
-            )}
           </form>
-
-          {/* Portal-Scoped Mock Quick-Fill */}
-          {portalDemoAccounts.length > 0 && !forgotMode && (
-            <div className="border-t border-[#E9E3D9] pt-3.5">
-              <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-[#77736C]">
-                Demo Accounts ({meta.badge})
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {portalDemoAccounts.map((acc) => (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    onClick={() => {
-                      setEmail(acc.email);
-                      setError('');
-                    }}
-                    className={`rounded-[5px] border px-2 py-1 text-[11px] font-medium transition ${
-                      email.toLowerCase() === acc.email.toLowerCase()
-                        ? 'border-[#A98555] bg-[#F5F0E7] text-[#252525]'
-                        : 'border-[#E9E3D9] bg-[#F6F4EF] text-[#77736C] hover:text-[#252525]'
-                    }`}
-                  >
-                    {acc.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Public Login Switcher: Never exposes /super-admin/login on customer/employee/client screens */}
-        {portalKind !== 'super-admin' ? (
-          <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[#77736C]">
-            <span>Switch portal:</span>
-            <button
-              type="button"
-              onClick={() => onSwitchPortalPath('/agency/login')}
-              className={
-                portalKind === 'agency'
-                  ? 'font-semibold text-[#252525] underline'
-                  : 'hover:text-[#252525]'
-              }
-            >
-              Agency Login
-            </button>
-            <span>•</span>
-            <button
-              type="button"
-              onClick={() => onSwitchPortalPath('/employee/login')}
-              className={
-                portalKind === 'employee'
-                  ? 'font-semibold text-[#252525] underline'
-                  : 'hover:text-[#252525]'
-              }
-            >
-              Employee Login
-            </button>
-            <span>•</span>
-            <button
-              type="button"
-              onClick={() => onSwitchPortalPath('/client/login')}
-              className={
-                portalKind === 'client'
-                  ? 'font-semibold text-[#252525] underline'
-                  : 'hover:text-[#252525]'
-              }
-            >
-              Client Portal
-            </button>
-          </div>
-        ) : (
+        {effectivePortal === 'super-admin' && (
           <div className="text-center text-xs text-[#77736C]">
-            Looking for an agency workspace?{' '}
             <button
               type="button"
               onClick={() => onSwitchPortalPath('/agency/login')}

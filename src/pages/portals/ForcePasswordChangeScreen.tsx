@@ -70,10 +70,10 @@ export function ForcePasswordChangeScreen({
         <div className="lux-card space-y-4 p-6 sm:p-7">
           <div>
             <h1 className="font-display text-lg font-semibold text-[#252525]">
-              Update Temporary Password
+              Update Initial Password
             </h1>
             <p className="mt-1 text-xs leading-relaxed text-[#77736C]">
-              Welcome <strong className="text-[#252525]">{userName}</strong> ({roleLabel}). Before accessing <span className="font-medium text-[#252525]">{userEmail}</span>, please replace your administrator-issued temporary password with a private password.
+              Welcome <strong className="text-[#252525]">{userName}</strong> ({roleLabel}). Before accessing <span className="font-medium text-[#252525]">{userEmail}</span>, please replace your initial password with a private password.
             </p>
           </div>
 
@@ -89,19 +89,21 @@ export function ForcePasswordChangeScreen({
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-medium text-[#252525]">
-                Temporary Password
+                Current Initial / Temporary Password
               </label>
               <div className="flex h-[44px] w-full items-center rounded-[7px] border border-[#E9E3D9] bg-[#F6F4EF] pl-3.5 pr-2 transition focus-within:border-[#A98555] focus-within:ring-2 focus-within:ring-[#A98555]/15">
                 <input
                   type={showCurrent ? 'text' : 'password'}
+                  autoComplete="current-password"
                   required
                   value={currentTempPw}
                   onChange={(e) => setCurrentTempPw(e.target.value)}
-                  placeholder="Enter temporary password"
+                  placeholder="Enter current password"
                   className="h-full min-w-0 flex-1 bg-transparent text-[13.5px] leading-normal text-[#252525] placeholder:text-[#9A958C] focus:outline-none"
                 />
                 <button
                   type="button"
+                  aria-label={showCurrent ? 'Hide current password' : 'Show current password'}
                   onClick={() => setShowCurrent((v) => !v)}
                   className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-[#77736C] hover:bg-[#F5F0E7] hover:text-[#252525]"
                 >
@@ -171,7 +173,7 @@ export function ForcePasswordChangeScreen({
 
       <footer className="mt-6 text-center text-[11px] text-[#77736C]">
         <span className="font-display font-semibold tracking-[0.14em] text-[#252525]">ZENVIO</span>{' '}
-        • Mandatory Security Enforcement (Mock Prototype)
+        • Mandatory First-Login Security Enforcement
       </footer>
     </div>
   );

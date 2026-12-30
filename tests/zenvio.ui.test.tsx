@@ -34,11 +34,17 @@ describe('ZENVIO UI & Authentication Gate Verification', () => {
       expect(screen.getAllByText('ZENVIO').length).toBeGreaterThanOrEqual(1);
     });
     expect(screen.getByText('Agency Workspace Sign In')).toBeTruthy();
+    expect(screen.queryByText(/Demo password/i)).toBeNull();
+    expect(screen.queryByText(/Demo Accounts/i)).toBeNull();
+    expect(screen.queryByText(/Continue with Google/i)).toBeNull();
+    expect(screen.queryByText(/Forgot password/i)).toBeNull();
 
     const emailInput = screen.getByLabelText('Email Address') as HTMLInputElement;
     const passwordInput = screen.getByLabelText('Password') as HTMLInputElement;
     expect(emailInput.type).toBe('email');
+    expect(emailInput.value).toBe('');
     expect(passwordInput.type).toBe('password');
+    expect(passwordInput.value).toBe('');
 
     const toggleBtn = screen.getByLabelText('Show password');
     fireEvent.click(toggleBtn);
@@ -49,18 +55,23 @@ describe('ZENVIO UI & Authentication Gate Verification', () => {
     expect(passwordInput.type).toBe('password');
   });
 
-  it('does NOT auto-login unauthenticated browsers into a dashboard', async () => {
+  it('redirects unauthenticated direct URL visits to /agency/login and never auto-logins', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ authenticated: false }),
+      json: async () => ({
+        authenticated: false,
+        adminOnlyMode: true,
+        passwordRecoveryConfigured: false,
+      }),
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    window.history.pushState({}, '', '/agency/login');
+    window.history.pushState({}, '', '/agency/dashboard');
     render(<App />);
 
     await waitFor(() => {
       expect(screen.getByText('Agency Workspace Sign In')).toBeTruthy();
+      expect(window.location.pathname).toBe('/agency/login');
     });
     expect(screen.queryByText('Agency Command Center')).toBeNull();
   });

@@ -28,6 +28,14 @@ import {
   requireAdminPermission,
   type AdminAuthedRequest,
 } from '../adminAuth.ts';
+import {
+  checkLoginLockout,
+  clearLoginAttempts,
+  isAdminOnlyMode,
+  isAuthorizedPrimaryAdminEmail,
+  recordFailedLoginAttempt,
+} from '../zenvio/middleware/zenvioAuth.ts';
+import { isSecureRecoveryConfigured } from '../zenvio/controllers/authController.ts';
 
 const router = Router();
 
@@ -35,11 +43,19 @@ function hashSecret(raw: string): string {
   return crypto.createHash('sha256').update(raw).digest('hex');
 }
 
-function setAdminCookie(res: import('express').Response, token: string): void {
+function setAdminCookie(
+  req: import('express').Request,
+  res: import('express').Response,
+  token: string
+): void {
+  const isHttps =
+    process.env.NODE_ENV === 'production' ||
+    req.secure ||
+    req.headers['x-forwarded-proto'] === 'https';
   res.cookie(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    secure: Boolean(isHttps),
     maxAge: ADMIN_SESSION_MS,
     path: '/',
   });
@@ -60,6 +76,15 @@ router.post('/auth/login', adminRateLimit(15, 60_000), (req, res) => {
   }
 
   const email = parsed.data.email.toLowerCase().trim();
+  const clientIp = req.ip || req.socket?.remoteAddress || 'local';
+  const lockout = checkLoginLockout(email, clientIp);
+  if (lockout.locked) {
+    res.status(429).json({
+      error: `Too many failed login attempts. Try again in ${lockout.retryMinutes} minute(s).`,
+    });
+    return;
+  }
+
   const admin = db
     .prepare(
       `SELECT id, email, password_hash, full_name, role_name, status, mfa_enabled
@@ -78,7 +103,15 @@ router.post('/auth/login', adminRateLimit(15, 60_000), (req, res) => {
     | undefined;
 
   if (!admin || !verifyPassword(parsed.data.password, admin.password_hash)) {
+    recordFailedLoginAttempt(email, clientIp);
     res.status(401).json({ error: 'Invalid internal administrator credentials.' });
+    return;
+  }
+
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(admin.email)) {
+    res.status(403).json({
+      error: 'Access denied: ZENVIO is restricted to the authorized primary Admin.',
+    });
     return;
   }
 
@@ -86,6 +119,8 @@ router.post('/auth/login', adminRateLimit(15, 60_000), (req, res) => {
     res.status(403).json({ error: 'This internal administrator account is suspended.' });
     return;
   }
+
+  clearLoginAttempts(email, clientIp);
 
   if (admin.mfa_enabled) {
     const code = String(crypto.randomInt(100000, 1000000));
@@ -98,8 +133,6 @@ router.post('/auth/login', adminRateLimit(15, 60_000), (req, res) => {
       mfaRequired: true,
       adminId: admin.id,
       email: admin.email,
-      deliveryMode: 'local_preview',
-      previewMfaCode: code,
       message: 'MFA verification required to unlock Super Admin Portal.',
     });
     return;
@@ -113,7 +146,7 @@ router.post('/auth/login', adminRateLimit(15, 60_000), (req, res) => {
     req.get('user-agent') || '',
     req.ip || ''
   );
-  setAdminCookie(res, token);
+  setAdminCookie(req, res, token);
   logAdminAudit(
     { id: admin.id, email: admin.email, roleName: admin.role_name },
     'Admin Portal Login',
@@ -189,7 +222,7 @@ router.post('/auth/verify-mfa', adminRateLimit(15, 60_000), (req, res) => {
     req.get('user-agent') || '',
     req.ip || ''
   );
-  setAdminCookie(res, token);
+  setAdminCookie(req, res, token);
   logAdminAudit(
     { id: admin.id, email: admin.email, roleName: admin.role_name },
     'Admin Portal Login (MFA Verified)',
@@ -212,6 +245,12 @@ router.post('/auth/verify-mfa', adminRateLimit(15, 60_000), (req, res) => {
 });
 
 router.post('/auth/forgot-password', adminRateLimit(10, 60_000), (req, res) => {
+  if (!isSecureRecoveryConfigured()) {
+    res.status(501).json({
+      error: 'Password recovery is disabled because no secure recovery email transport is configured.',
+    });
+    return;
+  }
   const schema = z.object({ email: z.string().trim().email() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -219,6 +258,10 @@ router.post('/auth/forgot-password', adminRateLimit(10, 60_000), (req, res) => {
     return;
   }
   const email = parsed.data.email.toLowerCase().trim();
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(email)) {
+    res.status(403).json({ error: 'Forbidden.' });
+    return;
+  }
   const admin = db
     .prepare(`SELECT id, email FROM admin_users WHERE email = ? AND status = 'active'`)
     .get(email) as { id: string; email: string } | undefined;
@@ -247,9 +290,7 @@ router.post('/auth/forgot-password', adminRateLimit(10, 60_000), (req, res) => {
   res.json({
     success: true,
     email: admin.email,
-    deliveryMode: 'local_preview',
-    previewCode: code,
-    resetToken: rawToken,
+    message: 'Password recovery instructions dispatched.',
   });
 });
 

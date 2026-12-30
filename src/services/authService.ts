@@ -40,8 +40,7 @@ export function hashMockPassword(plainPassword: string, existingSalt?: string): 
 
 export function verifyMockPassword(plainPassword: string, storedHash?: string): boolean {
   if (!storedHash) {
-    // Seeded mock accounts without custom hash accept DemoPass2026! (6+ chars) during frontend demo
-    return plainPassword.trim().length >= 6;
+    return false;
   }
   const parts = storedHash.split(':');
   if (parts.length !== 3 || parts[0] !== 'mock_hash_v1') return false;

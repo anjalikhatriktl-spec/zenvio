@@ -15,6 +15,27 @@ import {
 } from '../../../src/services/rbac.ts';
 
 export const ZENVIO_COOKIE_NAME = 'zenvio_session';
+const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+const LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
+
+export function isAdminOnlyMode(): boolean {
+  return process.env.ADMIN_ONLY_MODE !== 'false';
+}
+
+export function isAuthorizedPrimaryAdminEmail(email: string): boolean {
+  return email.toLowerCase().trim() === PERMANENT_OWNER_EMAIL;
+}
+
+export function isAuthorizedPrimaryAdmin(auth?: ZenvioAuthedRequest['zAuth'] | null): boolean {
+  if (!auth) return false;
+  if (auth.platformAdmin) {
+    return (
+      Boolean(auth.platformAdmin.isPermanentPlatformOwner) &&
+      isAuthorizedPrimaryAdminEmail(auth.platformAdmin.email)
+    );
+  }
+  return Boolean(auth.user?.isPermanentOwner) && isAuthorizedPrimaryAdminEmail(auth.user.email);
+}
 
 function getJwtSecret(): string {
   return (
@@ -40,6 +61,7 @@ export interface ZenvioJwtPayload {
   sub: string;
   portalType: PortalLoginKind;
   role: string;
+  jti: string;
   exp: number;
 }
 
@@ -64,6 +86,7 @@ export interface ZenvioUserRecord {
 
 export interface ZenvioAuthedRequest extends Request {
   zAuth?: {
+    jti: string;
     portalType: PortalLoginKind;
     user: ZenvioUserRecord;
     platformAdmin?: {
@@ -116,32 +139,73 @@ export function verifyZenvioJwt(token: string): ZenvioJwtPayload | null {
       return null;
     }
     const parsed = JSON.parse(b64UrlDecode(body)) as ZenvioJwtPayload;
-    if (!parsed.exp || Date.now() > parsed.exp || !parsed.sub) return null;
+    if (!parsed.exp || Date.now() > parsed.exp || !parsed.sub || !parsed.jti) return null;
     return parsed;
   } catch {
     return null;
   }
 }
 
+function isSecureCookieContext(req?: Request): boolean {
+  if (process.env.NODE_ENV === 'production') return true;
+  if (!req) return false;
+  return Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
+}
+
 export function setZenvioSessionCookie(
+  req: Request,
   res: Response,
-  payload: Omit<ZenvioJwtPayload, 'exp'>,
+  payload: Omit<ZenvioJwtPayload, 'exp' | 'jti'>,
   rememberMe = true
 ): string {
   const ttlMs = parseJwtTtlMs(rememberMe);
-  const jwt = signZenvioJwt({ ...payload, exp: Date.now() + ttlMs });
+  const exp = Date.now() + ttlMs;
+  const jti = crypto.randomUUID();
+  const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+  db.prepare(
+    `INSERT INTO z_sessions (jti, user_id, portal_type, expires_at, revoked_at, created_at)
+     VALUES (?, ?, ?, ?, '', ?)`
+  ).run(jti, payload.sub, payload.portalType, exp, now);
+
+  const jwt = signZenvioJwt({ ...payload, jti, exp });
   res.cookie(ZENVIO_COOKIE_NAME, jwt, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    secure: isSecureCookieContext(req),
     path: '/',
     ...(rememberMe ? { maxAge: ttlMs } : {}),
   });
   return jwt;
 }
 
-export function clearZenvioSessionCookie(res: Response): void {
-  res.clearCookie(ZENVIO_COOKIE_NAME, { path: '/' });
+export function revokeZenvioSession(jti?: string): void {
+  if (!jti) return;
+  const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  db.prepare(`UPDATE z_sessions SET revoked_at = ? WHERE jti = ? AND revoked_at = ''`).run(now, jti);
+}
+
+export function revokeAllZenvioSessions(userId: string, exceptJti?: string): void {
+  const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  if (exceptJti) {
+    db.prepare(
+      `UPDATE z_sessions SET revoked_at = ? WHERE user_id = ? AND jti != ? AND revoked_at = ''`
+    ).run(now, userId, exceptJti);
+  } else {
+    db.prepare(`UPDATE z_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at = ''`).run(
+      now,
+      userId
+    );
+  }
+}
+
+export function clearZenvioSessionCookie(res: Response, req?: Request): void {
+  res.clearCookie(ZENVIO_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: isSecureCookieContext(req),
+    path: '/',
+  });
 }
 
 export function mapDbUserRow(row: Record<string, unknown>): ZenvioUserRecord {
@@ -207,15 +271,74 @@ export function zenvioRateLimit(maxAttempts = 30, windowMs = 60_000) {
   };
 }
 
-export function resolveSessionFromRequest(req: Request): ZenvioAuthedRequest['zAuth'] | null {
+export function extractTokenFromRequest(req: Request): string {
   const authHeader = String(req.headers.authorization || '');
   const bearerToken = authHeader.toLowerCase().startsWith('bearer ')
     ? authHeader.slice(7).trim()
     : '';
-  const token = (req.cookies?.[ZENVIO_COOKIE_NAME] as string | undefined) || bearerToken;
+  return (req.cookies?.[ZENVIO_COOKIE_NAME] as string | undefined) || bearerToken;
+}
+
+function attemptKey(email: string, ip?: string): string {
+  return `${email.toLowerCase().trim()}::${ip || 'local'}`;
+}
+
+export function checkLoginLockout(email: string, ip?: string): { locked: boolean; retryMinutes: number } {
+  const row = db
+    .prepare(`SELECT locked_until FROM z_login_attempts WHERE bucket_key = ?`)
+    .get(attemptKey(email, ip)) as { locked_until: number } | undefined;
+  if (!row || !row.locked_until || Date.now() > row.locked_until) {
+    return { locked: false, retryMinutes: 0 };
+  }
+  const retryMinutes = Math.max(1, Math.ceil((row.locked_until - Date.now()) / 60_000));
+  return { locked: true, retryMinutes };
+}
+
+export function recordFailedLoginAttempt(email: string, ip?: string): { lockedNow: boolean } {
+  const key = attemptKey(email, ip);
+  const nowMs = Date.now();
+  const nowStr = new Date(nowMs).toISOString().slice(0, 16).replace('T', ' ');
+  const existing = db
+    .prepare(`SELECT failed_count, first_failed_at, locked_until FROM z_login_attempts WHERE bucket_key = ?`)
+    .get(key) as { failed_count: number; first_failed_at: number; locked_until: number } | undefined;
+
+  let count = 1;
+  let firstFailed = nowMs;
+  if (existing && nowMs - existing.first_failed_at <= LOGIN_LOCKOUT_MS) {
+    count = existing.failed_count + 1;
+    firstFailed = existing.first_failed_at;
+  }
+
+  const lockedUntil = count >= MAX_FAILED_LOGIN_ATTEMPTS ? nowMs + LOGIN_LOCKOUT_MS : 0;
+  db.prepare(
+    `INSERT INTO z_login_attempts (bucket_key, failed_count, first_failed_at, locked_until, updated_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(bucket_key) DO UPDATE SET
+       failed_count = excluded.failed_count,
+       first_failed_at = excluded.first_failed_at,
+       locked_until = excluded.locked_until,
+       updated_at = excluded.updated_at`
+  ).run(key, count, firstFailed, lockedUntil, nowStr);
+
+  return { lockedNow: lockedUntil > 0 };
+}
+
+export function clearLoginAttempts(email: string, ip?: string): void {
+  db.prepare(`DELETE FROM z_login_attempts WHERE bucket_key = ?`).run(attemptKey(email, ip));
+}
+
+export function resolveSessionFromRequest(req: Request): ZenvioAuthedRequest['zAuth'] | null {
+  const token = extractTokenFromRequest(req);
   if (!token) return null;
   const payload = verifyZenvioJwt(token);
   if (!payload) return null;
+
+  const sessRow = db
+    .prepare(`SELECT expires_at, revoked_at FROM z_sessions WHERE jti = ? AND user_id = ?`)
+    .get(payload.jti, payload.sub) as { expires_at: number; revoked_at: string } | undefined;
+  if (!sessRow || sessRow.revoked_at || Date.now() > sessRow.expires_at) {
+    return null;
+  }
 
   if (payload.portalType === 'super-admin') {
     const adminRow = db
@@ -231,6 +354,7 @@ export function resolveSessionFromRequest(req: Request): ZenvioAuthedRequest['zA
     if (!ownerRow) return null;
 
     return {
+      jti: payload.jti,
       portalType: 'super-admin',
       user: mapDbUserRow(ownerRow),
       platformAdmin: {
@@ -254,7 +378,7 @@ export function resolveSessionFromRequest(req: Request): ZenvioAuthedRequest['zA
   if (user.accountStatus === 'Suspended' || user.accountStatus === 'Deactivated') {
     return null;
   }
-  return { portalType: payload.portalType, user };
+  return { jti: payload.jti, portalType: payload.portalType, user };
 }
 
 export function requireZenvioAuth(
@@ -268,6 +392,25 @@ export function requireZenvioAuth(
     return;
   }
   req.zAuth = resolved;
+  next();
+}
+
+export function requireAdminOnlyAccess(
+  req: ZenvioAuthedRequest,
+  res: Response,
+  next: NextFunction
+): void {
+  const auth = req.zAuth;
+  if (!auth) {
+    res.status(401).json({ error: 'Authentication required. Please sign in.' });
+    return;
+  }
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdmin(auth)) {
+    res.status(403).json({
+      error: 'Forbidden: ZENVIO is restricted to the authorized primary Admin.',
+    });
+    return;
+  }
   next();
 }
 

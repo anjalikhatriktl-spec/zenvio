@@ -3,12 +3,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
 
 const IS_SERVERLESS = Boolean(process.env.VERCEL);
+const IS_VITEST = process.env.VITEST === 'true';
 const DATA_DIR = IS_SERVERLESS ? path.join(os.tmpdir(), 'zenvio-data') : path.resolve(process.cwd(), 'data');
-export const UPLOADS_DIR = IS_SERVERLESS
-  ? path.join(os.tmpdir(), 'zenvio-uploads')
-  : path.resolve(process.cwd(), 'uploads');
+export const UPLOADS_DIR = IS_VITEST
+  ? path.join(os.tmpdir(), `zenvio-vitest-uploads-${process.pid}`)
+  : IS_SERVERLESS
+    ? path.join(os.tmpdir(), 'zenvio-uploads')
+    : path.resolve(process.cwd(), 'uploads');
 
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -17,19 +21,29 @@ if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
-const DB_PATH = path.join(DATA_DIR, 'socialflow.db');
+const DB_PATH = process.env.ZENVIO_DB_PATH
+  ? path.resolve(process.env.ZENVIO_DB_PATH)
+  : IS_VITEST
+    ? path.join(os.tmpdir(), `zenvio-vitest-${process.pid}.db`)
+    : path.join(DATA_DIR, 'socialflow.db');
 export const db = new DatabaseSync(DB_PATH);
 
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 
 export function hashPassword(password: string): string {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${derived}`;
+  return bcrypt.hashSync(password, 12);
 }
 
 export function verifyPassword(password: string, stored: string): boolean {
+  if (!stored) return false;
+  if (/^\$2[aby]\$\d{2}\$/.test(stored)) {
+    try {
+      return bcrypt.compareSync(password, stored);
+    } catch {
+      return false;
+    }
+  }
   const parts = stored.split(':');
   if (parts.length !== 2) return false;
   const [salt, originalHash] = parts;
@@ -1284,42 +1298,39 @@ export function seedEnterprisePlatform(): void {
   const seededAdmins = [
     {
       id: 'adm_super_01',
-      email: 'admin@socialflow.internal',
-      pass: 'AdminVault2026!',
-      fullName: 'Vikram Sethi',
+      email: 'anjalikhatri@gmail.com',
+      fullName: 'Anjali Khatri',
       roleName: 'Super Admin',
     },
     {
       id: 'adm_support_01',
       email: 'support@socialflow.internal',
-      pass: 'SupportDesk2026!',
       fullName: 'Meera Krishnan',
       roleName: 'Support Admin',
     },
     {
       id: 'adm_tech_01',
       email: 'ops@socialflow.internal',
-      pass: 'TechOps2026!',
       fullName: 'Devansh Rao',
       roleName: 'Technical Admin',
     },
     {
       id: 'adm_billing_01',
       email: 'billing@socialflow.internal',
-      pass: 'BillingOps2026!',
       fullName: 'Kavya Sharma',
       roleName: 'Billing Admin',
     },
   ];
 
   for (const adm of seededAdmins) {
-    const exists = db.prepare(`SELECT id FROM admin_users WHERE email = ?`).get(adm.email);
+    const exists = db.prepare(`SELECT id FROM admin_users WHERE email = ? OR id = ?`).get(adm.email, adm.id);
     if (!exists) {
       const roleId = `arole_${adm.roleName.toLowerCase().replace(/\s+/g, '_')}`;
+      const randomPass = crypto.randomBytes(32).toString('hex');
       db.prepare(
         `INSERT INTO admin_users (id, email, password_hash, full_name, role_id, role_name, status, mfa_enabled)
-         VALUES (?, ?, ?, ?, ?, ?, 'active', 1)`
-      ).run(adm.id, adm.email, hashPassword(adm.pass), adm.fullName, roleId, adm.roleName);
+         VALUES (?, ?, ?, ?, ?, ?, 'active', 0)`
+      ).run(adm.id, adm.email, hashPassword(randomPass), adm.fullName, roleId, adm.roleName);
     }
   }
 
@@ -1624,7 +1635,8 @@ export function seedDemoWorkspace(): void {
   try {
     const userId = 'usr_demo_01';
     const workspaceId = 'ws_demo_01';
-    const passwordHash = hashPassword('DemoPass123!');
+    const initialAdminPw = process.env.ADMIN_INITIAL_PASSWORD?.trim() || crypto.randomBytes(32).toString('hex');
+    const passwordHash = hashPassword(initialAdminPw);
 
     db.prepare(
       `INSERT INTO users (id, email, password_hash, full_name, job_title, email_verified, email_verified_at) VALUES (?, ?, ?, ?, ?, 1, datetime('now'))`

@@ -4,7 +4,6 @@ import {
   CalendarDays,
   BarChart3,
   ShieldCheck,
-  ArrowRight,
   ArrowLeft,
   Users,
   Wand2,
@@ -46,17 +45,8 @@ export function AuthLanding({
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
 
-  // Signup state
-  const [fullName, setFullName] = useState('');
-  const [signupEmail, setSignupEmail] = useState('');
-  const [signupPassword, setSignupPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showSignupPassword, setShowSignupPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [, setAcceptTerms] = useState(false);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
-  const [workspaceName, setWorkspaceName] = useState('');
-  const [industry, setIndustry] = useState('SaaS & Technology');
 
   // Forgot / Reset Password state
   const [recoveryStep, setRecoveryStep] = useState<'email' | 'verify' | 'reset' | 'done'>(
@@ -125,54 +115,6 @@ export function AuthLanding({
       onSuccess(res, { isSignup: false });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign in failed. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleSignupSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-
-    if (fullName.trim().length < 2) {
-      setError('Please enter your full name (at least 2 characters).');
-      return;
-    }
-    if (!EMAIL_REGEX.test(signupEmail.trim())) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-    const strength = evaluatePasswordStrength(signupPassword);
-    if (!strength.isAcceptable) {
-      setError('Password must be at least 8 characters and include both letters and numbers.');
-      return;
-    }
-    if (signupPassword !== confirmPassword) {
-      setError('Passwords do not match. Please verify both password fields.');
-      return;
-    }
-    if (!acceptTerms) {
-      setError('Please agree to the Terms and Conditions to create your account.');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await apiRequest<AuthState>('/api/auth/register', {
-        method: 'POST',
-        body: JSON.stringify({
-          fullName: fullName.trim(),
-          email: signupEmail.trim(),
-          password: signupPassword,
-          confirmPassword,
-          acceptTerms,
-          workspaceName: workspaceName.trim() || undefined,
-          industry: industry.trim() || undefined,
-        }),
-      });
-      onSuccess(res, { isSignup: true });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not create your account.');
     } finally {
       setLoading(false);
     }
@@ -274,19 +216,6 @@ export function AuthLanding({
     }
   }
 
-  async function handleDemoLogin() {
-    setError('');
-    setLoading(true);
-    try {
-      const res = await apiRequest<AuthState>('/api/auth/demo', { method: 'POST' });
-      onSuccess(res, { isSignup: false });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to start demo session.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
   const isRecoveryRoute = route === 'forgot-password' || route === 'reset-password';
 
   return (
@@ -321,14 +250,6 @@ export function AuthLanding({
                 Sign In
               </button>
             )}
-            <button
-              onClick={handleDemoLogin}
-              disabled={loading}
-              className="lux-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm"
-            >
-              Launch Demo Workspace
-              <ArrowRight className="h-4 w-4" />
-            </button>
           </div>
         </div>
       </header>
@@ -405,25 +326,8 @@ export function AuthLanding({
         <div className="lg:col-span-5">
           <div className="lux-card p-6 sm:p-8">
             {!isRecoveryRoute && (
-              <div className="mb-6 grid grid-cols-2 rounded-[10px] bg-[#EFECE5]/60 p-1">
-                <button
-                  type="button"
-                  onClick={() => onRouteChange('login')}
-                  className={`rounded-[8px] py-2 text-xs font-semibold transition ${
-                    route === 'login' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
-                  }`}
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onRouteChange('signup')}
-                  className={`rounded-[8px] py-2 text-xs font-semibold transition ${
-                    route === 'signup' ? 'bg-white text-[#252525] shadow-2xs' : 'text-[#77736C]'
-                  }`}
-                >
-                  Create Account
-                </button>
+              <div className="mb-6 rounded-[10px] bg-[#EFECE5]/60 px-3 py-2 text-center text-xs font-semibold text-[#252525]">
+                Private Admin Sign In
               </div>
             )}
 
@@ -538,226 +442,25 @@ export function AuthLanding({
                     {loading ? 'Signing in...' : 'Login'}
                   </button>
                 </form>
-
-                <p className="mt-4 text-center text-xs text-[#77736C]">
-                  New to ZENVIO?{' '}
-                  <button
-                    type="button"
-                    onClick={() => onRouteChange('signup')}
-                    className="font-semibold text-[#A98555] hover:text-[#8F6D40]"
-                  >
-                    Create New Account
-                  </button>
-                </p>
               </div>
             )}
 
-            {/* SIGNUP VIEW */}
+            {/* SIGNUP VIEW (DISABLED IN ADMIN-ONLY MODE) */}
             {route === 'signup' && (
-              <div>
-                <div className="mb-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A98555]">
-                    ZENVIO
-                  </p>
-                  <h2 className="font-display mt-1 text-2xl font-bold text-[#252525]">
-                    Create your account
-                  </h2>
-                  <p className="mt-1 text-xs text-[#77736C]">
-                    Set up your private social media planning workspace in seconds.
-                  </p>
-                </div>
-
-                <form onSubmit={handleSignupSubmit} noValidate className="space-y-3.5">
-                  <div>
-                    <label
-                      htmlFor="signup-fullname"
-                      className="mb-1 block text-xs font-medium text-[#252525]"
-                    >
-                      Full Name
-                    </label>
-                    <input
-                      id="signup-fullname"
-                      type="text"
-                      required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Anjali Khatri"
-                      className="lux-input w-full px-3.5 py-2.5 text-sm"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="signup-email"
-                      className="mb-1 block text-xs font-medium text-[#252525]"
-                    >
-                      Email Address
-                    </label>
-                    <input
-                      id="signup-email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      value={signupEmail}
-                      onChange={(e) => setSignupEmail(e.target.value)}
-                      placeholder="you@company.com"
-                      className="lux-input w-full px-3.5 py-2.5 text-sm"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1 block text-xs font-medium text-[#252525]">
-                        Workspace Name <span className="text-[#77736C]">(Optional)</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={workspaceName}
-                        onChange={(e) => setWorkspaceName(e.target.value)}
-                        placeholder="Studio Editorial"
-                        className="lux-input w-full px-3 py-2 text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-xs font-medium text-[#252525]">
-                        Industry <span className="text-[#77736C]">(Optional)</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={industry}
-                        onChange={(e) => setIndustry(e.target.value)}
-                        placeholder="SaaS, Fashion..."
-                        className="lux-input w-full px-3 py-2 text-xs"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="signup-password"
-                      className="mb-1 block text-xs font-medium text-[#252525]"
-                    >
-                      Password
-                    </label>
-                    <div className="relative">
-                      <input
-                        id="signup-password"
-                        type={showSignupPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        required
-                        value={signupPassword}
-                        onChange={(e) => setSignupPassword(e.target.value)}
-                        placeholder="Create a strong password"
-                        className="lux-input w-full py-2.5 pr-10 pl-3.5 text-sm"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowSignupPassword((s) => !s)}
-                        aria-label={showSignupPassword ? 'Hide password' : 'Show password'}
-                        className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#77736C] hover:text-[#252525]"
-                      >
-                        {showSignupPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </button>
-                    </div>
-                    <PasswordStrengthMeter password={signupPassword} />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="signup-confirm-password"
-                      className="mb-1 block text-xs font-medium text-[#252525]"
-                    >
-                      Confirm Password
-                    </label>
-                    <div className="relative">
-                      <input
-                        id="signup-confirm-password"
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        required
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Re-enter your password"
-                        className="lux-input w-full py-2.5 pr-10 pl-3.5 text-sm"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword((s) => !s)}
-                        aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                        className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#77736C] hover:text-[#252525]"
-                      >
-                        {showConfirmPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </button>
-                    </div>
-                    {confirmPassword && (
-                      <p
-                        className={`mt-1 text-[11px] font-medium ${
-                          signupPassword === confirmPassword ? 'text-[#3D6B4F]' : 'text-[#A34B45]'
-                        }`}
-                      >
-                        {signupPassword === confirmPassword
-                          ? 'Passwords match'
-                          : 'Passwords do not match'}
-                      </p>
-                    )}
-                  </div>
-
-                  <label className="flex cursor-pointer items-start gap-2.5 pt-1 text-xs text-[#77736C]">
-                    <input
-                      type="checkbox"
-                      checked={acceptTerms}
-                      onChange={(e) => setAcceptTerms(e.target.checked)}
-                      className="mt-0.5 h-3.5 w-3.5 rounded accent-[#A98555]"
-                    />
-                    <span>
-                      I agree to the{' '}
-                      <button
-                        type="button"
-                        onClick={() => setTermsModalOpen(true)}
-                        className="font-semibold text-[#A98555] underline-offset-2 hover:underline"
-                      >
-                        Terms and Conditions
-                      </button>{' '}
-                      and workspace privacy guidelines.
-                    </span>
-                  </label>
-
-                  {error && (
-                    <div
-                      role="alert"
-                      className="rounded-[10px] border border-[#A34B45]/40 bg-[#A34B45]/10 px-3.5 py-2.5 text-xs font-medium text-[#A34B45]"
-                    >
-                      {error}
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="lux-btn-primary w-full py-2.5 text-sm"
-                  >
-                    {loading ? 'Creating account...' : 'Create Account'}
-                  </button>
-                </form>
-
-                <p className="mt-4 text-center text-xs text-[#77736C]">
-                  Already have an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => onRouteChange('login')}
-                    className="font-semibold text-[#A98555] hover:text-[#8F6D40]"
-                  >
-                    Sign In
-                  </button>
+              <div className="space-y-4 text-center">
+                <h2 className="font-display text-lg font-bold text-[#252525]">
+                  Registration Disabled
+                </h2>
+                <p className="text-xs text-[#77736C]">
+                  ZENVIO operates in private Admin-only mode. Public account signup is disabled.
                 </p>
+                <button
+                  type="button"
+                  onClick={() => onRouteChange('login')}
+                  className="lux-btn-primary w-full py-2.5 text-sm"
+                >
+                  Back to Sign In
+                </button>
               </div>
             )}
 
@@ -1062,27 +765,9 @@ export function AuthLanding({
             )}
 
             {!isRecoveryRoute && (
-              <>
-                <div className="my-5 flex items-center gap-3">
-                  <div className="h-px flex-1 bg-[#E9E3D9]" />
-                  <span className="text-[11px] font-medium text-[#77736C]">OR</span>
-                  <div className="h-px flex-1 bg-[#E9E3D9]" />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleDemoLogin}
-                  disabled={loading}
-                  className="lux-btn-secondary flex w-full items-center justify-center gap-2 py-2.5 text-sm"
-                >
-                  <Sparkles className="h-4 w-4 text-[#A98555]" />
-                  Explore Pre-Seeded Demo Workspace
-                </button>
-                <p className="mt-2.5 text-center text-[11px] text-[#77736C]">
-                  Demo credentials: <span className="font-mono">anjalikhatri@gmail.com</span> /{' '}
-                  <span className="font-mono">DemoPass123!</span>
-                </p>
-              </>
+              <p className="mt-4 text-center text-[11px] text-[#77736C]">
+                Authorized Admin access only. Public registration is disabled.
+              </p>
             )}
           </div>
         </div>

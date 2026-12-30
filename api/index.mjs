@@ -12,25 +12,33 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
 var IS_SERVERLESS = Boolean(process.env.VERCEL);
+var IS_VITEST = process.env.VITEST === "true";
 var DATA_DIR = IS_SERVERLESS ? path.join(os.tmpdir(), "zenvio-data") : path.resolve(process.cwd(), "data");
-var UPLOADS_DIR = IS_SERVERLESS ? path.join(os.tmpdir(), "zenvio-uploads") : path.resolve(process.cwd(), "uploads");
+var UPLOADS_DIR = IS_VITEST ? path.join(os.tmpdir(), `zenvio-vitest-uploads-${process.pid}`) : IS_SERVERLESS ? path.join(os.tmpdir(), "zenvio-uploads") : path.resolve(process.cwd(), "uploads");
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
-var DB_PATH = path.join(DATA_DIR, "socialflow.db");
+var DB_PATH = process.env.ZENVIO_DB_PATH ? path.resolve(process.env.ZENVIO_DB_PATH) : IS_VITEST ? path.join(os.tmpdir(), `zenvio-vitest-${process.pid}.db`) : path.join(DATA_DIR, "socialflow.db");
 var db = new DatabaseSync(DB_PATH);
 db.exec("PRAGMA journal_mode = WAL;");
 db.exec("PRAGMA foreign_keys = ON;");
 function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${derived}`;
+  return bcrypt.hashSync(password, 12);
 }
 function verifyPassword(password, stored) {
+  if (!stored) return false;
+  if (/^\$2[aby]\$\d{2}\$/.test(stored)) {
+    try {
+      return bcrypt.compareSync(password, stored);
+    } catch {
+      return false;
+    }
+  }
   const parts = stored.split(":");
   if (parts.length !== 2) return false;
   const [salt, originalHash] = parts;
@@ -1222,41 +1230,38 @@ function seedEnterprisePlatform() {
   const seededAdmins = [
     {
       id: "adm_super_01",
-      email: "admin@socialflow.internal",
-      pass: "AdminVault2026!",
-      fullName: "Vikram Sethi",
+      email: "anjalikhatri@gmail.com",
+      fullName: "Anjali Khatri",
       roleName: "Super Admin"
     },
     {
       id: "adm_support_01",
       email: "support@socialflow.internal",
-      pass: "SupportDesk2026!",
       fullName: "Meera Krishnan",
       roleName: "Support Admin"
     },
     {
       id: "adm_tech_01",
       email: "ops@socialflow.internal",
-      pass: "TechOps2026!",
       fullName: "Devansh Rao",
       roleName: "Technical Admin"
     },
     {
       id: "adm_billing_01",
       email: "billing@socialflow.internal",
-      pass: "BillingOps2026!",
       fullName: "Kavya Sharma",
       roleName: "Billing Admin"
     }
   ];
   for (const adm of seededAdmins) {
-    const exists = db.prepare(`SELECT id FROM admin_users WHERE email = ?`).get(adm.email);
+    const exists = db.prepare(`SELECT id FROM admin_users WHERE email = ? OR id = ?`).get(adm.email, adm.id);
     if (!exists) {
       const roleId = `arole_${adm.roleName.toLowerCase().replace(/\s+/g, "_")}`;
+      const randomPass = crypto.randomBytes(32).toString("hex");
       db.prepare(
         `INSERT INTO admin_users (id, email, password_hash, full_name, role_id, role_name, status, mfa_enabled)
-         VALUES (?, ?, ?, ?, ?, ?, 'active', 1)`
-      ).run(adm.id, adm.email, hashPassword(adm.pass), adm.fullName, roleId, adm.roleName);
+         VALUES (?, ?, ?, ?, ?, ?, 'active', 0)`
+      ).run(adm.id, adm.email, hashPassword(randomPass), adm.fullName, roleId, adm.roleName);
     }
   }
   const allWs = db.prepare(`SELECT id, plan_tier FROM workspaces`).all();
@@ -1502,7 +1507,8 @@ function seedDemoWorkspace() {
   try {
     const userId = "usr_demo_01";
     const workspaceId = "ws_demo_01";
-    const passwordHash = hashPassword("DemoPass123!");
+    const initialAdminPw = process.env.ADMIN_INITIAL_PASSWORD?.trim() || crypto.randomBytes(32).toString("hex");
+    const passwordHash = hashPassword(initialAdminPw);
     db.prepare(
       `INSERT INTO users (id, email, password_hash, full_name, job_title, email_verified, email_verified_at) VALUES (?, ?, ?, ?, ?, 1, datetime('now'))`
     ).run(userId, "anjalikhatri@gmail.com", passwordHash, "Anjali Khatri", "Agency Director");
@@ -2056,16 +2062,19 @@ function seedExtendedDemoModules(workspaceId, userId) {
   void userId;
 }
 
+// server/zenvio/db/zenvioSchema.ts
+import crypto3 from "node:crypto";
+
 // server/zenvio/utils/cryptoUtils.ts
 import crypto2 from "node:crypto";
-import bcrypt from "bcryptjs";
+import bcrypt2 from "bcryptjs";
 var PASSWORD_PEPPER = process.env.SESSION_SECRET || "zenvio-dev-secret-change-in-production-2026";
 var BCRYPT_COST = 12;
 function isBcryptHash(storedHash) {
   return /^\$2[aby]\$\d{2}\$/.test(storedHash || "");
 }
 function hashPasswordBcrypt(password) {
-  return bcrypt.hashSync(password, BCRYPT_COST);
+  return bcrypt2.hashSync(password, BCRYPT_COST);
 }
 function hashPasswordScrypt(password) {
   return hashPasswordBcrypt(password);
@@ -2074,7 +2083,7 @@ function verifyPasswordScrypt(password, storedHash) {
   if (!storedHash) return false;
   if (isBcryptHash(storedHash)) {
     try {
-      return bcrypt.compareSync(password, storedHash);
+      return bcrypt2.compareSync(password, storedHash);
     } catch {
       return false;
     }
@@ -3647,11 +3656,35 @@ function initZenvioSchema() {
       updated_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS z_sessions (
+      jti TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      portal_type TEXT NOT NULL,
+      expires_at INTEGER NOT NULL,
+      revoked_at TEXT DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS z_login_attempts (
+      bucket_key TEXT PRIMARY KEY,
+      failed_count INTEGER NOT NULL DEFAULT 0,
+      first_failed_at INTEGER NOT NULL DEFAULT 0,
+      locked_until INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS z_security_state (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_z_users_email ON z_users(email);
     CREATE INDEX IF NOT EXISTS idx_z_posts_client_date ON z_posts(client_id, scheduled_date);
     CREATE INDEX IF NOT EXISTS idx_z_tasks_client_assignee ON z_tasks(client_id, assigned_member_id);
     CREATE INDEX IF NOT EXISTS idx_z_media_client ON z_media_assets(client_id, folder);
     CREATE INDEX IF NOT EXISTS idx_z_jobs_status ON z_scheduled_jobs(status, run_at);
+    CREATE INDEX IF NOT EXISTS idx_z_sessions_user ON z_sessions(user_id, revoked_at);
   `);
   const cols = db.prepare(`PRAGMA table_info(z_social_accounts)`).all();
   const colNames = new Set(cols.map((c) => c.name));
@@ -3666,10 +3699,48 @@ function initZenvioSchema() {
     db.exec(`ALTER TABLE z_media_assets ADD COLUMN cloudinary_public_id TEXT DEFAULT ''`);
   }
 }
+function applyAdminInitialPasswordFromEnv() {
+  const initialPw = process.env.ADMIN_INITIAL_PASSWORD?.trim();
+  if (!initialPw) return;
+  const forceFirstChange = process.env.ADMIN_FORCE_PASSWORD_CHANGE === "true" ? 1 : 0;
+  const digest = `${hashSha256(initialPw)}:force=${forceFirstChange}`;
+  const existing = db.prepare(`SELECT value FROM z_security_state WHERE key = 'admin_initial_pw_digest'`).get();
+  if (existing?.value === digest) return;
+  const bcryptHash = hashPasswordBcrypt(initialPw);
+  const now = (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " ");
+  db.prepare(
+    `UPDATE z_users
+     SET password_hash = ?, must_change_password = ?, temp_password_expires_at = ''
+     WHERE id = 'tm_owner_anjali' OR (LOWER(email) = ? AND is_permanent_owner = 1)`
+  ).run(bcryptHash, forceFirstChange, PERMANENT_OWNER_EMAIL);
+  db.prepare(
+    `UPDATE z_platform_admins
+     SET password_hash = ?, must_change_password = ?, temp_password_expires_at = ''
+     WHERE id = 'pa_owner_anjali' OR (LOWER(email) = ? AND is_permanent_platform_owner = 1)`
+  ).run(bcryptHash, forceFirstChange, PERMANENT_OWNER_EMAIL);
+  db.prepare(
+    `UPDATE users SET password_hash = ? WHERE id = 'usr_demo_01' OR LOWER(email) = ?`
+  ).run(bcryptHash, PERMANENT_OWNER_EMAIL);
+  db.prepare(
+    `UPDATE admin_users SET password_hash = ?, email = ?, full_name = 'Anjali Khatri', mfa_enabled = 0
+     WHERE id = 'adm_super_01'`
+  ).run(bcryptHash, PERMANENT_OWNER_EMAIL);
+  db.prepare(`UPDATE z_sessions SET revoked_at = ? WHERE revoked_at = ''`).run(now);
+  db.prepare(`UPDATE sessions SET revoked_at = datetime('now') WHERE revoked_at = ''`).run();
+  db.prepare(`UPDATE admin_sessions SET revoked_at = datetime('now') WHERE revoked_at = ''`).run();
+  db.prepare(
+    `INSERT INTO z_security_state (key, value, updated_at)
+     VALUES ('admin_initial_pw_digest', ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+  ).run(digest, now);
+}
 function seedZenvioWorkspace() {
   const existingUser = db.prepare(`SELECT id FROM z_users LIMIT 1`).get();
-  if (existingUser) return;
-  const defaultDemoHash = hashPasswordScrypt("DemoPass2026!");
+  if (existingUser) {
+    applyAdminInitialPasswordFromEnv();
+    return;
+  }
+  const unguessableRandomHash = () => hashPasswordBcrypt(crypto3.randomBytes(32).toString("hex"));
   const insertClient = db.prepare(
     `INSERT INTO z_clients (id, status, crm_stage, monthly_retainer, monthly_post_goal, data_json, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
@@ -3710,7 +3781,7 @@ function seedZenvioWorkspace() {
       u.id,
       u.fullName,
       u.email.toLowerCase(),
-      defaultDemoHash,
+      unguessableRandomHash(),
       u.avatarUrl || "",
       u.role,
       u.jobTitle || "",
@@ -3733,7 +3804,7 @@ function seedZenvioWorkspace() {
       a.id,
       a.fullName,
       a.email.toLowerCase(),
-      defaultDemoHash,
+      unguessableRandomHash(),
       a.role,
       a.isPermanentPlatformOwner ? 1 : 0,
       a.status,
@@ -4023,6 +4094,7 @@ function seedZenvioWorkspace() {
   db.prepare(`INSERT INTO z_workspace_settings (id, settings_json) VALUES ('default', ?)`).run(
     JSON.stringify(INITIAL_WORKSPACE_SETTINGS)
   );
+  applyAdminInitialPasswordFromEnv();
 }
 
 // server/zenvio/db/mongoConnection.ts
@@ -4881,10 +4953,10 @@ function scheduleMongoSync() {
 }
 
 // server/zenvio/services/schedulerService.ts
-import crypto4 from "node:crypto";
+import crypto5 from "node:crypto";
 
 // server/zenvio/services/socialOAuthService.ts
-import crypto3 from "node:crypto";
+import crypto4 from "node:crypto";
 var OAUTH_PLATFORM_SPECS = {
   Instagram: {
     platform: "Instagram",
@@ -4946,21 +5018,21 @@ function createSignedOAuthState(clientId, platform, actorId) {
     clientId,
     platform,
     actorId,
-    nonce: crypto3.randomBytes(10).toString("hex"),
+    nonce: crypto4.randomBytes(10).toString("hex"),
     exp: Date.now() + 15 * 60 * 1e3
   };
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
-  const sig = crypto3.createHmac("sha256", STATE_SECRET).update(encoded).digest("base64url");
+  const sig = crypto4.createHmac("sha256", STATE_SECRET).update(encoded).digest("base64url");
   return `${encoded}.${sig}`;
 }
 function verifySignedOAuthState(stateToken) {
   if (!stateToken || !stateToken.includes(".")) return null;
   const [encoded, sig] = stateToken.split(".");
   if (!encoded || !sig) return null;
-  const expected = crypto3.createHmac("sha256", STATE_SECRET).update(encoded).digest("base64url");
+  const expected = crypto4.createHmac("sha256", STATE_SECRET).update(encoded).digest("base64url");
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
-  if (a.length !== b.length || !crypto3.timingSafeEqual(a, b)) return null;
+  if (a.length !== b.length || !crypto4.timingSafeEqual(a, b)) return null;
   try {
     const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
     if (!parsed.exp || Date.now() > parsed.exp) return null;
@@ -5063,7 +5135,7 @@ async function exchangeOAuthCallbackCode(input) {
       ).run(encAccess, encRefresh, expiresAt, existing.id);
       return { ok: true, accountId: existing.id, clientId: statePayload.clientId, expiresAt };
     }
-    const newId = `sa_${crypto3.randomUUID().slice(0, 8)}`;
+    const newId = `sa_${crypto4.randomUUID().slice(0, 8)}`;
     db.prepare(
       `INSERT INTO z_social_accounts (id, client_id, platform, account_name, handle, status, followers_count, connection_mode, oauth_token_enc, refresh_token_enc, token_expires_at)
        VALUES (?, ?, ?, ?, ?, 'Connected', 0, 'oauth_connected', ?, ?, ?)`
@@ -5225,7 +5297,7 @@ function enqueueOrUpdateScheduledJob(input) {
   db.prepare(
     `INSERT INTO z_scheduled_jobs (id, post_id, client_id, platform, run_at, status, attempts, last_message, updated_at)
      VALUES (?, ?, ?, ?, ?, 'queued', 0, 'Queued for scheduled slot verification.', ?)`
-  ).run(`job_${crypto4.randomUUID().slice(0, 8)}`, input.postId, input.clientId, input.platform, runAt, now);
+  ).run(`job_${crypto5.randomUUID().slice(0, 8)}`, input.postId, input.clientId, input.platform, runAt, now);
 }
 function cancelScheduledJob(postId) {
   db.prepare(
@@ -5265,7 +5337,7 @@ function runDueScheduledJobs() {
         `INSERT INTO z_notifications (id, client_id, title, body, category, target_nav, read, created_at)
          VALUES (?, ?, ?, ?, 'Approval', 'posts', 0, ?)`
       ).run(
-        `ntf_${crypto4.randomUUID().slice(0, 8)}`,
+        `ntf_${crypto5.randomUUID().slice(0, 8)}`,
         job.client_id,
         `Auto-Publish Blocked (${job.platform} OAuth Missing)`,
         `"${job.post_title}" reached its scheduled time but requires an authorized ${job.platform} OAuth connection to publish externally.`,
@@ -5326,11 +5398,381 @@ function startZenvioScheduler() {
 
 // server/routes/authRoutes.ts
 import { Router } from "express";
-import crypto6 from "node:crypto";
-import { z } from "zod";
+import crypto10 from "node:crypto";
+import { z as z2 } from "zod";
 
 // server/auth.ts
-import crypto5 from "node:crypto";
+import crypto7 from "node:crypto";
+
+// server/zenvio/middleware/zenvioAuth.ts
+import crypto6 from "node:crypto";
+var ZENVIO_COOKIE_NAME = "zenvio_session";
+var MAX_FAILED_LOGIN_ATTEMPTS = 5;
+var LOGIN_LOCKOUT_MS = 15 * 60 * 1e3;
+function isAdminOnlyMode() {
+  return process.env.ADMIN_ONLY_MODE !== "false";
+}
+function isAuthorizedPrimaryAdminEmail(email) {
+  return email.toLowerCase().trim() === PERMANENT_OWNER_EMAIL;
+}
+function isAuthorizedPrimaryAdmin(auth) {
+  if (!auth) return false;
+  if (auth.platformAdmin) {
+    return Boolean(auth.platformAdmin.isPermanentPlatformOwner) && isAuthorizedPrimaryAdminEmail(auth.platformAdmin.email);
+  }
+  return Boolean(auth.user?.isPermanentOwner) && isAuthorizedPrimaryAdminEmail(auth.user.email);
+}
+function getJwtSecret() {
+  return process.env.JWT_SECRET?.trim() || process.env.SESSION_SECRET?.trim() || "zenvio-dev-secret-change-in-production-2026";
+}
+function parseJwtTtlMs(rememberMe) {
+  if (!rememberMe) return 12 * 60 * 60 * 1e3;
+  const raw = (process.env.JWT_EXPIRES_IN || "30d").trim().toLowerCase();
+  const match = raw.match(/^(\d+)([dhm])$/);
+  if (!match) return 30 * 24 * 60 * 60 * 1e3;
+  const val = Number(match[1]);
+  const unit = match[2];
+  if (unit === "d") return val * 24 * 60 * 60 * 1e3;
+  if (unit === "h") return val * 60 * 60 * 1e3;
+  return val * 60 * 1e3;
+}
+function b64UrlEncode(input) {
+  return Buffer.from(input).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+function b64UrlDecode(input) {
+  const padded = input.replace(/-/g, "+").replace(/_/g, "/");
+  const padLen = (4 - padded.length % 4) % 4;
+  return Buffer.from(padded + "=".repeat(padLen), "base64").toString("utf8");
+}
+function signZenvioJwt(payload) {
+  const header = b64UrlEncode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+  const body = b64UrlEncode(JSON.stringify(payload));
+  const sig = b64UrlEncode(
+    crypto6.createHmac("sha256", getJwtSecret()).update(`${header}.${body}`).digest()
+  );
+  return `${header}.${body}.${sig}`;
+}
+function verifyZenvioJwt(token) {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+    const [header, body, sig] = parts;
+    const expected = b64UrlEncode(
+      crypto6.createHmac("sha256", getJwtSecret()).update(`${header}.${body}`).digest()
+    );
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expected);
+    if (sigBuf.length !== expBuf.length || !crypto6.timingSafeEqual(sigBuf, expBuf)) {
+      return null;
+    }
+    const parsed = JSON.parse(b64UrlDecode(body));
+    if (!parsed.exp || Date.now() > parsed.exp || !parsed.sub || !parsed.jti) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+function isSecureCookieContext(req) {
+  if (process.env.NODE_ENV === "production") return true;
+  if (!req) return false;
+  return Boolean(req.secure || req.headers["x-forwarded-proto"] === "https");
+}
+function setZenvioSessionCookie(req, res, payload, rememberMe = true) {
+  const ttlMs = parseJwtTtlMs(rememberMe);
+  const exp = Date.now() + ttlMs;
+  const jti = crypto6.randomUUID();
+  const now = (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " ");
+  db.prepare(
+    `INSERT INTO z_sessions (jti, user_id, portal_type, expires_at, revoked_at, created_at)
+     VALUES (?, ?, ?, ?, '', ?)`
+  ).run(jti, payload.sub, payload.portalType, exp, now);
+  const jwt = signZenvioJwt({ ...payload, jti, exp });
+  res.cookie(ZENVIO_COOKIE_NAME, jwt, {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: isSecureCookieContext(req),
+    path: "/",
+    ...rememberMe ? { maxAge: ttlMs } : {}
+  });
+  return jwt;
+}
+function revokeZenvioSession(jti) {
+  if (!jti) return;
+  const now = (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " ");
+  db.prepare(`UPDATE z_sessions SET revoked_at = ? WHERE jti = ? AND revoked_at = ''`).run(now, jti);
+}
+function revokeAllZenvioSessions(userId, exceptJti) {
+  const now = (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " ");
+  if (exceptJti) {
+    db.prepare(
+      `UPDATE z_sessions SET revoked_at = ? WHERE user_id = ? AND jti != ? AND revoked_at = ''`
+    ).run(now, userId, exceptJti);
+  } else {
+    db.prepare(`UPDATE z_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at = ''`).run(
+      now,
+      userId
+    );
+  }
+}
+function clearZenvioSessionCookie(res, req) {
+  res.clearCookie(ZENVIO_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: isSecureCookieContext(req),
+    path: "/"
+  });
+}
+function mapDbUserRow(row) {
+  const parseArr = (raw) => {
+    try {
+      return JSON.parse(String(raw || "[]"));
+    } catch {
+      return [];
+    }
+  };
+  const parsePerms = (raw) => {
+    try {
+      return JSON.parse(String(raw || "{}"));
+    } catch {
+      return {};
+    }
+  };
+  return {
+    id: String(row.id),
+    fullName: String(row.full_name),
+    email: String(row.email),
+    avatarUrl: String(row.avatar_url || ""),
+    role: String(row.role),
+    jobTitle: String(row.job_title || ""),
+    isPermanentOwner: Boolean(row.is_permanent_owner),
+    invitationStatus: String(row.invitation_status || "Accepted"),
+    accountStatus: String(row.account_status || "Active"),
+    assignedClientIds: parseArr(row.assigned_client_ids_json),
+    assignedProjectIds: parseArr(row.assigned_project_ids_json),
+    permissions: parsePerms(row.permissions_json),
+    joinedAt: String(row.joined_at),
+    lastLoginAt: String(row.last_login_at || "Never"),
+    mustChangePassword: Boolean(row.must_change_password),
+    tempPasswordExpiresAt: String(row.temp_password_expires_at || "") || void 0
+  };
+}
+var authRateBuckets = /* @__PURE__ */ new Map();
+function zenvioRateLimit(maxAttempts = 30, windowMs = 6e4) {
+  return (req, res, next) => {
+    if (process.env.VITEST === "true" && req.headers["x-enforce-ratelimit"] !== "true") {
+      next();
+      return;
+    }
+    const key = `${req.ip || "local"}:${req.path}`;
+    const now = Date.now();
+    const bucket = authRateBuckets.get(key);
+    if (!bucket || now > bucket.resetAt) {
+      authRateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+      next();
+      return;
+    }
+    bucket.count += 1;
+    if (bucket.count > maxAttempts) {
+      res.status(429).json({
+        error: "Too many authentication requests. Please wait a minute before retrying."
+      });
+      return;
+    }
+    next();
+  };
+}
+function extractTokenFromRequest(req) {
+  const authHeader = String(req.headers.authorization || "");
+  const bearerToken = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
+  return req.cookies?.[ZENVIO_COOKIE_NAME] || bearerToken;
+}
+function attemptKey(email, ip) {
+  return `${email.toLowerCase().trim()}::${ip || "local"}`;
+}
+function checkLoginLockout(email, ip) {
+  const row = db.prepare(`SELECT locked_until FROM z_login_attempts WHERE bucket_key = ?`).get(attemptKey(email, ip));
+  if (!row || !row.locked_until || Date.now() > row.locked_until) {
+    return { locked: false, retryMinutes: 0 };
+  }
+  const retryMinutes = Math.max(1, Math.ceil((row.locked_until - Date.now()) / 6e4));
+  return { locked: true, retryMinutes };
+}
+function recordFailedLoginAttempt(email, ip) {
+  const key = attemptKey(email, ip);
+  const nowMs = Date.now();
+  const nowStr = new Date(nowMs).toISOString().slice(0, 16).replace("T", " ");
+  const existing = db.prepare(`SELECT failed_count, first_failed_at, locked_until FROM z_login_attempts WHERE bucket_key = ?`).get(key);
+  let count = 1;
+  let firstFailed = nowMs;
+  if (existing && nowMs - existing.first_failed_at <= LOGIN_LOCKOUT_MS) {
+    count = existing.failed_count + 1;
+    firstFailed = existing.first_failed_at;
+  }
+  const lockedUntil = count >= MAX_FAILED_LOGIN_ATTEMPTS ? nowMs + LOGIN_LOCKOUT_MS : 0;
+  db.prepare(
+    `INSERT INTO z_login_attempts (bucket_key, failed_count, first_failed_at, locked_until, updated_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(bucket_key) DO UPDATE SET
+       failed_count = excluded.failed_count,
+       first_failed_at = excluded.first_failed_at,
+       locked_until = excluded.locked_until,
+       updated_at = excluded.updated_at`
+  ).run(key, count, firstFailed, lockedUntil, nowStr);
+  return { lockedNow: lockedUntil > 0 };
+}
+function clearLoginAttempts(email, ip) {
+  db.prepare(`DELETE FROM z_login_attempts WHERE bucket_key = ?`).run(attemptKey(email, ip));
+}
+function resolveSessionFromRequest(req) {
+  const token = extractTokenFromRequest(req);
+  if (!token) return null;
+  const payload = verifyZenvioJwt(token);
+  if (!payload) return null;
+  const sessRow = db.prepare(`SELECT expires_at, revoked_at FROM z_sessions WHERE jti = ? AND user_id = ?`).get(payload.jti, payload.sub);
+  if (!sessRow || sessRow.revoked_at || Date.now() > sessRow.expires_at) {
+    return null;
+  }
+  if (payload.portalType === "super-admin") {
+    const adminRow = db.prepare(`SELECT * FROM z_platform_admins WHERE id = ?`).get(payload.sub);
+    if (!adminRow) return null;
+    const st = String(adminRow.status);
+    if (st === "Suspended" || st === "Deactivated") return null;
+    const ownerRow = db.prepare(`SELECT * FROM z_users WHERE LOWER(email) = ? LIMIT 1`).get(PERMANENT_OWNER_EMAIL);
+    if (!ownerRow) return null;
+    return {
+      jti: payload.jti,
+      portalType: "super-admin",
+      user: mapDbUserRow(ownerRow),
+      platformAdmin: {
+        id: String(adminRow.id),
+        fullName: String(adminRow.full_name),
+        email: String(adminRow.email),
+        role: String(adminRow.role),
+        isPermanentPlatformOwner: Boolean(adminRow.is_permanent_platform_owner),
+        status: st,
+        lastLoginAt: String(adminRow.last_login_at || "Never"),
+        mustChangePassword: Boolean(adminRow.must_change_password)
+      }
+    };
+  }
+  const userRow = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(payload.sub);
+  if (!userRow) return null;
+  const user = mapDbUserRow(userRow);
+  if (user.accountStatus === "Suspended" || user.accountStatus === "Deactivated") {
+    return null;
+  }
+  return { jti: payload.jti, portalType: payload.portalType, user };
+}
+function requireZenvioAuth(req, res, next) {
+  const resolved = resolveSessionFromRequest(req);
+  if (!resolved) {
+    res.status(401).json({ error: "Authentication required. Please sign in." });
+    return;
+  }
+  req.zAuth = resolved;
+  next();
+}
+function requireAdminOnlyAccess(req, res, next) {
+  const auth = req.zAuth;
+  if (!auth) {
+    res.status(401).json({ error: "Authentication required. Please sign in." });
+    return;
+  }
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdmin(auth)) {
+    res.status(403).json({
+      error: "Forbidden: ZENVIO is restricted to the authorized primary Admin."
+    });
+    return;
+  }
+  next();
+}
+function requirePasswordReady(req, res, next) {
+  const auth = req.zAuth;
+  if (!auth) {
+    res.status(401).json({ error: "Authentication required." });
+    return;
+  }
+  const mustChange = auth.platformAdmin ? auth.platformAdmin.mustChangePassword : auth.user.mustChangePassword;
+  if (mustChange) {
+    res.status(403).json({
+      error: "Password update required on first login before accessing workspace endpoints.",
+      mustChangePassword: true
+    });
+    return;
+  }
+  next();
+}
+function requireSuperAdminClearance(req, res, next) {
+  const auth = req.zAuth;
+  if (!auth) {
+    res.status(401).json({ error: "Authentication required." });
+    return;
+  }
+  const allowed = Boolean(auth.platformAdmin && isPlatformAdminRole(auth.platformAdmin.role)) || isPermanentSuperAdminOwner({
+    ...auth.user,
+    isPermanentOwner: auth.user.isPermanentOwner
+  });
+  if (!allowed) {
+    res.status(403).json({ error: "Forbidden: Platform Super Admin clearance required." });
+    return;
+  }
+  next();
+}
+function requireZenvioPermission(perm) {
+  return (req, res, next) => {
+    const auth = req.zAuth;
+    if (!auth) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    if (auth.user.isPermanentOwner || auth.platformAdmin?.isPermanentPlatformOwner) {
+      next();
+      return;
+    }
+    if (!auth.user.permissions?.[perm]) {
+      res.status(403).json({ error: `Permission denied: missing "${perm}" capability.` });
+      return;
+    }
+    next();
+  };
+}
+function getAccessibleClientIds(auth) {
+  if (auth.platformAdmin || auth.user.isPermanentOwner || auth.user.role === "Agency Owner") {
+    const rows = db.prepare(`SELECT id FROM z_clients`).all();
+    return rows.map((r) => r.id);
+  }
+  return auth.user.assignedClientIds || [];
+}
+function canAccessClientId(auth, clientId) {
+  if (!clientId) return false;
+  if (auth.platformAdmin || auth.user.isPermanentOwner || auth.user.role === "Agency Owner") {
+    return true;
+  }
+  if (isClientRole(auth.user.role)) {
+    return auth.user.assignedClientIds[0] === clientId;
+  }
+  return auth.user.assignedClientIds.includes(clientId);
+}
+function assertClientScope(req, res, clientId) {
+  if (!req.zAuth || !canAccessClientId(req.zAuth, clientId)) {
+    res.status(403).json({ error: "Forbidden: you are not assigned to this client workspace." });
+    return false;
+  }
+  return true;
+}
+function forbidClientRole(req, res, next) {
+  if (!req.zAuth) {
+    res.status(401).json({ error: "Authentication required." });
+    return;
+  }
+  if (isClientRole(req.zAuth.user.role)) {
+    res.status(403).json({ error: "Forbidden: Client accounts cannot access agency operations." });
+    return;
+  }
+  next();
+}
+
+// server/auth.ts
 var SESSION_SECRET = process.env.SESSION_SECRET || "socialflow-dev-secret-change-in-production-2026";
 var COOKIE_NAME = "sf_session";
 function base64UrlEncode(input) {
@@ -5345,7 +5787,7 @@ function signToken(payload) {
   const header = base64UrlEncode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
   const body = base64UrlEncode(JSON.stringify(payload));
   const signature = base64UrlEncode(
-    crypto5.createHmac("sha256", SESSION_SECRET).update(`${header}.${body}`).digest()
+    crypto7.createHmac("sha256", SESSION_SECRET).update(`${header}.${body}`).digest()
   );
   return `${header}.${body}.${signature}`;
 }
@@ -5355,11 +5797,11 @@ function verifyToken(token) {
     if (parts.length !== 3) return null;
     const [header, body, sig] = parts;
     const expected = base64UrlEncode(
-      crypto5.createHmac("sha256", SESSION_SECRET).update(`${header}.${body}`).digest()
+      crypto7.createHmac("sha256", SESSION_SECRET).update(`${header}.${body}`).digest()
     );
     const sigBuf = Buffer.from(sig);
     const expBuf = Buffer.from(expected);
-    if (sigBuf.length !== expBuf.length || !crypto5.timingSafeEqual(sigBuf, expBuf)) {
+    if (sigBuf.length !== expBuf.length || !crypto7.timingSafeEqual(sigBuf, expBuf)) {
       return null;
     }
     const parsed = JSON.parse(base64UrlDecode(body));
@@ -5372,8 +5814,8 @@ function verifyToken(token) {
 var SESSION_SHORT_MS = 24 * 60 * 60 * 1e3;
 var SESSION_REMEMBER_MS = 30 * 24 * 60 * 60 * 1e3;
 function createSession(userId, workspaceId, email, rememberMe = false, userAgent = "") {
-  const id = `sess_${crypto5.randomUUID()}`;
-  const jti = crypto5.randomUUID();
+  const id = `sess_${crypto7.randomUUID()}`;
+  const jti = crypto7.randomUUID();
   const maxAgeMs = rememberMe ? SESSION_REMEMBER_MS : SESSION_SHORT_MS;
   const exp = Date.now() + maxAgeMs;
   db.prepare(
@@ -5423,6 +5865,12 @@ function requireAuth(req, res, next) {
   const user = db.prepare(`SELECT id, email, full_name, account_status FROM users WHERE id = ?`).get(payload.userId);
   if (!user) {
     res.status(401).json({ error: "User account not found." });
+    return;
+  }
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(user.email)) {
+    res.status(403).json({
+      error: "Forbidden: ZENVIO is restricted to the authorized primary Admin."
+    });
     return;
   }
   if (user.account_status === "suspended") {
@@ -5481,33 +5929,1499 @@ function requirePermission(permission) {
   };
 }
 
+// server/zenvio/controllers/authController.ts
+import crypto9 from "node:crypto";
+
+// server/zenvio/services/firebaseService.ts
+import crypto8 from "node:crypto";
+import fs2 from "node:fs";
+var RUNTIME_APP_NAME = "zenvio-firebase-runtime";
+function nowMinute2() {
+  return (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " ");
+}
+function safeJson2(raw, fallback) {
+  try {
+    return JSON.parse(String(raw || ""));
+  } catch {
+    return fallback;
+  }
+}
+function maskEmail(email) {
+  if (!email || !email.includes("@")) return "";
+  const [left, right] = email.split("@");
+  return `${left.slice(0, 4)}***@${right}`;
+}
+function readEnvServiceAccount() {
+  const webConfig = {
+    apiKey: process.env.VITE_FIREBASE_API_KEY?.trim() || process.env.FIREBASE_WEB_API_KEY?.trim() || "",
+    authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() || process.env.FIREBASE_AUTH_DOMAIN?.trim() || "",
+    projectId: process.env.VITE_FIREBASE_PROJECT_ID?.trim() || process.env.FIREBASE_PROJECT_ID?.trim() || "",
+    storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET?.trim() || process.env.FIREBASE_STORAGE_BUCKET?.trim() || "",
+    appId: process.env.VITE_FIREBASE_APP_ID?.trim() || process.env.FIREBASE_WEB_APP_ID?.trim() || ""
+  };
+  const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+  if (rawJson) {
+    try {
+      const parsed = JSON.parse(rawJson);
+      if (parsed.client_email && parsed.private_key) {
+        const pid = String(parsed.project_id || webConfig.projectId || "");
+        return {
+          projectId: pid,
+          storageBucket: webConfig.storageBucket || (pid ? `${pid}.appspot.com` : ""),
+          sa: parsed,
+          webConfig: { ...webConfig, projectId: webConfig.projectId || pid }
+        };
+      }
+    } catch {
+    }
+  }
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim() || "";
+  const privateKey = (process.env.FIREBASE_PRIVATE_KEY || "").replace(/\\n/g, "\n").trim();
+  const projectId = process.env.FIREBASE_PROJECT_ID?.trim() || webConfig.projectId || "";
+  if (projectId && clientEmail && privateKey) {
+    return {
+      projectId,
+      storageBucket: webConfig.storageBucket || `${projectId}.appspot.com`,
+      sa: {
+        projectId,
+        clientEmail,
+        privateKey,
+        project_id: projectId,
+        client_email: clientEmail,
+        private_key: privateKey
+      },
+      webConfig: { ...webConfig, projectId: webConfig.projectId || projectId }
+    };
+  }
+  return {
+    projectId: webConfig.projectId,
+    storageBucket: webConfig.storageBucket,
+    sa: null,
+    webConfig
+  };
+}
+function readDbFirebaseRow() {
+  return db.prepare(`SELECT * FROM z_integrations WHERE provider = 'firebase'`).get();
+}
+function parseServiceAccountInput(raw) {
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("Service Account JSON must be valid JSON from Firebase Console.");
+  }
+  const projectId = String(parsed.project_id || parsed.projectId || "").trim();
+  const clientEmail = String(parsed.client_email || parsed.clientEmail || "").trim();
+  const privateKey = String(parsed.private_key || parsed.privateKey || "").replace(/\\n/g, "\n").trim();
+  if (!projectId || !clientEmail || !privateKey.includes("BEGIN PRIVATE KEY")) {
+    throw new Error(
+      "Service Account JSON is missing required fields (project_id, client_email, or private_key)."
+    );
+  }
+  return {
+    ...parsed,
+    projectId,
+    clientEmail,
+    privateKey,
+    project_id: projectId,
+    client_email: clientEmail,
+    private_key: privateKey
+  };
+}
+async function getOrInitFirebaseApp(appName, sa, storageBucket) {
+  const { cert, deleteApp, getApps, initializeApp } = await import("firebase-admin/app");
+  const existing = getApps().find((a) => a.name === appName);
+  if (existing) {
+    await deleteApp(existing);
+  }
+  return initializeApp(
+    {
+      credential: cert(sa),
+      ...storageBucket ? { storageBucket } : {}
+    },
+    appName
+  );
+}
+async function fetchGoogleAccessTokenFromServiceAccount(sa) {
+  const nowSec = Math.floor(Date.now() / 1e3);
+  const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+  const header = b64({ alg: "RS256", typ: "JWT" });
+  const claim = b64({
+    iss: sa.client_email,
+    scope: "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/identitytoolkit",
+    aud: "https://oauth2.googleapis.com/token",
+    iat: nowSec,
+    exp: nowSec + 3600
+  });
+  const signingInput = `${header}.${claim}`;
+  const sig = crypto8.createSign("RSA-SHA256").update(signingInput).sign(String(sa.private_key || "")).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: `${signingInput}.${sig}`
+    })
+  });
+  const json = await res.json();
+  if (!res.ok || !json.access_token) {
+    throw new Error(json.error_description || json.error || `Google OAuth token exchange failed (${res.status}).`);
+  }
+  return json.access_token;
+}
+async function verifyAdminAppConnectivity(app2, storageBucket, sa) {
+  let authUsersChecked = 0;
+  try {
+    const { getAuth } = await import("firebase-admin/auth");
+    const listRes = await getAuth(app2).listUsers(1);
+    authUsersChecked = listRes.users.length;
+  } catch (err) {
+    const code = err?.code || "";
+    const msg = err instanceof Error ? err.message : "";
+    if ((code === "ERR_REQUIRE_ESM" || msg.includes("ERR_REQUIRE_ESM")) && sa?.client_email && sa?.private_key) {
+      const token = await fetchGoogleAccessTokenFromServiceAccount(sa);
+      const pid = String(sa.project_id || sa.projectId || "");
+      const queryRes = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(pid)}/accounts:query`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ limit: "1" })
+        }
+      );
+      if (!queryRes.ok) {
+        const errText = await queryRes.text();
+        throw new Error(`Firebase Identity Toolkit check failed (${queryRes.status}): ${errText}`);
+      }
+      const qJson = await queryRes.json();
+      authUsersChecked = Array.isArray(qJson.userInfo) ? qJson.userInfo.length : 0;
+      return {
+        authUsersChecked,
+        bucketChecked: false,
+        bucketNote: storageBucket ? `Firebase Auth verified via Google OAuth2; Storage bucket "${storageBucket}" check skipped on serverless runtime.` : ""
+      };
+    }
+    throw err;
+  }
+  let bucketChecked = false;
+  let bucketNote = "";
+  if (storageBucket) {
+    try {
+      const { getStorage } = await import("firebase-admin/storage");
+      const [exists] = await getStorage(app2).bucket(storageBucket).exists();
+      if (exists) {
+        bucketChecked = true;
+      } else {
+        bucketNote = `Storage bucket "${storageBucket}" is not provisioned yet in Firebase Console; local disk storage remains active.`;
+      }
+    } catch {
+      bucketNote = `Storage bucket "${storageBucket}" is not accessible yet; local disk storage remains active.`;
+    }
+  }
+  return { authUsersChecked, bucketChecked, bucketNote };
+}
+function resolveActiveFirebaseCredentials() {
+  const row = readDbFirebaseRow();
+  if (row) {
+    const cfg = safeJson2(row.config_json, {});
+    const secretsEnc = String(row.secrets_enc || "");
+    const saRaw = secretsEnc ? decryptOAuthToken(secretsEnc) : "";
+    let sa = null;
+    if (saRaw) {
+      try {
+        sa = parseServiceAccountInput(saRaw);
+      } catch {
+        sa = null;
+      }
+    }
+    const pid = cfg.projectId || sa?.project_id || "";
+    const bucket = cfg.storageBucket || (pid ? `${pid}.appspot.com` : "");
+    const web = {
+      apiKey: cfg.webConfig?.apiKey || "",
+      authDomain: cfg.webConfig?.authDomain || (pid ? `${pid}.firebaseapp.com` : ""),
+      projectId: cfg.webConfig?.projectId || pid,
+      storageBucket: cfg.webConfig?.storageBucket || bucket,
+      appId: cfg.webConfig?.appId || ""
+    };
+    const status = String(row.status || "disconnected");
+    if (status !== "disconnected" || pid || sa) {
+      return {
+        source: sa ? "workspace_encrypted" : "none",
+        projectId: pid,
+        storageBucket: bucket,
+        webConfig: web,
+        sa,
+        status,
+        lastVerifiedAt: String(row.last_verified_at || ""),
+        lastError: String(row.last_error || "")
+      };
+    }
+  }
+  const envCfg = readEnvServiceAccount();
+  if (envCfg.sa || envCfg.projectId) {
+    return {
+      source: envCfg.sa ? "env" : "none",
+      projectId: envCfg.projectId,
+      storageBucket: envCfg.storageBucket,
+      webConfig: envCfg.webConfig,
+      sa: envCfg.sa,
+      status: envCfg.sa ? "connected" : "disconnected",
+      lastVerifiedAt: "",
+      lastError: ""
+    };
+  }
+  return {
+    source: "none",
+    projectId: "",
+    storageBucket: "",
+    webConfig: { apiKey: "", authDomain: "", projectId: "", storageBucket: "", appId: "" },
+    sa: null,
+    status: "disconnected",
+    lastVerifiedAt: "",
+    lastError: ""
+  };
+}
+function getFirebaseIntegrationStatus() {
+  const resolved = resolveActiveFirebaseCredentials();
+  const googleSignInReady = Boolean(
+    resolved.status === "connected" && resolved.sa && resolved.webConfig.apiKey && resolved.webConfig.authDomain && resolved.webConfig.projectId
+  );
+  return {
+    connected: resolved.status === "connected" && Boolean(resolved.sa),
+    status: resolved.status,
+    source: resolved.source,
+    projectId: resolved.projectId,
+    storageBucket: resolved.storageBucket,
+    hasServiceAccount: Boolean(resolved.sa),
+    clientEmailMasked: maskEmail(resolved.sa?.client_email || ""),
+    googleSignInReady,
+    webConfig: resolved.webConfig,
+    lastVerifiedAt: resolved.lastVerifiedAt,
+    lastError: resolved.lastError
+  };
+}
+function getPublicFirebaseClientConfig() {
+  const st = getFirebaseIntegrationStatus();
+  if (!st.connected || !st.googleSignInReady) {
+    return { enabled: st.connected, googleSignInReady: false, webConfig: null };
+  }
+  return { enabled: true, googleSignInReady: true, webConfig: st.webConfig };
+}
+async function connectAndVerifyFirebase(input) {
+  const now = nowMinute2();
+  const pid = input.projectId.trim();
+  const bucket = (input.storageBucket || "").trim();
+  let sa;
+  try {
+    sa = parseServiceAccountInput(input.serviceAccountJson);
+    if (pid && sa.project_id && sa.project_id !== pid) {
+      return {
+        ok: false,
+        error: `Project ID mismatch: entered "${pid}", but Service Account belongs to "${sa.project_id}".`
+      };
+    }
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Invalid Service Account JSON." };
+  }
+  const effectivePid = pid || String(sa.project_id || "");
+  const web = {
+    apiKey: (input.webConfig?.apiKey || "").trim(),
+    authDomain: (input.webConfig?.authDomain || "").trim() || `${effectivePid}.firebaseapp.com`,
+    projectId: effectivePid,
+    storageBucket: bucket || `${effectivePid}.appspot.com`,
+    appId: (input.webConfig?.appId || "").trim()
+  };
+  try {
+    const app2 = await getOrInitFirebaseApp(RUNTIME_APP_NAME, sa, bucket);
+    await verifyAdminAppConnectivity(app2, bucket, sa);
+    const encSecrets = encryptOAuthToken(JSON.stringify(sa));
+    db.prepare(
+      `INSERT INTO z_integrations (provider, enabled, status, config_json, secrets_enc, last_verified_at, last_error, updated_at)
+       VALUES ('firebase', 1, 'connected', ?, ?, ?, '', ?)
+       ON CONFLICT(provider) DO UPDATE SET
+         enabled = 1,
+         status = 'connected',
+         config_json = excluded.config_json,
+         secrets_enc = excluded.secrets_enc,
+         last_verified_at = excluded.last_verified_at,
+         last_error = '',
+         updated_at = excluded.updated_at`
+    ).run(
+      JSON.stringify({ projectId: effectivePid, storageBucket: bucket, webConfig: web }),
+      encSecrets,
+      now,
+      now
+    );
+    db.prepare(
+      `INSERT INTO z_account_audit_logs (id, scope, actor_email, actor_role, action, target_email, target_role, detail, timestamp)
+       VALUES (?, 'agency', ?, ?, 'STATUS_CHANGED', ?, 'Firebase Admin', ?, ?)`
+    ).run(
+      `aac_${crypto8.randomUUID().slice(0, 8)}`,
+      input.actorEmail,
+      input.actorRole,
+      effectivePid,
+      `Connected and verified Firebase project "${effectivePid}" (encrypted service account stored server-side).`,
+      now
+    );
+    return { ok: true, status: getFirebaseIntegrationStatus() };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Firebase project verification failed.";
+    db.prepare(
+      `INSERT INTO z_integrations (provider, enabled, status, config_json, secrets_enc, last_verified_at, last_error, updated_at)
+       VALUES ('firebase', 0, 'error', ?, '', '', ?, ?)
+       ON CONFLICT(provider) DO UPDATE SET
+         enabled = 0,
+         status = 'error',
+         last_error = excluded.last_error,
+         updated_at = excluded.updated_at`
+    ).run(JSON.stringify({ projectId: effectivePid, storageBucket: bucket, webConfig: web }), msg, now);
+    return { ok: false, error: msg };
+  }
+}
+async function testExistingFirebaseConnection() {
+  const resolved = resolveActiveFirebaseCredentials();
+  if (!resolved.sa) {
+    return {
+      ok: false,
+      message: "No Firebase Service Account configured. Add credentials or set FIREBASE_SERVICE_ACCOUNT_JSON in .env.",
+      status: getFirebaseIntegrationStatus()
+    };
+  }
+  const now = nowMinute2();
+  try {
+    const app2 = await getOrInitFirebaseApp(RUNTIME_APP_NAME, resolved.sa, resolved.storageBucket);
+    const check = await verifyAdminAppConnectivity(app2, resolved.storageBucket, resolved.sa);
+    db.prepare(
+      `INSERT INTO z_integrations (provider, enabled, status, config_json, secrets_enc, last_verified_at, last_error, updated_at)
+       VALUES ('firebase', 1, 'connected', ?, ?, ?, '', ?)
+       ON CONFLICT(provider) DO UPDATE SET
+         enabled = 1,
+         status = 'connected',
+         last_verified_at = excluded.last_verified_at,
+         last_error = '',
+         updated_at = excluded.updated_at`
+    ).run(
+      JSON.stringify({
+        projectId: resolved.projectId,
+        storageBucket: resolved.storageBucket,
+        webConfig: resolved.webConfig
+      }),
+      encryptOAuthToken(JSON.stringify(resolved.sa)),
+      now,
+      now
+    );
+    return {
+      ok: true,
+      message: `Verified Firebase Auth (${check.authUsersChecked} user sample)${check.bucketChecked ? ` & Storage bucket "${resolved.storageBucket}"` : check.bucketNote ? `. ${check.bucketNote}` : ""}.`,
+      status: getFirebaseIntegrationStatus()
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Firebase connection check failed.";
+    db.prepare(
+      `UPDATE z_integrations SET enabled = 0, status = 'error', last_error = ?, updated_at = ? WHERE provider = 'firebase'`
+    ).run(msg, now);
+    return { ok: false, message: msg, status: getFirebaseIntegrationStatus() };
+  }
+}
+async function disconnectFirebaseIntegration(actorEmail, actorRole) {
+  try {
+    const { deleteApp, getApps } = await import("firebase-admin/app");
+    const existing = getApps().find((a) => a.name === RUNTIME_APP_NAME);
+    if (existing) {
+      await deleteApp(existing);
+    }
+  } catch {
+  }
+  const now = nowMinute2();
+  db.prepare(
+    `INSERT INTO z_integrations (provider, enabled, status, config_json, secrets_enc, last_verified_at, last_error, updated_at)
+     VALUES ('firebase', 0, 'disconnected', '{}', '', '', '', ?)
+     ON CONFLICT(provider) DO UPDATE SET
+       enabled = 0,
+       status = 'disconnected',
+       config_json = '{}',
+       secrets_enc = '',
+       last_verified_at = '',
+       last_error = '',
+       updated_at = excluded.updated_at`
+  ).run(now);
+  db.prepare(
+    `INSERT INTO z_account_audit_logs (id, scope, actor_email, actor_role, action, target_email, target_role, detail, timestamp)
+     VALUES (?, 'agency', ?, ?, 'STATUS_CHANGED', 'firebase', 'Firebase Admin', 'Disconnected Firebase integration and cleared encrypted service account credentials.', ?)`
+  ).run(`aac_${crypto8.randomUUID().slice(0, 8)}`, actorEmail, actorRole, now);
+}
+async function verifyFirebaseGoogleIdToken(idToken) {
+  const resolved = resolveActiveFirebaseCredentials();
+  if (resolved.status !== "connected" || !resolved.sa) {
+    throw new Error("Firebase Authentication is not connected on this workspace.");
+  }
+  try {
+    const { getApps } = await import("firebase-admin/app");
+    const { getAuth } = await import("firebase-admin/auth");
+    const app2 = getApps().find((a) => a.name === RUNTIME_APP_NAME) || await getOrInitFirebaseApp(RUNTIME_APP_NAME, resolved.sa, resolved.storageBucket);
+    const decoded = await getAuth(app2).verifyIdToken(idToken);
+    return {
+      email: String(decoded.email || "").toLowerCase().trim(),
+      emailVerified: Boolean(decoded.email_verified),
+      uid: decoded.uid,
+      name: String(decoded.name || "")
+    };
+  } catch (err) {
+    const code = err?.code || "";
+    const msg = err instanceof Error ? err.message : "";
+    if (code !== "ERR_REQUIRE_ESM" && !msg.includes("ERR_REQUIRE_ESM")) {
+      throw err;
+    }
+    const { createRemoteJWKSet, jwtVerify } = await import("jose");
+    const jwks = createRemoteJWKSet(
+      new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
+    );
+    const projectId = resolved.projectId || String(resolved.sa.project_id || "");
+    const { payload } = await jwtVerify(idToken, jwks, {
+      issuer: `https://securetoken.google.com/${projectId}`,
+      audience: projectId
+    });
+    return {
+      email: String(payload.email || "").toLowerCase().trim(),
+      emailVerified: Boolean(payload.email_verified),
+      uid: String(payload.sub || payload.user_id || ""),
+      name: String(payload.name || "")
+    };
+  }
+}
+async function uploadFileToFirebaseStorageIfReady(input) {
+  const resolved = resolveActiveFirebaseCredentials();
+  if (resolved.status !== "connected" || !resolved.sa || !resolved.storageBucket) {
+    return null;
+  }
+  const { getApps } = await import("firebase-admin/app");
+  const { getStorage } = await import("firebase-admin/storage");
+  const app2 = getApps().find((a) => a.name === RUNTIME_APP_NAME) || await getOrInitFirebaseApp(RUNTIME_APP_NAME, resolved.sa, resolved.storageBucket);
+  const bucket = getStorage(app2).bucket(resolved.storageBucket);
+  await bucket.upload(input.localFilePath, {
+    destination: input.destinationPath,
+    metadata: { contentType: input.mimeType }
+  });
+  const [signedUrl] = await bucket.file(input.destinationPath).getSignedUrl({
+    action: "read",
+    expires: Date.now() + 7 * 24 * 3600 * 1e3
+  });
+  try {
+    if (fs2.existsSync(input.localFilePath)) fs2.unlinkSync(input.localFilePath);
+  } catch {
+  }
+  return { url: signedUrl, storageObjectPath: `firebase://${input.destinationPath}` };
+}
+
+// server/zenvio/validators/zenvioValidators.ts
+import { z } from "zod";
+var STRONG_PW_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,128}$/;
+var zenvioLoginSchema = z.object({
+  portalType: z.enum(["super-admin", "agency", "employee", "client"]),
+  email: z.string().trim().email("Valid email address required."),
+  password: z.string().min(1, "Password is required."),
+  rememberMe: z.boolean().optional().default(true)
+});
+var zenvioFirstLoginChangeSchema = z.object({
+  currentTempPassword: z.string().min(1, "Current temporary password is required."),
+  newPassword: z.string().regex(STRONG_PW_REGEX, "New password must be 8+ chars with letters and numbers.")
+});
+var zenvioChangePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Current password is required."),
+  newPassword: z.string().regex(STRONG_PW_REGEX, "New password must be 8+ chars with letters and numbers."),
+  confirmPassword: z.string().min(1, "Password confirmation is required.")
+}).refine((d) => d.newPassword === d.confirmPassword, {
+  message: "New password and confirmation do not match.",
+  path: ["confirmPassword"]
+});
+var zenvioResetRequestSchema = z.object({
+  portalScope: z.enum(["super-admin", "agency", "employee", "client"]),
+  email: z.string().trim().email("Valid email address required.")
+});
+var zenvioResetCompleteSchema = z.object({
+  email: z.string().trim().email(),
+  rawToken: z.string().trim().min(4, "Verification token is required."),
+  newPassword: z.string().regex(STRONG_PW_REGEX, "New password must be 8+ chars with letters and numbers.")
+});
+var zenvioCreateUserSchema = z.object({
+  fullName: z.string().trim().min(2).max(100),
+  email: z.string().trim().email().max(150),
+  role: z.string().trim().min(2),
+  jobTitle: z.string().max(120).optional().default(""),
+  avatarUrl: z.string().optional().default(""),
+  assignedClientIds: z.array(z.string()).optional().default([]),
+  assignedProjectIds: z.array(z.string()).optional().default([]),
+  permissions: z.record(z.boolean()).optional().default({}),
+  temporaryPassword: z.string().regex(STRONG_PW_REGEX, "Temporary password must be 8+ chars with letters and numbers."),
+  tempExpiryHours: z.number().int().min(1).max(720).optional().default(48),
+  accountStatus: z.enum(["Active", "Pending Activation", "Suspended"]).optional().default("Pending Activation"),
+  agencyName: z.string().max(120).optional()
+});
+var zenvioClientSaveSchema = z.object({
+  id: z.string().optional(),
+  status: z.enum(["Active", "Archived"]).optional().default("Active"),
+  crmStage: z.enum(["Onboarding", "Active Retainer", "Expansion", "Paused", "Archived"]).optional().default("Onboarding"),
+  monthlyRetainer: z.number().min(0).optional().default(35e3),
+  monthlyPostGoal: z.number().int().min(1).max(500).optional().default(20),
+  businessName: z.string().trim().min(2).max(160),
+  businessLogo: z.string().optional().default(""),
+  industry: z.string().trim().min(1).max(120),
+  businessWebsite: z.string().max(300).optional().default(""),
+  contactPerson: z.string().max(120).optional().default(""),
+  email: z.string().max(160).optional().default(""),
+  phoneNumber: z.string().max(40).optional().default(""),
+  businessAddress: z.string().max(300).optional().default(""),
+  targetAudience: z.string().max(500).optional().default(""),
+  targetLocation: z.string().max(200).optional().default(""),
+  businessDescription: z.string().max(1e3).optional().default(""),
+  brandVoice: z.string().max(300).optional().default(""),
+  primaryMarketingGoal: z.string().max(300).optional().default(""),
+  competitors: z.string().max(400).optional().default(""),
+  mainServices: z.string().max(500).optional().default(""),
+  products: z.string().max(500).optional().default(""),
+  primaryKeywords: z.string().max(400).optional().default(""),
+  socialPlatforms: z.array(z.string()).optional().default(["Instagram"]),
+  brandColours: z.array(z.string()).optional().default(["#A98558", "#252525"]),
+  preferredFonts: z.string().max(150).optional().default("Inter, Manrope"),
+  contentTone: z.string().max(120).optional().default("Professional"),
+  wordsToAvoid: z.string().max(300).optional().default(""),
+  brandInstructions: z.string().max(1e3).optional().default(""),
+  assignedMemberIds: z.array(z.string()).optional().default([]),
+  subscriptionPlan: z.enum(["Free", "Starter", "Professional", "Agency", "Enterprise"]).optional().default("Starter"),
+  socialAccounts: z.array(z.record(z.unknown())).optional()
+});
+var zenvioPostUpsertSchema = z.object({
+  id: z.string().optional(),
+  clientId: z.string().min(1),
+  title: z.string().trim().min(1).max(200),
+  caption: z.string().trim().min(1).max(1e4),
+  hashtags: z.array(z.string()).optional().default([]),
+  platform: z.enum([
+    "Instagram",
+    "Facebook",
+    "LinkedIn",
+    "YouTube",
+    "Twitter/X",
+    "Threads",
+    "Pinterest",
+    "TikTok"
+  ]),
+  contentType: z.string().min(1),
+  category: z.string().default("Educational"),
+  status: z.enum([
+    "Draft",
+    "Internal Review",
+    "Pending Approval",
+    "Changes Requested",
+    "Approved",
+    "Ready to Publish",
+    "Scheduled",
+    "Published",
+    "Rejected"
+  ]),
+  scheduledDate: z.string().optional().default(""),
+  scheduledTime: z.string().optional().default("10:00"),
+  timezone: z.string().optional().default("Asia/Kolkata"),
+  assignedMemberId: z.string().optional().default(""),
+  mediaUrl: z.string().optional().default(""),
+  notes: z.string().max(2e3).optional().default(""),
+  campaignId: z.string().optional().default("")
+});
+var zenvioPostReviewSchema = z.object({
+  decision: z.enum([
+    "Internal Review",
+    "Pending Approval",
+    "Approved",
+    "Changes Requested",
+    "Rejected",
+    "Ready to Publish"
+  ]),
+  comment: z.string().max(1e3).optional().default("")
+});
+
+// server/zenvio/controllers/authController.ts
+function nowMinute3() {
+  return (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " ");
+}
+function addHoursMinute(hours) {
+  return new Date(Date.now() + hours * 3600 * 1e3).toISOString().slice(0, 16).replace("T", " ");
+}
+function isExpired(ts) {
+  if (!ts) return false;
+  const parsed = Date.parse(`${ts.replace(" ", "T")}:00Z`);
+  return !Number.isNaN(parsed) && Date.now() > parsed;
+}
+function insertAccountAudit(entry) {
+  db.prepare(
+    `INSERT INTO z_account_audit_logs (id, scope, actor_email, actor_role, action, target_email, target_role, detail, timestamp)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    `aac_${crypto9.randomUUID().slice(0, 8)}`,
+    entry.scope,
+    entry.actorEmail,
+    entry.actorRole,
+    entry.action,
+    entry.targetEmail,
+    entry.targetRole || "",
+    entry.detail,
+    nowMinute3()
+  );
+}
+function isSecureRecoveryConfigured() {
+  return Boolean(process.env.SMTP_HOST?.trim() && process.env.SMTP_USER?.trim());
+}
+function isGoogleAdminLoginEnabled() {
+  return process.env.GOOGLE_LOGIN_ENABLED === "true";
+}
+function getAuthConfigHandler(_req, res) {
+  res.json({
+    adminOnlyMode: isAdminOnlyMode(),
+    passwordRecoveryConfigured: isSecureRecoveryConfigured(),
+    googleLoginEnabled: isGoogleAdminLoginEnabled()
+  });
+}
+function getAuthSession(req, res) {
+  const config = {
+    adminOnlyMode: isAdminOnlyMode(),
+    passwordRecoveryConfigured: isSecureRecoveryConfigured()
+  };
+  if (!req.zAuth || config.adminOnlyMode && !isAuthorizedPrimaryAdmin(req.zAuth)) {
+    res.json({ authenticated: false, ...config });
+    return;
+  }
+  res.json({
+    authenticated: true,
+    ...config,
+    portalType: req.zAuth.portalType,
+    user: req.zAuth.user,
+    platformAdmin: req.zAuth.platformAdmin || null
+  });
+}
+function loginToPortal(req, res) {
+  const parsed = zenvioLoginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid credentials." });
+    return;
+  }
+  const { portalType, password, rememberMe } = parsed.data;
+  const email = parsed.data.email.toLowerCase().trim();
+  const clientIp = req.ip || req.socket?.remoteAddress || "local";
+  const now = nowMinute3();
+  const lockout = checkLoginLockout(email, clientIp);
+  if (lockout.locked) {
+    res.status(429).json({
+      error: `Too many failed login attempts. Try again in ${lockout.retryMinutes} minute(s).`
+    });
+    return;
+  }
+  if (portalType === "super-admin") {
+    const admin = db.prepare(`SELECT * FROM z_platform_admins WHERE LOWER(email) = ?`).get(email);
+    if (!admin || !verifyPasswordScrypt(password, String(admin.password_hash || ""))) {
+      const attempt = recordFailedLoginAttempt(email, clientIp);
+      if (attempt.lockedNow) {
+        insertAccountAudit({
+          scope: "platform",
+          actorEmail: email,
+          actorRole: "Anonymous",
+          action: "LOGIN_LOCKOUT",
+          targetEmail: email,
+          detail: "Temporarily locked after 5 consecutive failed login attempts."
+        });
+      }
+      res.status(401).json({ error: "Invalid email address or password." });
+      return;
+    }
+    if (isAdminOnlyMode() && (!Boolean(admin.is_permanent_platform_owner) || !isAuthorizedPrimaryAdminEmail(email))) {
+      res.status(403).json({
+        error: "Access denied: ZENVIO is in private Admin-only mode. Only the authorized primary Admin may sign in."
+      });
+      return;
+    }
+    const status = String(admin.status);
+    if (status === "Suspended" || status === "Deactivated") {
+      res.status(403).json({ error: `This platform administrator account is ${status}.` });
+      return;
+    }
+    if (Boolean(admin.must_change_password) && isExpired(String(admin.temp_password_expires_at || ""))) {
+      res.status(403).json({
+        error: "Temporary password has expired. Contact the Platform Owner to issue a new reset."
+      });
+      return;
+    }
+    clearLoginAttempts(email, clientIp);
+    if (!isBcryptHash(String(admin.password_hash || ""))) {
+      db.prepare(`UPDATE z_platform_admins SET password_hash = ?, last_login_at = ? WHERE id = ?`).run(
+        hashPasswordBcrypt(password),
+        now,
+        String(admin.id)
+      );
+    } else {
+      db.prepare(`UPDATE z_platform_admins SET last_login_at = ? WHERE id = ?`).run(now, String(admin.id));
+    }
+    db.prepare(
+      `INSERT INTO z_platform_audit_logs (id, actor_email, actor_role, action, target, severity, timestamp)
+       VALUES (?, ?, ?, 'Authenticated to Platform Super Admin Portal', '/super-admin/dashboard', 'Info', ?)`
+    ).run(`aud_${crypto9.randomUUID().slice(0, 8)}`, email, String(admin.role), now);
+    setZenvioSessionCookie(
+      req,
+      res,
+      { sub: String(admin.id), portalType: "super-admin", role: String(admin.role) },
+      rememberMe
+    );
+    const ownerRow = db.prepare(`SELECT * FROM z_users WHERE LOWER(email) = ? LIMIT 1`).get(PERMANENT_OWNER_EMAIL);
+    res.json({
+      authenticated: true,
+      portalType: "super-admin",
+      user: ownerRow ? mapDbUserRow(ownerRow) : null,
+      platformAdmin: {
+        id: String(admin.id),
+        fullName: String(admin.full_name),
+        email: String(admin.email),
+        role: String(admin.role),
+        isPermanentPlatformOwner: Boolean(admin.is_permanent_platform_owner),
+        status,
+        lastLoginAt: now,
+        mustChangePassword: Boolean(admin.must_change_password)
+      }
+    });
+    return;
+  }
+  const userRow = db.prepare(`SELECT * FROM z_users WHERE LOWER(email) = ?`).get(email);
+  if (!userRow || !verifyPasswordScrypt(password, String(userRow.password_hash || ""))) {
+    const attempt = recordFailedLoginAttempt(email, clientIp);
+    if (attempt.lockedNow) {
+      insertAccountAudit({
+        scope: "agency",
+        actorEmail: email,
+        actorRole: "Anonymous",
+        action: "LOGIN_LOCKOUT",
+        targetEmail: email,
+        detail: "Temporarily locked after 5 consecutive failed login attempts."
+      });
+    }
+    res.status(401).json({ error: "Invalid email address or password." });
+    return;
+  }
+  const user = mapDbUserRow(userRow);
+  if (isAdminOnlyMode() && (!user.isPermanentOwner || !isAuthorizedPrimaryAdminEmail(user.email) || portalType === "employee" || portalType === "client")) {
+    insertAccountAudit({
+      scope: "agency",
+      actorEmail: email,
+      actorRole: user.role,
+      action: "NON_ADMIN_LOGIN_BLOCKED",
+      targetEmail: email,
+      targetRole: user.role,
+      detail: `Rejected /${portalType}/login attempt in private Admin-only mode.`
+    });
+    res.status(403).json({
+      error: "Access denied: ZENVIO is in private Admin-only mode. Only the authorized primary Admin may sign in."
+    });
+    return;
+  }
+  if (user.accountStatus === "Suspended" || user.accountStatus === "Deactivated") {
+    res.status(403).json({
+      error: `Account is ${user.accountStatus}. Contact your Agency Owner (${PERMANENT_OWNER_EMAIL}).`
+    });
+    return;
+  }
+  if (user.mustChangePassword && isExpired(user.tempPasswordExpiresAt)) {
+    res.status(403).json({
+      error: "Your temporary password has expired. Ask your administrator to reset or resend setup."
+    });
+    return;
+  }
+  const allowedPortal = getAllowedPortalForRole(user.role);
+  const canOwnerUseAgency = isPermanentSuperAdminOwner({
+    ...user,
+    role: user.role,
+    invitationStatus: user.invitationStatus
+  }) && portalType === "agency";
+  if (allowedPortal !== portalType && !canOwnerUseAgency) {
+    res.status(403).json({
+      error: `Role mismatch: "${user.role}" accounts must sign in through the ${allowedPortal} login route.`
+    });
+    return;
+  }
+  clearLoginAttempts(email, clientIp);
+  if (!isBcryptHash(String(userRow.password_hash || ""))) {
+    db.prepare(`UPDATE z_users SET password_hash = ?, last_login_at = ? WHERE id = ?`).run(
+      hashPasswordBcrypt(password),
+      now,
+      user.id
+    );
+  } else {
+    db.prepare(`UPDATE z_users SET last_login_at = ? WHERE id = ?`).run(now, user.id);
+  }
+  scheduleMongoSync();
+  db.prepare(
+    `INSERT INTO z_activity_logs (id, client_id, actor_name, actor_role, action, target, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    `act_${crypto9.randomUUID().slice(0, 8)}`,
+    user.assignedClientIds[0] || "",
+    user.fullName,
+    user.role,
+    `Signed in via /${portalType}/login`,
+    user.role,
+    now
+  );
+  setZenvioSessionCookie(req, res, { sub: user.id, portalType, role: user.role }, rememberMe);
+  res.json({
+    authenticated: true,
+    portalType,
+    user: { ...user, lastLoginAt: now }
+  });
+}
+async function firebaseGoogleLoginHandler(req, res) {
+  if (!isGoogleAdminLoginEnabled()) {
+    res.status(403).json({
+      error: "Google authentication is disabled for this private Admin-only workspace."
+    });
+    return;
+  }
+  const { idToken, portalType = "agency" } = req.body;
+  if (!idToken || typeof idToken !== "string") {
+    res.status(400).json({ error: "Firebase ID token is required." });
+    return;
+  }
+  try {
+    const verified = await verifyFirebaseGoogleIdToken(idToken);
+    if (!verified.email || !verified.emailVerified) {
+      res.status(401).json({ error: "Google account must have a verified email address." });
+      return;
+    }
+    if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(verified.email)) {
+      res.status(403).json({
+        error: "Access denied: Google authentication is restricted to the authorized primary Admin."
+      });
+      return;
+    }
+    const userRow = db.prepare(`SELECT * FROM z_users WHERE LOWER(email) = ?`).get(verified.email.toLowerCase().trim());
+    if (!userRow) {
+      res.status(403).json({
+        error: "Access denied: no authorized Admin account matches this Google identity."
+      });
+      return;
+    }
+    const user = mapDbUserRow(userRow);
+    if (isAdminOnlyMode() && (!user.isPermanentOwner || !isAuthorizedPrimaryAdminEmail(user.email))) {
+      res.status(403).json({
+        error: "Access denied: private Admin-only mode restricts access to the primary Admin."
+      });
+      return;
+    }
+    if (user.accountStatus === "Suspended" || user.accountStatus === "Deactivated") {
+      res.status(403).json({ error: `Account is ${user.accountStatus}.` });
+      return;
+    }
+    const allowedPortal = getAllowedPortalForRole(user.role);
+    const canOwnerUseAgency = isPermanentSuperAdminOwner({
+      ...user,
+      role: user.role,
+      invitationStatus: user.invitationStatus
+    }) && portalType === "agency";
+    if (allowedPortal !== portalType && !canOwnerUseAgency) {
+      res.status(403).json({
+        error: `Role mismatch: "${user.role}" accounts must sign in through /${allowedPortal}/login.`
+      });
+      return;
+    }
+    const now = nowMinute3();
+    db.prepare(`UPDATE z_users SET last_login_at = ? WHERE id = ?`).run(now, user.id);
+    setZenvioSessionCookie(req, res, { sub: user.id, portalType, role: user.role }, true);
+    res.json({
+      authenticated: true,
+      portalType,
+      user: { ...user, lastLoginAt: now }
+    });
+  } catch (err) {
+    res.status(401).json({
+      error: err instanceof Error ? err.message : "Firebase Google sign-in verification failed."
+    });
+  }
+}
+function logoutPortal(req, res) {
+  const token = extractTokenFromRequest(req);
+  if (token) {
+    const payload = verifyZenvioJwt(token);
+    if (payload?.jti) {
+      revokeZenvioSession(payload.jti);
+    }
+  }
+  clearZenvioSessionCookie(res, req);
+  res.json({ success: true });
+}
+function completeFirstLoginPassword(req, res) {
+  const parsed = zenvioFirstLoginChangeSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid password payload." });
+    return;
+  }
+  const auth = req.zAuth;
+  const { currentTempPassword, newPassword } = parsed.data;
+  if (currentTempPassword === newPassword) {
+    res.status(400).json({ error: "New password must differ from your temporary password." });
+    return;
+  }
+  const now = nowMinute3();
+  const nextHash = hashPasswordBcrypt(newPassword);
+  if (auth.portalType === "super-admin" && auth.platformAdmin) {
+    const adminRow = db.prepare(`SELECT password_hash, status, is_permanent_platform_owner, email FROM z_platform_admins WHERE id = ?`).get(auth.platformAdmin.id);
+    if (!adminRow || !verifyPasswordScrypt(currentTempPassword, adminRow.password_hash)) {
+      res.status(400).json({ error: "Current password is incorrect." });
+      return;
+    }
+    const nextStatus = adminRow.status === "Pending Activation" ? "Active" : adminRow.status;
+    db.prepare(
+      `UPDATE z_platform_admins SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', status = ?, last_login_at = ? WHERE id = ?`
+    ).run(nextHash, nextStatus, now, auth.platformAdmin.id);
+    if (adminRow.is_permanent_platform_owner) {
+      db.prepare(
+        `UPDATE z_users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', last_login_at = ? WHERE id = 'tm_owner_anjali' OR LOWER(email) = ?`
+      ).run(nextHash, now, adminRow.email.toLowerCase());
+      db.prepare(
+        `UPDATE users SET password_hash = ? WHERE id = 'usr_demo_01' OR LOWER(email) = ?`
+      ).run(nextHash, adminRow.email.toLowerCase());
+    }
+    revokeAllZenvioSessions(auth.platformAdmin.id, auth.jti);
+    scheduleMongoSync();
+    insertAccountAudit({
+      scope: "platform",
+      actorEmail: auth.platformAdmin.email,
+      actorRole: auth.platformAdmin.role,
+      action: "PASSWORD_CHANGED",
+      targetEmail: auth.platformAdmin.email,
+      targetRole: auth.platformAdmin.role,
+      detail: "Completed mandatory first-login password update."
+    });
+    res.json({ success: true });
+    return;
+  }
+  const userRow = db.prepare(`SELECT password_hash, is_permanent_owner, email FROM z_users WHERE id = ?`).get(auth.user.id);
+  if (!userRow || !verifyPasswordScrypt(currentTempPassword, userRow.password_hash)) {
+    res.status(400).json({ error: "Current password is incorrect." });
+    return;
+  }
+  db.prepare(
+    `UPDATE z_users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', account_status = 'Active', invitation_status = 'Accepted', last_login_at = ? WHERE id = ?`
+  ).run(nextHash, now, auth.user.id);
+  if (userRow.is_permanent_owner) {
+    db.prepare(
+      `UPDATE z_platform_admins SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', last_login_at = ? WHERE id = 'pa_owner_anjali' OR LOWER(email) = ?`
+    ).run(nextHash, now, userRow.email.toLowerCase());
+    db.prepare(
+      `UPDATE users SET password_hash = ? WHERE id = 'usr_demo_01' OR LOWER(email) = ?`
+    ).run(nextHash, userRow.email.toLowerCase());
+  }
+  revokeAllZenvioSessions(auth.user.id, auth.jti);
+  scheduleMongoSync();
+  insertAccountAudit({
+    scope: "agency",
+    actorEmail: auth.user.email,
+    actorRole: auth.user.role,
+    action: "PASSWORD_CHANGED",
+    targetEmail: auth.user.email,
+    targetRole: auth.user.role,
+    detail: "Completed mandatory first-login password change and activated account."
+  });
+  res.json({ success: true });
+}
+function changePasswordHandler(req, res) {
+  const parsed = zenvioChangePasswordSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid password change payload." });
+    return;
+  }
+  const auth = req.zAuth;
+  const { currentPassword, newPassword } = parsed.data;
+  if (currentPassword === newPassword) {
+    res.status(400).json({ error: "New password must be different from your current password." });
+    return;
+  }
+  const targetUserId = auth.platformAdmin?.id || auth.user.id;
+  const currentHashRow = auth.platformAdmin ? db.prepare(`SELECT password_hash FROM z_platform_admins WHERE id = ?`).get(auth.platformAdmin.id) : db.prepare(`SELECT password_hash FROM z_users WHERE id = ?`).get(auth.user.id);
+  if (!currentHashRow || !verifyPasswordScrypt(currentPassword, currentHashRow.password_hash)) {
+    res.status(401).json({ error: "Current password is incorrect." });
+    return;
+  }
+  const nextHash = hashPasswordBcrypt(newPassword);
+  const now = nowMinute3();
+  if (auth.user.isPermanentOwner || auth.platformAdmin?.isPermanentPlatformOwner) {
+    db.prepare(
+      `UPDATE z_users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '' WHERE id = 'tm_owner_anjali' OR LOWER(email) = ?`
+    ).run(nextHash, PERMANENT_OWNER_EMAIL);
+    db.prepare(
+      `UPDATE z_platform_admins SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '' WHERE id = 'pa_owner_anjali' OR LOWER(email) = ?`
+    ).run(nextHash, PERMANENT_OWNER_EMAIL);
+    db.prepare(
+      `UPDATE users SET password_hash = ? WHERE id = 'usr_demo_01' OR LOWER(email) = ?`
+    ).run(nextHash, PERMANENT_OWNER_EMAIL);
+    db.prepare(
+      `UPDATE admin_users SET password_hash = ? WHERE id = 'adm_super_01' OR LOWER(email) = ?`
+    ).run(nextHash, PERMANENT_OWNER_EMAIL);
+  } else {
+    db.prepare(`UPDATE z_users SET password_hash = ?, must_change_password = 0 WHERE id = ?`).run(
+      nextHash,
+      auth.user.id
+    );
+  }
+  revokeAllZenvioSessions(targetUserId, auth.jti);
+  scheduleMongoSync();
+  insertAccountAudit({
+    scope: auth.platformAdmin ? "platform" : "agency",
+    actorEmail: auth.user.email,
+    actorRole: auth.platformAdmin?.role || auth.user.role,
+    action: "PASSWORD_CHANGED",
+    targetEmail: auth.user.email,
+    targetRole: auth.user.role,
+    detail: `Updated account password securely at ${now}.`
+  });
+  res.json({ ok: true, message: "Password updated securely." });
+}
+function requestPasswordResetHandler(req, res) {
+  if (!isSecureRecoveryConfigured()) {
+    res.status(501).json({
+      error: "Password recovery is disabled because no secure recovery email transport is configured on the server."
+    });
+    return;
+  }
+  const parsed = zenvioResetRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "Valid email required." });
+    return;
+  }
+  const email = parsed.data.email.toLowerCase().trim();
+  const { portalScope } = parsed.data;
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(email)) {
+    res.status(403).json({
+      error: "Password recovery is restricted to the authorized primary Admin."
+    });
+    return;
+  }
+  if (portalScope === "super-admin") {
+    const admin = db.prepare(`SELECT id, status FROM z_platform_admins WHERE LOWER(email) = ?`).get(email);
+    if (!admin) {
+      res.status(404).json({ error: "No platform administrator found for that email." });
+      return;
+    }
+    if (admin.status === "Suspended" || admin.status === "Deactivated") {
+      res.status(403).json({ error: `Cannot reset password while account is ${admin.status}.` });
+      return;
+    }
+  } else {
+    const user = db.prepare(`SELECT id, account_status FROM z_users WHERE LOWER(email) = ?`).get(email);
+    if (!user) {
+      res.status(404).json({ error: "No workspace account found for that email." });
+      return;
+    }
+    if (user.account_status === "Suspended" || user.account_status === "Deactivated") {
+      res.status(403).json({ error: `Cannot reset password while account is ${user.account_status}.` });
+      return;
+    }
+  }
+  const rawToken = generateSecureResetToken();
+  const tokenHash = hashSha256(rawToken);
+  const expiresAt = addHoursMinute(0.5);
+  const now = nowMinute3();
+  db.prepare(
+    `INSERT INTO z_password_reset_tokens (id, email, portal_scope, token_hash, expires_at, used, created_at)
+     VALUES (?, ?, ?, ?, ?, 0, ?)`
+  ).run(`prt_${crypto9.randomUUID().slice(0, 8)}`, email, portalScope, tokenHash, expiresAt, now);
+  insertAccountAudit({
+    scope: portalScope === "super-admin" ? "platform" : "agency",
+    actorEmail: email,
+    actorRole: portalScope,
+    action: "PASSWORD_RESET_REQUESTED",
+    targetEmail: email,
+    detail: `Issued SHA-256 hashed single-use reset token (expires ${expiresAt}).`
+  });
+  res.json({
+    ok: true,
+    expiresAt,
+    message: "If the account is eligible, password recovery instructions have been dispatched."
+  });
+}
+function completePasswordResetHandler(req, res) {
+  if (!isSecureRecoveryConfigured()) {
+    res.status(501).json({
+      error: "Password recovery is disabled because no secure recovery email transport is configured on the server."
+    });
+    return;
+  }
+  const parsed = zenvioResetCompleteSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid reset request." });
+    return;
+  }
+  const email = parsed.data.email.toLowerCase().trim();
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(email)) {
+    res.status(403).json({ error: "Forbidden." });
+    return;
+  }
+  const tokenHash = hashSha256(parsed.data.rawToken.trim().toUpperCase());
+  const tok = db.prepare(
+    `SELECT * FROM z_password_reset_tokens WHERE LOWER(email) = ? AND token_hash = ? AND used = 0 ORDER BY created_at DESC LIMIT 1`
+  ).get(email, tokenHash);
+  if (!tok) {
+    res.status(400).json({ error: "Invalid or already used password reset token." });
+    return;
+  }
+  if (isExpired(tok.expires_at)) {
+    res.status(400).json({ error: "Reset token has expired. Request a new token." });
+    return;
+  }
+  const nextHash = hashPasswordBcrypt(parsed.data.newPassword);
+  db.prepare(`UPDATE z_password_reset_tokens SET used = 1 WHERE id = ?`).run(tok.id);
+  if (tok.portal_scope === "super-admin") {
+    db.prepare(
+      `UPDATE z_platform_admins SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', status = CASE WHEN status = 'Pending Activation' THEN 'Active' ELSE status END WHERE LOWER(email) = ?`
+    ).run(nextHash, email);
+  } else {
+    db.prepare(
+      `UPDATE z_users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', account_status = CASE WHEN account_status = 'Pending Activation' THEN 'Active' ELSE account_status END, invitation_status = CASE WHEN invitation_status = 'Pending' THEN 'Accepted' ELSE invitation_status END WHERE LOWER(email) = ?`
+    ).run(nextHash, email);
+  }
+  insertAccountAudit({
+    scope: tok.portal_scope === "super-admin" ? "platform" : "agency",
+    actorEmail: email,
+    actorRole: tok.portal_scope,
+    action: "PASSWORD_CHANGED",
+    targetEmail: email,
+    detail: "Password updated via verified single-use backend reset token."
+  });
+  res.json({ ok: true });
+}
+function createManagedUserHandler(req, res) {
+  const parsed = zenvioCreateUserSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid user payload." });
+    return;
+  }
+  const auth = req.zAuth;
+  const d = parsed.data;
+  const email = d.email.toLowerCase().trim();
+  const isSuperAdmin = Boolean(auth.platformAdmin) || auth.user.isPermanentOwner;
+  if (d.role === "Platform Support Admin") {
+    if (!isSuperAdmin) {
+      res.status(403).json({ error: "Platform Super Admin clearance required." });
+      return;
+    }
+    const dup = db.prepare(`SELECT id FROM z_platform_admins WHERE LOWER(email) = ?`).get(email);
+    if (dup) {
+      res.status(409).json({ error: "Duplicate identity prevented: platform email already exists." });
+      return;
+    }
+    const id2 = `pa_${crypto9.randomUUID().slice(0, 8)}`;
+    const hash2 = hashPasswordScrypt(d.temporaryPassword);
+    const expiresAt2 = addHoursMinute(d.tempExpiryHours);
+    const now2 = nowMinute3();
+    db.prepare(
+      `INSERT INTO z_platform_admins (id, full_name, email, password_hash, role, is_permanent_platform_owner, status, last_login_at, must_change_password, temp_password_expires_at, invite_sent_at)
+       VALUES (?, ?, ?, ?, 'Platform Support Admin', 0, ?, 'Never', 1, ?, ?)`
+    ).run(id2, d.fullName, email, hash2, d.accountStatus, expiresAt2, now2);
+    insertAccountAudit({
+      scope: "platform",
+      actorEmail: auth.platformAdmin?.email || auth.user.email,
+      actorRole: auth.platformAdmin?.role || auth.user.role,
+      action: "USER_CREATED",
+      targetEmail: email,
+      targetRole: "Platform Support Admin",
+      detail: `Created Platform Support Admin (${d.accountStatus}); temporary password hashed (expires ${expiresAt2}).`
+    });
+    res.status(201).json({ ok: true, id: id2 });
+    return;
+  }
+  const allowedRoles = getCreatableAgencyRoles({
+    ...auth.user,
+    isPermanentOwner: auth.user.isPermanentOwner
+  });
+  const allowOwnerCreate = isSuperAdmin && d.role === "Agency Owner";
+  if (!allowOwnerCreate && !allowedRoles.includes(d.role)) {
+    res.status(403).json({
+      error: `Privilege denied: "${auth.user.role}" cannot provision role "${d.role}".`
+    });
+    return;
+  }
+  const dupUser = db.prepare(`SELECT id FROM z_users WHERE LOWER(email) = ?`).get(email);
+  if (dupUser) {
+    res.status(409).json({ error: "Duplicate email: an account with this email already exists." });
+    return;
+  }
+  const id = `tm_${crypto9.randomUUID().slice(0, 8)}`;
+  const hash = hashPasswordScrypt(d.temporaryPassword);
+  const expiresAt = addHoursMinute(d.tempExpiryHours);
+  const now = nowMinute3();
+  const invStatus = d.accountStatus === "Active" ? "Accepted" : d.accountStatus === "Pending Activation" ? "Pending" : "Revoked";
+  const preset = ROLE_PERMISSION_PRESETS[d.role] || ROLE_PERMISSION_PRESETS["Content Creator"];
+  const mergedPerms = { ...preset, ...d.permissions || {} };
+  if (!isSuperAdmin && auth.user.role !== "Agency Owner" && auth.user.role !== "Agency Admin") {
+    mergedPerms.manageTeamMembers = false;
+  }
+  db.prepare(
+    `INSERT INTO z_users (id, full_name, email, password_hash, avatar_url, role, job_title, is_permanent_owner, invitation_status, account_status, assigned_client_ids_json, assigned_project_ids_json, permissions_json, joined_at, last_login_at, must_change_password, temp_password_expires_at, invite_sent_at, created_by_email)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, 'Never', 1, ?, ?, ?)`
+  ).run(
+    id,
+    d.fullName,
+    email,
+    hash,
+    d.avatarUrl || "",
+    d.role,
+    d.jobTitle || d.role,
+    invStatus,
+    d.accountStatus,
+    JSON.stringify(d.assignedClientIds),
+    JSON.stringify(d.assignedProjectIds),
+    JSON.stringify(mergedPerms),
+    now.slice(0, 10),
+    expiresAt,
+    now,
+    auth.platformAdmin?.email || auth.user.email
+  );
+  if (d.agencyName?.trim() && isSuperAdmin) {
+    db.prepare(
+      `INSERT INTO z_platform_agencies (id, name, owner_name, owner_email, plan, status, monthly_price, clients_count, team_count, registered_at)
+       VALUES (?, ?, ?, ?, 'Starter', ?, 3999, ?, 1, ?)`
+    ).run(
+      `ag_${crypto9.randomUUID().slice(0, 8)}`,
+      d.agencyName.trim(),
+      d.fullName,
+      email,
+      d.accountStatus === "Active" ? "Active" : "Suspended",
+      d.assignedClientIds.length || 1,
+      now.slice(0, 10)
+    );
+  }
+  insertAccountAudit({
+    scope: isSuperAdmin && d.role === "Agency Owner" ? "platform" : "agency",
+    actorEmail: auth.platformAdmin?.email || auth.user.email,
+    actorRole: auth.platformAdmin?.role || auth.user.role,
+    action: "USER_CREATED",
+    targetEmail: email,
+    targetRole: d.role,
+    detail: `Admin-created account (${d.accountStatus}); scrypt hashed temp password (expires ${expiresAt}).`
+  });
+  const createdRow = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(id);
+  scheduleMongoSync();
+  res.status(201).json({ ok: true, user: mapDbUserRow(createdRow) });
+}
+function changeAccountStatusHandler(req, res) {
+  const auth = req.zAuth;
+  const { scope, id } = req.params;
+  const status = String(req.body?.status || "");
+  if (!["Active", "Pending Activation", "Suspended", "Deactivated"].includes(status)) {
+    res.status(400).json({ error: "Invalid account status." });
+    return;
+  }
+  if (scope === "platform") {
+    const admin = db.prepare(`SELECT * FROM z_platform_admins WHERE id = ?`).get(id);
+    if (!admin || Boolean(admin.is_permanent_platform_owner)) {
+      res.status(403).json({ error: "Permanent platform owner status cannot be altered." });
+      return;
+    }
+    db.prepare(`UPDATE z_platform_admins SET status = ? WHERE id = ?`).run(status, id);
+    insertAccountAudit({
+      scope: "platform",
+      actorEmail: auth.platformAdmin?.email || auth.user.email,
+      actorRole: auth.platformAdmin?.role || auth.user.role,
+      action: "STATUS_CHANGED",
+      targetEmail: String(admin.email),
+      targetRole: String(admin.role),
+      detail: `Changed platform admin status to ${status}.`
+    });
+    res.json({ ok: true });
+    return;
+  }
+  const targetRow = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(id);
+  if (!targetRow || Boolean(targetRow.is_permanent_owner)) {
+    res.status(403).json({ error: "Permanent agency owner cannot be suspended or deactivated." });
+    return;
+  }
+  const invStatus = status === "Active" ? "Accepted" : status === "Pending Activation" ? "Pending" : "Revoked";
+  db.prepare(`UPDATE z_users SET account_status = ?, invitation_status = ? WHERE id = ?`).run(
+    status,
+    invStatus,
+    id
+  );
+  insertAccountAudit({
+    scope: "agency",
+    actorEmail: auth.user.email,
+    actorRole: auth.user.role,
+    action: "STATUS_CHANGED",
+    targetEmail: String(targetRow.email),
+    targetRole: String(targetRow.role),
+    detail: `Account status changed to ${status}.`
+  });
+  scheduleMongoSync();
+  res.json({ ok: true });
+}
+function issueTempPasswordHandler(req, res) {
+  const auth = req.zAuth;
+  const { scope, id } = req.params;
+  const tempPassword = String(req.body?.temporaryPassword || "");
+  const expiryHours = Number(req.body?.expiryHours || 48);
+  if (!/^(?=.*[A-Za-z])(?=.*\d).{8,128}$/.test(tempPassword)) {
+    res.status(400).json({ error: "Temporary password must be 8+ chars with letters and numbers." });
+    return;
+  }
+  const hash = hashPasswordScrypt(tempPassword);
+  const expiresAt = addHoursMinute(expiryHours);
+  if (scope === "platform") {
+    const admin = db.prepare(`SELECT * FROM z_platform_admins WHERE id = ?`).get(id);
+    if (!admin) {
+      res.status(404).json({ error: "Platform admin not found." });
+      return;
+    }
+    db.prepare(
+      `UPDATE z_platform_admins SET password_hash = ?, must_change_password = 1, temp_password_expires_at = ? WHERE id = ?`
+    ).run(hash, expiresAt, id);
+    insertAccountAudit({
+      scope: "platform",
+      actorEmail: auth.platformAdmin?.email || auth.user.email,
+      actorRole: auth.platformAdmin?.role || auth.user.role,
+      action: "TEMP_PASSWORD_ISSUED",
+      targetEmail: String(admin.email),
+      targetRole: String(admin.role),
+      detail: `Issued temporary password (scrypt hashed; expires ${expiresAt}); first-login reset enforced.`
+    });
+    res.json({ ok: true });
+    return;
+  }
+  const target = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(id);
+  if (!target) {
+    res.status(404).json({ error: "User not found." });
+    return;
+  }
+  if (Boolean(target.is_permanent_owner) && !auth.user.isPermanentOwner) {
+    res.status(403).json({ error: "Only permanent owner can rotate their own credentials." });
+    return;
+  }
+  db.prepare(
+    `UPDATE z_users SET password_hash = ?, must_change_password = 1, temp_password_expires_at = ? WHERE id = ?`
+  ).run(hash, expiresAt, id);
+  insertAccountAudit({
+    scope: "agency",
+    actorEmail: auth.user.email,
+    actorRole: auth.user.role,
+    action: "TEMP_PASSWORD_ISSUED",
+    targetEmail: String(target.email),
+    targetRole: String(target.role),
+    detail: `Issued expiring temporary password (expires ${expiresAt}); forced change on next login.`
+  });
+  scheduleMongoSync();
+  res.json({ ok: true });
+}
+function updateMemberHandler(req, res) {
+  const auth = req.zAuth;
+  const id = String(req.params.id);
+  const existing = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(id);
+  if (!existing || Boolean(existing.is_permanent_owner)) {
+    res.status(403).json({ error: "Permanent owner role and access cannot be modified." });
+    return;
+  }
+  const body = req.body;
+  const nextRole = body.role && body.role !== "Super Admin" && body.role !== "Agency Owner" ? body.role : String(existing.role);
+  const nextPerms = body.permissions ? JSON.stringify(body.permissions) : String(existing.permissions_json);
+  const nextClients = body.assignedClientIds ? JSON.stringify(body.assignedClientIds) : String(existing.assigned_client_ids_json);
+  const nextProjects = body.assignedProjectIds ? JSON.stringify(body.assignedProjectIds) : String(existing.assigned_project_ids_json);
+  db.prepare(
+    `UPDATE z_users SET role = ?, permissions_json = ?, assigned_client_ids_json = ?, assigned_project_ids_json = ?, job_title = ? WHERE id = ?`
+  ).run(
+    nextRole,
+    nextPerms,
+    nextClients,
+    nextProjects,
+    body.jobTitle ?? String(existing.job_title),
+    id
+  );
+  if (body.role && body.role !== String(existing.role)) {
+    insertAccountAudit({
+      scope: "agency",
+      actorEmail: auth.user.email,
+      actorRole: auth.user.role,
+      action: "ROLE_UPDATED",
+      targetEmail: String(existing.email),
+      targetRole: nextRole,
+      detail: `Changed role from ${String(existing.role)} to ${nextRole}.`
+    });
+  }
+  scheduleMongoSync();
+  res.json({ ok: true });
+}
+function resendAccountSetupHandler(req, res) {
+  const auth = req.zAuth;
+  const { scope, id } = req.params;
+  const now = nowMinute3();
+  const extended = addHoursMinute(48);
+  if (scope === "platform") {
+    const admin = db.prepare(`SELECT * FROM z_platform_admins WHERE id = ?`).get(id);
+    if (!admin) {
+      res.status(404).json({ error: "Platform administrator not found." });
+      return;
+    }
+    db.prepare(
+      `UPDATE z_platform_admins SET invite_sent_at = ?, temp_password_expires_at = CASE WHEN must_change_password = 1 THEN ? ELSE temp_password_expires_at END WHERE id = ?`
+    ).run(now, extended, id);
+    insertAccountAudit({
+      scope: "platform",
+      actorEmail: auth.platformAdmin?.email || auth.user.email,
+      actorRole: auth.platformAdmin?.role || auth.user.role,
+      action: "INVITATION_RESENT",
+      targetEmail: String(admin.email),
+      targetRole: String(admin.role),
+      detail: "Resent platform onboarding setup instructions."
+    });
+    res.json({ ok: true });
+    return;
+  }
+  const user = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(id);
+  if (!user) {
+    res.status(404).json({ error: "User account not found." });
+    return;
+  }
+  db.prepare(
+    `UPDATE z_users SET invite_sent_at = ?, temp_password_expires_at = CASE WHEN must_change_password = 1 THEN ? ELSE temp_password_expires_at END WHERE id = ?`
+  ).run(now, extended, id);
+  insertAccountAudit({
+    scope: "agency",
+    actorEmail: auth.user.email,
+    actorRole: auth.user.role,
+    action: "INVITATION_RESENT",
+    targetEmail: String(user.email),
+    targetRole: String(user.role),
+    detail: "Resent invitation & onboarding setup notice (no secrets logged)."
+  });
+  res.json({ ok: true });
+}
+
 // server/routes/authRoutes.ts
 var router = Router();
 function hashSecret(raw) {
-  return crypto6.createHash("sha256").update(raw).digest("hex");
+  return crypto10.createHash("sha256").update(raw).digest("hex");
 }
 function isStrongPassword(pw) {
   return pw.length >= 8 && /[A-Za-z]/.test(pw) && /\d/.test(pw);
 }
-var registerSchema = z.object({
-  fullName: z.string().trim().min(2, "Full name must be at least 2 characters.").max(100),
-  email: z.string().trim().email("Please enter a valid email address.").max(150),
-  password: z.string().min(8, "Password must be at least 8 characters long.").max(128).refine(isStrongPassword, "Password must include both letters and numbers."),
-  confirmPassword: z.string().optional(),
-  acceptTerms: z.boolean().optional(),
-  workspaceName: z.string().max(100).optional(),
-  industry: z.string().max(100).optional()
+var registerSchema = z2.object({
+  fullName: z2.string().trim().min(2, "Full name must be at least 2 characters.").max(100),
+  email: z2.string().trim().email("Please enter a valid email address.").max(150),
+  password: z2.string().min(8, "Password must be at least 8 characters long.").max(128).refine(isStrongPassword, "Password must include both letters and numbers."),
+  confirmPassword: z2.string().optional(),
+  acceptTerms: z2.boolean().optional(),
+  workspaceName: z2.string().max(100).optional(),
+  industry: z2.string().max(100).optional()
 });
-var loginSchema = z.object({
-  email: z.string().trim().email("Please enter a valid email address."),
-  password: z.string().min(1, "Password is required."),
-  rememberMe: z.boolean().optional().default(false)
+var loginSchema = z2.object({
+  email: z2.string().trim().email("Please enter a valid email address."),
+  password: z2.string().min(1, "Password is required."),
+  rememberMe: z2.boolean().optional().default(false)
 });
-function setSessionCookie(res, token, rememberMe = false) {
+function setSessionCookie(req, res, token, rememberMe = false) {
+  const isHttps = process.env.NODE_ENV === "production" || req.secure || req.headers["x-forwarded-proto"] === "https";
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    secure: Boolean(isHttps),
     ...rememberMe ? { maxAge: SESSION_REMEMBER_MS } : {},
     path: "/"
   });
@@ -5516,14 +7430,14 @@ function issueAuthToken(userId, purpose, targetEmail, ttlMinutes = 15) {
   db.prepare(
     `UPDATE auth_tokens SET used_at = datetime('now') WHERE user_id = ? AND purpose = ? AND used_at = ''`
   ).run(userId, purpose);
-  const rawToken = crypto6.randomBytes(32).toString("hex");
-  const code = String(crypto6.randomInt(1e5, 1e6));
+  const rawToken = crypto10.randomBytes(32).toString("hex");
+  const code = String(crypto10.randomInt(1e5, 1e6));
   const expiresAt = Date.now() + ttlMinutes * 60 * 1e3;
   db.prepare(
     `INSERT INTO auth_tokens (id, user_id, purpose, target_email, token_hash, code_hash, expires_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).run(
-    `tok_${crypto6.randomUUID()}`,
+    `tok_${crypto10.randomUUID()}`,
     userId,
     purpose,
     targetEmail.toLowerCase().trim(),
@@ -5561,6 +7475,12 @@ function buildAuthResponse(userId, workspaceId) {
   return { user, workspace, workspaces, role, permissions };
 }
 router.post("/register", (req, res) => {
+  if (isAdminOnlyMode()) {
+    res.status(403).json({
+      error: "Public signup is disabled. ZENVIO is a private Admin-only application."
+    });
+    return;
+  }
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid registration data." });
@@ -5580,11 +7500,11 @@ router.post("/register", (req, res) => {
     res.status(409).json({ error: "An account with this email already exists." });
     return;
   }
-  const userId = `usr_${crypto6.randomUUID()}`;
-  const workspaceId = `ws_${crypto6.randomUUID()}`;
+  const userId = `usr_${crypto10.randomUUID()}`;
+  const workspaceId = `ws_${crypto10.randomUUID()}`;
   const wsName = parsed.data.workspaceName?.trim() || `${parsed.data.fullName.split(" ")[0]}'s Workspace`;
   const slugBase = wsName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "workspace";
-  const slug = `${slugBase}-${crypto6.randomBytes(3).toString("hex")}`;
+  const slug = `${slugBase}-${crypto10.randomBytes(3).toString("hex")}`;
   db.prepare(
     `INSERT INTO users (id, email, password_hash, full_name, job_title, email_verified) VALUES (?, ?, ?, ?, ?, 0)`
   ).run(
@@ -5606,7 +7526,7 @@ router.post("/register", (req, res) => {
   db.prepare(
     `INSERT INTO team_members (id, workspace_id, user_id, email, full_name, role, status, permissions_json) VALUES (?, ?, ?, ?, ?, 'Workspace Owner', 'Active', ?)`
   ).run(
-    `tm_${crypto6.randomUUID()}`,
+    `tm_${crypto10.randomUUID()}`,
     workspaceId,
     userId,
     email,
@@ -5615,14 +7535,14 @@ router.post("/register", (req, res) => {
   );
   seedWorkspaceDefaults(workspaceId);
   ensureWorkspaceSubscription(workspaceId, "Starter", "trialing");
-  const starterGroupId = `hg_${crypto6.randomUUID()}`;
+  const starterGroupId = `hg_${crypto10.randomUUID()}`;
   db.prepare(
     `INSERT INTO hashtag_groups (id, workspace_id, name, category, description) VALUES (?, ?, ?, ?, ?)`
   ).run(starterGroupId, workspaceId, "Brand Essentials", "Educational", "Starter hashtag collection");
   for (const tag of ["#BrandGrowth", "#ContentStrategy", "#SocialFlowAI"]) {
     db.prepare(
       `INSERT INTO hashtags (id, workspace_id, group_id, tag, category, usage_count) VALUES (?, ?, ?, ?, 'Educational', 0)`
-    ).run(`ht_${crypto6.randomUUID()}`, workspaceId, starterGroupId, tag);
+    ).run(`ht_${crypto10.randomUUID()}`, workspaceId, starterGroupId, tag);
   }
   createNotification(
     workspaceId,
@@ -5631,7 +7551,7 @@ router.post("/register", (req, res) => {
     "success",
     userId
   );
-  const verifyInfo = issueAuthToken(userId, "email_verify", email, 60);
+  issueAuthToken(userId, "email_verify", email, 60);
   const { token } = createSession(
     userId,
     workspaceId,
@@ -5639,19 +7559,17 @@ router.post("/register", (req, res) => {
     true,
     req.get("user-agent") || ""
   );
-  setSessionCookie(res, token, true);
+  setSessionCookie(req, res, token, true);
   res.status(201).json({
     token,
     emailVerification: {
       verified: false,
-      deliveryMode: "local_preview",
-      previewCode: verifyInfo.code,
-      previewToken: verifyInfo.rawToken
+      deliveryMode: "smtp_pending"
     },
     ...buildAuthResponse(userId, workspaceId)
   });
 });
-router.post("/login", (req, res) => {
+router.post("/login", zenvioRateLimit(25, 6e4), (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || "Valid email and password are required." });
@@ -5659,20 +7577,33 @@ router.post("/login", (req, res) => {
   }
   const email = parsed.data.email.toLowerCase().trim();
   const rememberMe = Boolean(parsed.data.rememberMe);
-  let user = db.prepare(`SELECT id, email, password_hash, account_status, suspended_reason FROM users WHERE email = ?`).get(email);
-  if (!user && email === "demo@socialflow.ai") {
-    user = db.prepare(`SELECT id, email, password_hash, account_status, suspended_reason FROM users WHERE id = 'usr_demo_01'`).get();
+  const clientIp = req.ip || req.socket?.remoteAddress || "local";
+  const lockout = checkLoginLockout(email, clientIp);
+  if (lockout.locked) {
+    res.status(429).json({
+      error: `Too many failed login attempts. Try again in ${lockout.retryMinutes} minute(s).`
+    });
+    return;
   }
+  const user = db.prepare(`SELECT id, email, password_hash, account_status, suspended_reason FROM users WHERE email = ?`).get(email);
   if (!user || !verifyPassword(parsed.data.password, user.password_hash)) {
-    res.status(401).json({ error: "Invalid email address or password. Please check your credentials and try again." });
+    recordFailedLoginAttempt(email, clientIp);
+    res.status(401).json({ error: "Invalid email address or password." });
+    return;
+  }
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(user.email)) {
+    res.status(403).json({
+      error: "Access denied: ZENVIO is in private Admin-only mode. Only the authorized primary Admin may sign in."
+    });
     return;
   }
   if (user.account_status === "suspended") {
     res.status(403).json({
-      error: user.suspended_reason ? `Account suspended: ${user.suspended_reason}` : "Your account has been suspended. Please contact SocialFlow AI Support."
+      error: user.suspended_reason ? `Account suspended: ${user.suspended_reason}` : "Your account has been suspended. Please contact ZENVIO Support."
     });
     return;
   }
+  clearLoginAttempts(email, clientIp);
   db.prepare(`UPDATE users SET last_login_at = datetime('now') WHERE id = ?`).run(user.id);
   const workspace = db.prepare(
     `SELECT w.id FROM workspaces w
@@ -5692,28 +7623,11 @@ router.post("/login", (req, res) => {
     rememberMe,
     req.get("user-agent") || ""
   );
-  setSessionCookie(res, token, rememberMe);
+  setSessionCookie(req, res, token, rememberMe);
   res.json({ token, rememberMe, ...buildAuthResponse(user.id, workspace.id) });
 });
-router.post("/demo", (req, res) => {
-  const user = db.prepare(
-    `SELECT id, email FROM users WHERE id = 'usr_demo_01' OR email IN ('anjalikhatri@gmail.com', 'demo@socialflow.ai')
-       ORDER BY CASE WHEN id = 'usr_demo_01' THEN 0 ELSE 1 END LIMIT 1`
-  ).get();
-  const workspace = db.prepare(`SELECT id FROM workspaces WHERE id = ?`).get("ws_demo_01");
-  if (!user || !workspace) {
-    res.status(500).json({ error: "Demo workspace is not initialized." });
-    return;
-  }
-  const { token } = createSession(
-    user.id,
-    workspace.id,
-    user.email,
-    true,
-    req.get("user-agent") || ""
-  );
-  setSessionCookie(res, token, true);
-  res.json({ token, ...buildAuthResponse(user.id, workspace.id) });
+router.post("/demo", (_req, res) => {
+  res.status(403).json({ error: "Demo authentication is disabled." });
 });
 router.post("/logout", (req, res) => {
   const bearer = req.headers.authorization?.startsWith("Bearer ") ? req.headers.authorization.slice(7).trim() : void 0;
@@ -5728,9 +7642,15 @@ router.post("/logout", (req, res) => {
   res.clearCookie(COOKIE_NAME, { path: "/" });
   res.json({ success: true });
 });
-router.post("/forgot-password", (req, res) => {
-  const schema = z.object({
-    email: z.string().trim().email("Please enter a valid email address.")
+router.post("/forgot-password", zenvioRateLimit(15, 6e4), (req, res) => {
+  if (!isSecureRecoveryConfigured()) {
+    res.status(501).json({
+      error: "Password recovery is disabled because no secure recovery email transport is configured."
+    });
+    return;
+  }
+  const schema = z2.object({
+    email: z2.string().trim().email("Please enter a valid email address.")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -5738,27 +7658,28 @@ router.post("/forgot-password", (req, res) => {
     return;
   }
   const email = parsed.data.email.toLowerCase().trim();
-  const user = db.prepare(`SELECT id, email, full_name FROM users WHERE email = ?`).get(email);
-  if (!user) {
-    res.status(404).json({ error: "No SocialFlow AI account was found with that email address." });
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(email)) {
+    res.status(403).json({ error: "Forbidden." });
     return;
   }
-  const issued = issueAuthToken(user.id, "password_reset", user.email, 15);
+  const user = db.prepare(`SELECT id, email, full_name FROM users WHERE email = ?`).get(email);
+  if (!user) {
+    res.status(404).json({ error: "No account was found with that email address." });
+    return;
+  }
+  issueAuthToken(user.id, "password_reset", user.email, 15);
   res.json({
     success: true,
     email: user.email,
     expiresInMinutes: 15,
-    deliveryMode: "local_preview",
-    previewCode: issued.code,
-    resetToken: issued.rawToken,
-    message: "Verification code & recovery link generated (local workspace mode \u2014 no external email server configured)."
+    message: "Password recovery instructions dispatched."
   });
 });
 router.post("/verify-reset-code", (req, res) => {
-  const schema = z.object({
-    email: z.string().trim().email().optional(),
-    code: z.string().trim().optional(),
-    token: z.string().trim().optional()
+  const schema = z2.object({
+    email: z2.string().trim().email().optional(),
+    code: z2.string().trim().optional(),
+    token: z2.string().trim().optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -5802,7 +7723,7 @@ router.post("/verify-reset-code", (req, res) => {
     res.status(400).json({ error: "Incorrect verification code. Please try again." });
     return;
   }
-  const freshRawToken = crypto6.randomBytes(32).toString("hex");
+  const freshRawToken = crypto10.randomBytes(32).toString("hex");
   db.prepare(`UPDATE auth_tokens SET token_hash = ? WHERE id = ?`).run(
     hashSecret(freshRawToken),
     row.id
@@ -5810,10 +7731,10 @@ router.post("/verify-reset-code", (req, res) => {
   res.json({ valid: true, email: row.target_email, resetToken: freshRawToken });
 });
 router.post("/reset-password", (req, res) => {
-  const schema = z.object({
-    token: z.string().trim().min(10, "Reset token is missing or invalid."),
-    newPassword: z.string().min(8, "New password must be at least 8 characters long.").max(128).refine(isStrongPassword, "New password must include both letters and numbers."),
-    confirmPassword: z.string()
+  const schema = z2.object({
+    token: z2.string().trim().min(10, "Reset token is missing or invalid."),
+    newPassword: z2.string().min(8, "New password must be at least 8 characters long.").max(128).refine(isStrongPassword, "New password must include both letters and numbers."),
+    confirmPassword: z2.string()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -5846,9 +7767,9 @@ router.post("/reset-password", (req, res) => {
   });
 });
 router.post("/verify-email", (req, res) => {
-  const schema = z.object({
-    email: z.string().trim().email().optional(),
-    code: z.string().trim().min(4)
+  const schema = z2.object({
+    email: z2.string().trim().email().optional(),
+    code: z2.string().trim().min(4)
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -5897,11 +7818,9 @@ router.post("/verify-email", (req, res) => {
 });
 router.post("/resend-verification", requireAuth, (req, res) => {
   const { userId, email } = req.auth;
-  const issued = issueAuthToken(userId, "email_verify", email, 60);
+  issueAuthToken(userId, "email_verify", email, 60);
   res.json({
-    success: true,
-    deliveryMode: "local_preview",
-    previewCode: issued.code
+    success: true
   });
 });
 router.get("/me", requireAuth, (req, res) => {
@@ -5910,20 +7829,20 @@ router.get("/me", requireAuth, (req, res) => {
 });
 router.post("/workspaces", requireAuth, (req, res) => {
   const { userId, email, fullName } = req.auth;
-  const schema = z.object({
-    name: z.string().min(2).max(100),
-    industry: z.string().min(2).max(100).optional().default("Brand & Marketing"),
-    timezone: z.string().optional().default("Asia/Kolkata"),
-    defaultTone: z.string().optional().default("Professional")
+  const schema = z2.object({
+    name: z2.string().min(2).max(100),
+    industry: z2.string().min(2).max(100).optional().default("Brand & Marketing"),
+    timezone: z2.string().optional().default("Asia/Kolkata"),
+    defaultTone: z2.string().optional().default("Professional")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid workspace name." });
     return;
   }
-  const workspaceId = `ws_${crypto6.randomUUID()}`;
+  const workspaceId = `ws_${crypto10.randomUUID()}`;
   const slugBase = parsed.data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "brand";
-  const slug = `${slugBase}-${crypto6.randomBytes(3).toString("hex")}`;
+  const slug = `${slugBase}-${crypto10.randomBytes(3).toString("hex")}`;
   db.prepare(
     `INSERT INTO workspaces (id, name, slug, industry, owner_id, timezone, default_tone)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
@@ -5940,7 +7859,7 @@ router.post("/workspaces", requireAuth, (req, res) => {
     `INSERT INTO team_members (id, workspace_id, user_id, email, full_name, role, status, permissions_json)
      VALUES (?, ?, ?, ?, ?, 'Workspace Owner', 'Active', ?)`
   ).run(
-    `tm_${crypto6.randomUUID()}`,
+    `tm_${crypto10.randomUUID()}`,
     workspaceId,
     userId,
     email,
@@ -5958,12 +7877,12 @@ router.post("/workspaces", requireAuth, (req, res) => {
     req.get("user-agent") || ""
   );
   if (req.auth?.sessionJti) revokeSession(req.auth.sessionJti);
-  setSessionCookie(res, token, Boolean(req.auth?.rememberMe));
+  setSessionCookie(req, res, token, Boolean(req.auth?.rememberMe));
   res.status(201).json({ token, ...buildAuthResponse(userId, workspaceId) });
 });
 router.post("/switch-workspace", requireAuth, (req, res) => {
   const { userId, email } = req.auth;
-  const schema = z.object({ workspaceId: z.string().min(1) });
+  const schema = z2.object({ workspaceId: z2.string().min(1) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Workspace ID is required." });
@@ -5988,20 +7907,20 @@ router.post("/switch-workspace", requireAuth, (req, res) => {
     req.get("user-agent") || ""
   );
   if (req.auth?.sessionJti) revokeSession(req.auth.sessionJti);
-  setSessionCookie(res, token, Boolean(req.auth?.rememberMe));
+  setSessionCookie(req, res, token, Boolean(req.auth?.rememberMe));
   res.json({ token, ...buildAuthResponse(userId, targetId) });
 });
 var authRoutes_default = router;
 
 // server/routes/adminRoutes.ts
 import { Router as Router2 } from "express";
-import crypto8 from "node:crypto";
-import fs2 from "node:fs";
+import crypto12 from "node:crypto";
+import fs3 from "node:fs";
 import path2 from "node:path";
-import { z as z2 } from "zod";
+import { z as z3 } from "zod";
 
 // server/adminAuth.ts
-import crypto7 from "node:crypto";
+import crypto11 from "node:crypto";
 var ADMIN_SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || `${process.env.SESSION_SECRET || "socialflow-dev-secret-change-in-production-2026"}::admin-portal`;
 var ADMIN_COOKIE_NAME = "sf_admin_session";
 var ADMIN_SESSION_MS = 8 * 60 * 60 * 1e3;
@@ -6026,19 +7945,19 @@ function adminRateLimit(maxAttempts = 12, windowMs = 6e4) {
     next();
   };
 }
-function b64UrlEncode(input) {
+function b64UrlEncode2(input) {
   return Buffer.from(input).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
-function b64UrlDecode(input) {
+function b64UrlDecode2(input) {
   const padded = input.replace(/-/g, "+").replace(/_/g, "/");
   const padLen = (4 - padded.length % 4) % 4;
   return Buffer.from(padded + "=".repeat(padLen), "base64").toString("utf8");
 }
 function signAdminToken(payload) {
-  const header = b64UrlEncode(JSON.stringify({ alg: "HS256", typ: "ADMIN_JWT" }));
-  const body = b64UrlEncode(JSON.stringify(payload));
-  const sig = b64UrlEncode(
-    crypto7.createHmac("sha256", ADMIN_SESSION_SECRET).update(`${header}.${body}`).digest()
+  const header = b64UrlEncode2(JSON.stringify({ alg: "HS256", typ: "ADMIN_JWT" }));
+  const body = b64UrlEncode2(JSON.stringify(payload));
+  const sig = b64UrlEncode2(
+    crypto11.createHmac("sha256", ADMIN_SESSION_SECRET).update(`${header}.${body}`).digest()
   );
   return `${header}.${body}.${sig}`;
 }
@@ -6047,13 +7966,13 @@ function verifyAdminToken(token) {
     const parts = token.split(".");
     if (parts.length !== 3) return null;
     const [header, body, sig] = parts;
-    const expected = b64UrlEncode(
-      crypto7.createHmac("sha256", ADMIN_SESSION_SECRET).update(`${header}.${body}`).digest()
+    const expected = b64UrlEncode2(
+      crypto11.createHmac("sha256", ADMIN_SESSION_SECRET).update(`${header}.${body}`).digest()
     );
     const sigBuf = Buffer.from(sig);
     const expBuf = Buffer.from(expected);
-    if (sigBuf.length !== expBuf.length || !crypto7.timingSafeEqual(sigBuf, expBuf)) return null;
-    const parsed = JSON.parse(b64UrlDecode(body));
+    if (sigBuf.length !== expBuf.length || !crypto11.timingSafeEqual(sigBuf, expBuf)) return null;
+    const parsed = JSON.parse(b64UrlDecode2(body));
     if (!parsed.exp || Date.now() > parsed.exp || !parsed.jti || !parsed.adminId) return null;
     return parsed;
   } catch {
@@ -6061,8 +7980,8 @@ function verifyAdminToken(token) {
   }
 }
 function createAdminSession(adminId, email, roleName, userAgent = "", ipAddress = "") {
-  const id = `asess_${crypto7.randomUUID()}`;
-  const jti = crypto7.randomUUID();
+  const id = `asess_${crypto11.randomUUID()}`;
+  const jti = crypto11.randomUUID();
   const exp = Date.now() + ADMIN_SESSION_MS;
   db.prepare(
     `INSERT INTO admin_sessions (id, admin_id, token_jti, mfa_verified, user_agent, ip_address, expires_at)
@@ -6118,6 +8037,12 @@ function requireAdminAuth(req, res, next) {
     res.status(403).json({ error: "Internal administrator account is suspended or inactive." });
     return;
   }
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(admin.email)) {
+    res.status(403).json({
+      error: "Forbidden: ZENVIO is restricted to the authorized primary Admin."
+    });
+    return;
+  }
   let permissions = ADMIN_ROLE_PERMISSIONS[admin.role_name] || {};
   try {
     permissions = { ...permissions, ...JSON.parse(admin.permissions_json) };
@@ -6153,21 +8078,22 @@ function requireAdminPermission(permission) {
 // server/routes/adminRoutes.ts
 var router2 = Router2();
 function hashSecret2(raw) {
-  return crypto8.createHash("sha256").update(raw).digest("hex");
+  return crypto12.createHash("sha256").update(raw).digest("hex");
 }
-function setAdminCookie(res, token) {
+function setAdminCookie(req, res, token) {
+  const isHttps = process.env.NODE_ENV === "production" || req.secure || req.headers["x-forwarded-proto"] === "https";
   res.cookie(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    secure: Boolean(isHttps),
     maxAge: ADMIN_SESSION_MS,
     path: "/"
   });
 }
 router2.post("/auth/login", adminRateLimit(15, 6e4), (req, res) => {
-  const schema = z2.object({
-    email: z2.string().trim().email("Valid internal admin email is required."),
-    password: z2.string().min(1, "Password is required.")
+  const schema = z3.object({
+    email: z3.string().trim().email("Valid internal admin email is required."),
+    password: z3.string().min(1, "Password is required.")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -6175,20 +8101,36 @@ router2.post("/auth/login", adminRateLimit(15, 6e4), (req, res) => {
     return;
   }
   const email = parsed.data.email.toLowerCase().trim();
+  const clientIp = req.ip || req.socket?.remoteAddress || "local";
+  const lockout = checkLoginLockout(email, clientIp);
+  if (lockout.locked) {
+    res.status(429).json({
+      error: `Too many failed login attempts. Try again in ${lockout.retryMinutes} minute(s).`
+    });
+    return;
+  }
   const admin = db.prepare(
     `SELECT id, email, password_hash, full_name, role_name, status, mfa_enabled
        FROM admin_users WHERE email = ?`
   ).get(email);
   if (!admin || !verifyPassword(parsed.data.password, admin.password_hash)) {
+    recordFailedLoginAttempt(email, clientIp);
     res.status(401).json({ error: "Invalid internal administrator credentials." });
+    return;
+  }
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(admin.email)) {
+    res.status(403).json({
+      error: "Access denied: ZENVIO is restricted to the authorized primary Admin."
+    });
     return;
   }
   if (admin.status !== "active") {
     res.status(403).json({ error: "This internal administrator account is suspended." });
     return;
   }
+  clearLoginAttempts(email, clientIp);
   if (admin.mfa_enabled) {
-    const code = String(crypto8.randomInt(1e5, 1e6));
+    const code = String(crypto12.randomInt(1e5, 1e6));
     db.prepare(`UPDATE admin_users SET mfa_code_hash = ?, mfa_expires_at = ? WHERE id = ?`).run(
       hashSecret2(code),
       Date.now() + 10 * 60 * 1e3,
@@ -6198,8 +8140,6 @@ router2.post("/auth/login", adminRateLimit(15, 6e4), (req, res) => {
       mfaRequired: true,
       adminId: admin.id,
       email: admin.email,
-      deliveryMode: "local_preview",
-      previewMfaCode: code,
       message: "MFA verification required to unlock Super Admin Portal."
     });
     return;
@@ -6212,7 +8152,7 @@ router2.post("/auth/login", adminRateLimit(15, 6e4), (req, res) => {
     req.get("user-agent") || "",
     req.ip || ""
   );
-  setAdminCookie(res, token);
+  setAdminCookie(req, res, token);
   logAdminAudit(
     { id: admin.id, email: admin.email, roleName: admin.role_name },
     "Admin Portal Login",
@@ -6234,9 +8174,9 @@ router2.post("/auth/login", adminRateLimit(15, 6e4), (req, res) => {
   });
 });
 router2.post("/auth/verify-mfa", adminRateLimit(15, 6e4), (req, res) => {
-  const schema = z2.object({
-    email: z2.string().trim().email(),
-    code: z2.string().trim().min(6).max(6)
+  const schema = z3.object({
+    email: z3.string().trim().email(),
+    code: z3.string().trim().min(6).max(6)
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -6270,7 +8210,7 @@ router2.post("/auth/verify-mfa", adminRateLimit(15, 6e4), (req, res) => {
     req.get("user-agent") || "",
     req.ip || ""
   );
-  setAdminCookie(res, token);
+  setAdminCookie(req, res, token);
   logAdminAudit(
     { id: admin.id, email: admin.email, roleName: admin.role_name },
     "Admin Portal Login (MFA Verified)",
@@ -6291,13 +8231,23 @@ router2.post("/auth/verify-mfa", adminRateLimit(15, 6e4), (req, res) => {
   });
 });
 router2.post("/auth/forgot-password", adminRateLimit(10, 6e4), (req, res) => {
-  const schema = z2.object({ email: z2.string().trim().email() });
+  if (!isSecureRecoveryConfigured()) {
+    res.status(501).json({
+      error: "Password recovery is disabled because no secure recovery email transport is configured."
+    });
+    return;
+  }
+  const schema = z3.object({ email: z3.string().trim().email() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Valid admin email is required." });
     return;
   }
   const email = parsed.data.email.toLowerCase().trim();
+  if (isAdminOnlyMode() && !isAuthorizedPrimaryAdminEmail(email)) {
+    res.status(403).json({ error: "Forbidden." });
+    return;
+  }
   const admin = db.prepare(`SELECT id, email FROM admin_users WHERE email = ? AND status = 'active'`).get(email);
   if (!admin) {
     res.status(404).json({ error: "No active internal administrator found with that email." });
@@ -6306,13 +8256,13 @@ router2.post("/auth/forgot-password", adminRateLimit(10, 6e4), (req, res) => {
   db.prepare(
     `UPDATE admin_auth_tokens SET used_at = datetime('now') WHERE admin_id = ? AND used_at = ''`
   ).run(admin.id);
-  const rawToken = crypto8.randomBytes(32).toString("hex");
-  const code = String(crypto8.randomInt(1e5, 1e6));
+  const rawToken = crypto12.randomBytes(32).toString("hex");
+  const code = String(crypto12.randomInt(1e5, 1e6));
   db.prepare(
     `INSERT INTO admin_auth_tokens (id, admin_id, target_email, token_hash, code_hash, expires_at)
      VALUES (?, ?, ?, ?, ?, ?)`
   ).run(
-    `atok_${crypto8.randomUUID()}`,
+    `atok_${crypto12.randomUUID()}`,
     admin.id,
     admin.email,
     hashSecret2(rawToken),
@@ -6322,16 +8272,14 @@ router2.post("/auth/forgot-password", adminRateLimit(10, 6e4), (req, res) => {
   res.json({
     success: true,
     email: admin.email,
-    deliveryMode: "local_preview",
-    previewCode: code,
-    resetToken: rawToken
+    message: "Password recovery instructions dispatched."
   });
 });
 router2.post("/auth/reset-password", adminRateLimit(10, 6e4), (req, res) => {
-  const schema = z2.object({
-    email: z2.string().trim().email(),
-    code: z2.string().trim().min(6),
-    newPassword: z2.string().min(10, "Admin password must be at least 10 characters.").refine((pw) => /[A-Za-z]/.test(pw) && /\d/.test(pw), "Must include letters and numbers.")
+  const schema = z3.object({
+    email: z3.string().trim().email(),
+    code: z3.string().trim().min(6),
+    newPassword: z3.string().min(10, "Admin password must be at least 10 characters.").refine((pw) => /[A-Za-z]/.test(pw) && /\d/.test(pw), "Must include letters and numbers.")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -6510,9 +8458,9 @@ router2.get("/users/:id", requireAdminPermission("manageUsers"), (req, res) => {
   res.json({ user, workspaces, activeSessionCount, tickets });
 });
 router2.patch("/users/:id/status", requireAdminPermission("manageUsers"), (req, res) => {
-  const schema = z2.object({
-    accountStatus: z2.enum(["active", "suspended"]),
-    reason: z2.string().max(300).optional().default("")
+  const schema = z3.object({
+    accountStatus: z3.enum(["active", "suspended"]),
+    reason: z3.string().max(300).optional().default("")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -6612,9 +8560,9 @@ router2.get("/workspaces/:id", requireAdminPermission("manageWorkspaces"), (req,
   res.json({ workspace: ws, members, subscription, tickets, supportSessions, postCounts });
 });
 router2.patch("/workspaces/:id/status", requireAdminPermission("manageWorkspaces"), (req, res) => {
-  const schema = z2.object({
-    status: z2.enum(["active", "restricted", "suspended"]),
-    restrictionNote: z2.string().max(400).optional().default("")
+  const schema = z3.object({
+    status: z3.enum(["active", "restricted", "suspended"]),
+    restrictionNote: z3.string().max(400).optional().default("")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -6682,11 +8630,11 @@ router2.get("/support/tickets/:id", requireAdminPermission("manageSupport"), (re
   res.json({ ticket, messages, assignments });
 });
 router2.post("/support/tickets/:id/reply", requireAdminPermission("manageSupport"), (req, res) => {
-  const schema = z2.object({
-    body: z2.string().trim().min(1).max(4e3),
-    isInternalNote: z2.boolean().optional().default(false),
-    nextStatus: z2.enum(SUPPORT_STATUSES).optional(),
-    resolutionSummary: z2.string().max(1e3).optional()
+  const schema = z3.object({
+    body: z3.string().trim().min(1).max(4e3),
+    isInternalNote: z3.boolean().optional().default(false),
+    nextStatus: z3.enum(SUPPORT_STATUSES).optional(),
+    resolutionSummary: z3.string().max(1e3).optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -6700,7 +8648,7 @@ router2.post("/support/tickets/:id/reply", requireAdminPermission("manageSupport
   }
   const a = req.adminAuth;
   const senderType = parsed.data.isInternalNote ? "internal_note" : "admin";
-  const msgId = `smsg_${crypto8.randomUUID().slice(0, 10)}`;
+  const msgId = `smsg_${crypto12.randomUUID().slice(0, 10)}`;
   db.prepare(
     `INSERT INTO support_messages (id, ticket_id, sender_type, sender_id, sender_name, body)
      VALUES (?, ?, ?, ?, ?, ?)`
@@ -6735,12 +8683,12 @@ router2.post("/support/tickets/:id/reply", requireAdminPermission("manageSupport
   res.status(201).json({ message: msg });
 });
 router2.patch("/support/tickets/:id", requireAdminPermission("manageSupport"), (req, res) => {
-  const schema = z2.object({
-    status: z2.enum(SUPPORT_STATUSES).optional(),
-    priority: z2.enum(["Low", "Medium", "High", "Urgent"]).optional(),
-    assignedAdminId: z2.string().optional(),
-    resolutionSummary: z2.string().max(1e3).optional(),
-    assignmentNote: z2.string().max(300).optional()
+  const schema = z3.object({
+    status: z3.enum(SUPPORT_STATUSES).optional(),
+    priority: z3.enum(["Low", "Medium", "High", "Urgent"]).optional(),
+    assignedAdminId: z3.string().optional(),
+    resolutionSummary: z3.string().max(1e3).optional(),
+    assignmentNote: z3.string().max(300).optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -6764,7 +8712,7 @@ router2.patch("/support/tickets/:id", requireAdminPermission("manageSupport"), (
         `INSERT INTO support_assignments (id, ticket_id, assigned_to_admin_id, assigned_to_name, assigned_by_admin_id, notes)
          VALUES (?, ?, ?, ?, ?, ?)`
       ).run(
-        `sass_${crypto8.randomUUID().slice(0, 10)}`,
+        `sass_${crypto12.randomUUID().slice(0, 10)}`,
         ticket.id,
         agent.id,
         agent.full_name,
@@ -6825,10 +8773,10 @@ router2.get("/support/workspaces/:workspaceId/diagnostics", requireAdminPermissi
   });
 });
 router2.post("/support/workspaces/:workspaceId/notify", requireAdminPermission("manageSupport"), (req, res) => {
-  const schema = z2.object({
-    title: z2.string().trim().min(2).max(120),
-    message: z2.string().trim().min(4).max(500),
-    kind: z2.enum(["info", "success", "warning"]).optional().default("info")
+  const schema = z3.object({
+    title: z3.string().trim().min(2).max(120),
+    message: z3.string().trim().min(4).max(500),
+    kind: z3.enum(["info", "success", "warning"]).optional().default("info")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -6853,9 +8801,9 @@ router2.post("/support/workspaces/:workspaceId/notify", requireAdminPermission("
   res.json({ success: true });
 });
 router2.post("/support/workspaces/:workspaceId/request-access", requireAdminPermission("requestSupportAccess"), (req, res) => {
-  const schema = z2.object({
-    reason: z2.string().trim().min(8, "Provide a clear diagnostic reason (8+ chars).").max(300),
-    durationMinutes: z2.number().int().min(10).max(120).optional().default(30)
+  const schema = z3.object({
+    reason: z3.string().trim().min(8, "Provide a clear diagnostic reason (8+ chars).").max(300),
+    durationMinutes: z3.number().int().min(10).max(120).optional().default(30)
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -6868,7 +8816,7 @@ router2.post("/support/workspaces/:workspaceId/request-access", requireAdminPerm
     return;
   }
   const a = req.adminAuth;
-  const id = `supp_${crypto8.randomUUID().slice(0, 10)}`;
+  const id = `supp_${crypto12.randomUUID().slice(0, 10)}`;
   db.prepare(
     `INSERT INTO authorized_support_sessions (id, workspace_id, requested_by_admin_id, requested_by_name, reason, duration_minutes, status)
      VALUES (?, ?, ?, ?, ?, ?, 'pending_customer')`
@@ -6943,15 +8891,15 @@ router2.get("/subscriptions", requireAdminPermission("manageSubscriptions"), (_r
   res.json({ subscriptions, history, plans: PLAN_CATALOG });
 });
 router2.patch("/subscriptions/:workspaceId", requireAdminPermission("manageSubscriptions"), (req, res) => {
-  const schema = z2.object({
-    planName: z2.enum(["Free", "Starter", "Professional", "Agency", "Enterprise"]),
-    status: z2.enum(["trialing", "active", "past_due", "expired", "canceled"]),
-    billingCycle: z2.enum(["monthly", "annual"]).optional().default("monthly"),
-    seatsLimit: z2.number().int().min(1).optional(),
-    accountsLimit: z2.number().int().min(1).optional(),
-    aiCreditsLimit: z2.number().int().min(10).optional(),
-    storageLimitMb: z2.number().int().min(100).optional(),
-    notes: z2.string().max(400).optional().default("")
+  const schema = z3.object({
+    planName: z3.enum(["Free", "Starter", "Professional", "Agency", "Enterprise"]),
+    status: z3.enum(["trialing", "active", "past_due", "expired", "canceled"]),
+    billingCycle: z3.enum(["monthly", "annual"]).optional().default("monthly"),
+    seatsLimit: z3.number().int().min(1).optional(),
+    accountsLimit: z3.number().int().min(1).optional(),
+    aiCreditsLimit: z3.number().int().min(10).optional(),
+    storageLimitMb: z3.number().int().min(100).optional(),
+    notes: z3.string().max(400).optional().default("")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -6988,7 +8936,7 @@ router2.patch("/subscriptions/:workspaceId", requireAdminPermission("manageSubsc
     `INSERT INTO subscription_events (id, workspace_id, subscription_id, event_type, plan_name, amount_display, notes, actor)
      VALUES (?, ?, ?, 'Plan Entitlement Updated', ?, ?, ?, ?)`
   ).run(
-    `subev_${crypto8.randomUUID().slice(0, 10)}`,
+    `subev_${crypto12.randomUUID().slice(0, 10)}`,
     String(req.params.workspaceId),
     existing.id,
     d.planName,
@@ -7016,11 +8964,11 @@ router2.get("/team", requireAdminPermission("manageAdminTeam"), (_req, res) => {
   res.json({ admins, roles, permissionMatrix: ADMIN_ROLE_PERMISSIONS });
 });
 router2.post("/team", requireAdminPermission("manageAdminTeam"), (req, res) => {
-  const schema = z2.object({
-    fullName: z2.string().trim().min(2).max(100),
-    email: z2.string().trim().email(),
-    roleName: z2.enum(["Super Admin", "Support Admin", "Technical Admin", "Billing Admin"]),
-    password: z2.string().min(10, "Admin password must be at least 10 characters.").refine((pw) => /[A-Za-z]/.test(pw) && /\d/.test(pw), "Must include letters and numbers.")
+  const schema = z3.object({
+    fullName: z3.string().trim().min(2).max(100),
+    email: z3.string().trim().email(),
+    roleName: z3.enum(["Super Admin", "Support Admin", "Technical Admin", "Billing Admin"]),
+    password: z3.string().min(10, "Admin password must be at least 10 characters.").refine((pw) => /[A-Za-z]/.test(pw) && /\d/.test(pw), "Must include letters and numbers.")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -7034,7 +8982,7 @@ router2.post("/team", requireAdminPermission("manageAdminTeam"), (req, res) => {
     return;
   }
   const roleId = `arole_${parsed.data.roleName.toLowerCase().replace(/\s+/g, "_")}`;
-  const id = `adm_${crypto8.randomUUID().slice(0, 10)}`;
+  const id = `adm_${crypto12.randomUUID().slice(0, 10)}`;
   db.prepare(
     `INSERT INTO admin_users (id, email, password_hash, full_name, role_id, role_name, status, mfa_enabled)
      VALUES (?, ?, ?, ?, ?, ?, 'active', 1)`
@@ -7052,9 +9000,9 @@ router2.post("/team", requireAdminPermission("manageAdminTeam"), (req, res) => {
   res.status(201).json({ admin: created });
 });
 router2.patch("/team/:id", requireAdminPermission("manageAdminTeam"), (req, res) => {
-  const schema = z2.object({
-    roleName: z2.enum(["Super Admin", "Support Admin", "Technical Admin", "Billing Admin"]).optional(),
-    status: z2.enum(["active", "suspended"]).optional()
+  const schema = z3.object({
+    roleName: z3.enum(["Super Admin", "Support Admin", "Technical Admin", "Billing Admin"]).optional(),
+    status: z3.enum(["active", "suspended"]).optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -7194,13 +9142,13 @@ router2.get("/system-health", requireAdminPermission("manageSystemHealth"), (_re
   const dbPath = path2.resolve(process.cwd(), "data", "socialflow.db");
   let dbSizeMb = 0;
   try {
-    dbSizeMb = Number((fs2.statSync(dbPath).size / (1024 * 1024)).toFixed(2));
+    dbSizeMb = Number((fs3.statSync(dbPath).size / (1024 * 1024)).toFixed(2));
   } catch {
     dbSizeMb = 0;
   }
   let uploadsWritable = true;
   try {
-    fs2.accessSync(UPLOADS_DIR, fs2.constants.W_OK);
+    fs3.accessSync(UPLOADS_DIR, fs3.constants.W_OK);
   } catch {
     uploadsWritable = false;
   }
@@ -7220,7 +9168,7 @@ router2.get("/system-health", requireAdminPermission("manageSystemHealth"), (_re
   });
 });
 router2.patch("/system-health/events/:id", requireAdminPermission("manageSystemHealth"), (req, res) => {
-  const schema = z2.object({ status: z2.enum(["open", "investigating", "resolved"]) });
+  const schema = z3.object({ status: z3.enum(["open", "investigating", "resolved"]) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid status." });
@@ -7248,11 +9196,11 @@ router2.get("/features", requireAdminPermission("manageFeatures"), (_req, res) =
   res.json({ flags, plans: Object.keys(PLAN_CATALOG) });
 });
 router2.patch("/features/:id", requireAdminPermission("manageFeatures"), (req, res) => {
-  const schema = z2.object({
-    isEnabled: z2.boolean().optional(),
-    isBeta: z2.boolean().optional(),
-    rolloutPercentage: z2.number().int().min(0).max(100).optional(),
-    allowedPlans: z2.array(z2.enum(["Free", "Starter", "Professional", "Agency", "Enterprise"])).optional()
+  const schema = z3.object({
+    isEnabled: z3.boolean().optional(),
+    isBeta: z3.boolean().optional(),
+    rolloutPercentage: z3.number().int().min(0).max(100).optional(),
+    allowedPlans: z3.array(z3.enum(["Free", "Starter", "Professional", "Agency", "Enterprise"])).optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -7324,9 +9272,9 @@ router2.get("/security", (req, res) => {
 });
 router2.patch("/security/password", (req, res) => {
   const a = req.adminAuth;
-  const schema = z2.object({
-    currentPassword: z2.string().min(1),
-    newPassword: z2.string().min(10, "Admin password must be at least 10 characters.").refine((pw) => /[A-Za-z]/.test(pw) && /\d/.test(pw), "Must include letters and numbers.")
+  const schema = z3.object({
+    currentPassword: z3.string().min(1),
+    newPassword: z3.string().min(10, "Admin password must be at least 10 characters.").refine((pw) => /[A-Za-z]/.test(pw) && /\d/.test(pw), "Must include letters and numbers.")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -7355,7 +9303,7 @@ router2.patch("/security/password", (req, res) => {
 });
 router2.patch("/security/mfa", (req, res) => {
   const a = req.adminAuth;
-  const schema = z2.object({ mfaEnabled: z2.boolean() });
+  const schema = z3.object({ mfaEnabled: z3.boolean() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid MFA setting." });
@@ -7390,17 +9338,17 @@ var adminRoutes_default = router2;
 
 // server/routes/supportRoutes.ts
 import { Router as Router3 } from "express";
-import crypto9 from "node:crypto";
+import crypto13 from "node:crypto";
 import path3 from "node:path";
 import multer from "multer";
-import { z as z3 } from "zod";
+import { z as z4 } from "zod";
 var router3 = Router3();
 router3.use(requireAuth);
 var storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
   filename: (_req, file, cb) => {
     const ext = path3.extname(file.originalname).toLowerCase();
-    cb(null, `support_${Date.now()}_${crypto9.randomUUID().slice(0, 8)}${ext}`);
+    cb(null, `support_${Date.now()}_${crypto13.randomUUID().slice(0, 8)}${ext}`);
   }
 });
 var upload = multer({
@@ -7459,20 +9407,20 @@ router3.get("/support/tickets/:id", (req, res) => {
 });
 router3.post("/support/tickets", (req, res) => {
   const { workspaceId, userId, email, fullName } = req.auth;
-  const schema = z3.object({
-    subject: z3.string().trim().min(4, "Subject must be at least 4 characters.").max(160),
-    category: z3.enum(SUPPORT_CATEGORIES),
-    priority: z3.enum(["Low", "Medium", "High", "Urgent"]).optional().default("Medium"),
-    message: z3.string().trim().min(10, "Please describe the issue (at least 10 characters).").max(4e3),
-    attachmentUrl: z3.string().max(400).optional().default(""),
-    attachmentName: z3.string().max(200).optional().default("")
+  const schema = z4.object({
+    subject: z4.string().trim().min(4, "Subject must be at least 4 characters.").max(160),
+    category: z4.enum(SUPPORT_CATEGORIES),
+    priority: z4.enum(["Low", "Medium", "High", "Urgent"]).optional().default("Medium"),
+    message: z4.string().trim().min(10, "Please describe the issue (at least 10 characters).").max(4e3),
+    attachmentUrl: z4.string().max(400).optional().default(""),
+    attachmentName: z4.string().max(200).optional().default("")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid ticket details." });
     return;
   }
-  const id = `tkt_${crypto9.randomUUID().slice(0, 10)}`;
+  const id = `tkt_${crypto13.randomUUID().slice(0, 10)}`;
   db.prepare(
     `INSERT INTO support_tickets (id, workspace_id, user_id, user_email, user_name, subject, category, priority, status)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Open')`
@@ -7490,7 +9438,7 @@ router3.post("/support/tickets", (req, res) => {
     `INSERT INTO support_messages (id, ticket_id, sender_type, sender_id, sender_name, body, attachment_url, attachment_name)
      VALUES (?, ?, 'customer', ?, ?, ?, ?, ?)`
   ).run(
-    `smsg_${crypto9.randomUUID().slice(0, 10)}`,
+    `smsg_${crypto13.randomUUID().slice(0, 10)}`,
     id,
     userId,
     fullName,
@@ -7521,17 +9469,17 @@ router3.post("/support/tickets/:id/messages", (req, res) => {
     res.status(404).json({ error: "Support ticket not found." });
     return;
   }
-  const schema = z3.object({
-    body: z3.string().trim().min(1, "Reply message cannot be empty.").max(4e3),
-    attachmentUrl: z3.string().max(400).optional().default(""),
-    attachmentName: z3.string().max(200).optional().default("")
+  const schema = z4.object({
+    body: z4.string().trim().min(1, "Reply message cannot be empty.").max(4e3),
+    attachmentUrl: z4.string().max(400).optional().default(""),
+    attachmentName: z4.string().max(200).optional().default("")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid message." });
     return;
   }
-  const msgId = `smsg_${crypto9.randomUUID().slice(0, 10)}`;
+  const msgId = `smsg_${crypto13.randomUUID().slice(0, 10)}`;
   db.prepare(
     `INSERT INTO support_messages (id, ticket_id, sender_type, sender_id, sender_name, body, attachment_url, attachment_name)
      VALUES (?, ?, 'customer', ?, ?, ?, ?, ?)`
@@ -7622,11 +9570,11 @@ var supportRoutes_default = router3;
 
 // server/routes/contentRoutes.ts
 import { Router as Router4 } from "express";
-import crypto10 from "node:crypto";
-import { z as z5 } from "zod";
+import crypto14 from "node:crypto";
+import { z as z6 } from "zod";
 
 // server/ai.ts
-import { z as z4 } from "zod";
+import { z as z5 } from "zod";
 var ALL_PLATFORMS2 = [
   "Instagram",
   "Facebook",
@@ -7637,8 +9585,8 @@ var ALL_PLATFORMS2 = [
   "X",
   "Threads"
 ];
-var aiGenerateSchema = z4.object({
-  mode: z4.enum([
+var aiGenerateSchema = z5.object({
+  mode: z5.enum([
     "caption",
     "reel_script",
     "content_ideas",
@@ -7648,20 +9596,20 @@ var aiGenerateSchema = z4.object({
     "quality_check",
     "strategy_calendar"
   ]).optional().default("caption"),
-  contentType: z4.string().min(1).max(120).default("Instagram Captions"),
-  businessName: z4.string().min(1).max(120),
-  industry: z4.string().min(1).max(120),
-  targetAudience: z4.string().min(1).max(200),
-  platform: z4.enum(ALL_PLATFORMS2),
-  topic: z4.string().min(2).max(2e3),
-  tone: z4.enum(["Professional", "Friendly", "Funny", "Educational", "Promotional", "Conversational"]),
-  language: z4.enum(["English", "Hindi", "Hinglish"]),
-  primaryKeyword: z4.string().max(100).optional().default(""),
-  durationSeconds: z4.enum(["15", "30", "60", "90"]).optional().default("30"),
-  sourceContent: z4.string().max(4e3).optional().default(""),
-  repurposeTarget: z4.string().max(120).optional().default("LinkedIn Post"),
-  ideaHorizon: z4.enum(["7-day", "30-day", "Festival", "Trending"]).optional().default("30-day"),
-  frequencyPerWeek: z4.number().int().min(1).max(14).optional().default(4)
+  contentType: z5.string().min(1).max(120).default("Instagram Captions"),
+  businessName: z5.string().min(1).max(120),
+  industry: z5.string().min(1).max(120),
+  targetAudience: z5.string().min(1).max(200),
+  platform: z5.enum(ALL_PLATFORMS2),
+  topic: z5.string().min(2).max(2e3),
+  tone: z5.enum(["Professional", "Friendly", "Funny", "Educational", "Promotional", "Conversational"]),
+  language: z5.enum(["English", "Hindi", "Hinglish"]),
+  primaryKeyword: z5.string().max(100).optional().default(""),
+  durationSeconds: z5.enum(["15", "30", "60", "90"]).optional().default("30"),
+  sourceContent: z5.string().max(4e3).optional().default(""),
+  repurposeTarget: z5.string().max(120).optional().default("LinkedIn Post"),
+  ideaHorizon: z5.enum(["7-day", "30-day", "Festival", "Trending"]).optional().default("30-day"),
+  frequencyPerWeek: z5.number().int().min(1).max(14).optional().default(4)
 });
 function sanitizeHashtagWord(str) {
   return str.replace(/[^a-zA-Z0-9\s]/g, "").trim().split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join("");
@@ -8049,34 +9997,34 @@ If workflow is "video_ad_scripts", ALSO populate "adVersions" as an array for du
 // server/routes/contentRoutes.ts
 var router4 = Router4();
 router4.use(requireAuth);
-var createPostSchema = z5.object({
-  title: z5.string().min(1).max(200),
-  caption: z5.string().max(1e4).optional().default(""),
-  description: z5.string().max(5e3).optional().default(""),
-  platform: z5.enum(ALL_PLATFORMS),
-  socialAccountId: z5.string().nullable().optional(),
-  status: z5.enum(ALL_STATUSES).optional().default("Draft"),
-  category: z5.string().max(80).optional().default("Educational"),
-  hashtags: z5.array(z5.string()).optional().default([]),
-  firstComment: z5.string().max(2e3).optional().default(""),
-  mediaUrls: z5.array(z5.string()).optional().default([]),
-  mediaType: z5.enum(["none", "image", "video", "mixed"]).optional().default("none"),
-  scheduledDate: z5.string().optional().default(""),
-  scheduledTime: z5.string().optional().default("10:00"),
-  assigneeId: z5.string().optional().default(""),
-  reviewNotes: z5.string().max(1e3).optional().default(""),
-  contentFormat: z5.string().max(50).optional().default("Single Image"),
-  campaignId: z5.string().optional().default(""),
-  linkUrl: z5.string().max(500).optional().default(""),
-  location: z5.string().max(120).optional().default(""),
-  thumbnailUrl: z5.string().max(500).optional().default(""),
-  timezone: z5.string().max(80).optional().default("Asia/Kolkata"),
-  targetAccounts: z5.array(z5.string()).optional().default([]),
-  platformCaptions: z5.record(z5.string()).optional().default({}),
-  isTemplate: z5.boolean().optional().default(false),
-  gridPosition: z5.number().int().optional().default(0),
-  recurrenceRule: z5.string().max(60).optional().default(""),
-  queueCategory: z5.string().max(60).optional().default("")
+var createPostSchema = z6.object({
+  title: z6.string().min(1).max(200),
+  caption: z6.string().max(1e4).optional().default(""),
+  description: z6.string().max(5e3).optional().default(""),
+  platform: z6.enum(ALL_PLATFORMS),
+  socialAccountId: z6.string().nullable().optional(),
+  status: z6.enum(ALL_STATUSES).optional().default("Draft"),
+  category: z6.string().max(80).optional().default("Educational"),
+  hashtags: z6.array(z6.string()).optional().default([]),
+  firstComment: z6.string().max(2e3).optional().default(""),
+  mediaUrls: z6.array(z6.string()).optional().default([]),
+  mediaType: z6.enum(["none", "image", "video", "mixed"]).optional().default("none"),
+  scheduledDate: z6.string().optional().default(""),
+  scheduledTime: z6.string().optional().default("10:00"),
+  assigneeId: z6.string().optional().default(""),
+  reviewNotes: z6.string().max(1e3).optional().default(""),
+  contentFormat: z6.string().max(50).optional().default("Single Image"),
+  campaignId: z6.string().optional().default(""),
+  linkUrl: z6.string().max(500).optional().default(""),
+  location: z6.string().max(120).optional().default(""),
+  thumbnailUrl: z6.string().max(500).optional().default(""),
+  timezone: z6.string().max(80).optional().default("Asia/Kolkata"),
+  targetAccounts: z6.array(z6.string()).optional().default([]),
+  platformCaptions: z6.record(z6.string()).optional().default({}),
+  isTemplate: z6.boolean().optional().default(false),
+  gridPosition: z6.number().int().optional().default(0),
+  recurrenceRule: z6.string().max(60).optional().default(""),
+  queueCategory: z6.string().max(60).optional().default("")
 });
 var updatePostSchema = createPostSchema.partial();
 function safeParseJson(raw, fallback) {
@@ -8201,7 +10149,7 @@ router4.post("/posts", requirePermission("createPosts"), (req, res) => {
   if (data.status === "Published" && publishMode !== "oauth_ready") {
     publishMode = "internal_record_only";
   }
-  const postId = `post_${crypto10.randomUUID()}`;
+  const postId = `post_${crypto14.randomUUID()}`;
   db.prepare(
     `INSERT INTO posts (
       id, workspace_id, author_id, assignee_id, title, caption, description, platform,
@@ -8248,7 +10196,7 @@ router4.post("/posts", requirePermission("createPosts"), (req, res) => {
       `INSERT INTO scheduled_posts (id, workspace_id, post_id, social_account_id, scheduled_date, scheduled_time, scheduled_at, timezone, sync_status, queue_category, recurrence_rule)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
-      `sched_${crypto10.randomUUID()}`,
+      `sched_${crypto14.randomUUID()}`,
       workspaceId,
       postId,
       validAccountId,
@@ -8266,7 +10214,7 @@ router4.post("/posts", requirePermission("createPosts"), (req, res) => {
       `INSERT INTO publishing_logs (id, workspace_id, post_id, platform, account_handle, status, message)
        VALUES (?, ?, ?, ?, ?, ?, ?)`
     ).run(
-      `plog_${crypto10.randomUUID()}`,
+      `plog_${crypto14.randomUUID()}`,
       workspaceId,
       postId,
       data.platform,
@@ -8277,7 +10225,7 @@ router4.post("/posts", requirePermission("createPosts"), (req, res) => {
   }
   db.prepare(
     `INSERT INTO post_approvals (id, workspace_id, post_id, actor_name, action, comment) VALUES (?, ?, ?, ?, ?, ?)`
-  ).run(`pa_${crypto10.randomUUID()}`, workspaceId, postId, fullName, `Created (${data.status})`, data.reviewNotes || "");
+  ).run(`pa_${crypto14.randomUUID()}`, workspaceId, postId, fullName, `Created (${data.status})`, data.reviewNotes || "");
   logActivity(workspaceId, fullName, `Created Post (${data.status})`, "Post", data.title.trim());
   createNotification(
     workspaceId,
@@ -8392,7 +10340,7 @@ router4.patch("/posts/:id", (req, res) => {
         `INSERT INTO scheduled_posts (id, workspace_id, post_id, social_account_id, scheduled_date, scheduled_time, scheduled_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`
       ).run(
-        `sched_${crypto10.randomUUID()}`,
+        `sched_${crypto14.randomUUID()}`,
         workspaceId,
         postId,
         nextAccountId ?? null,
@@ -8406,7 +10354,7 @@ router4.patch("/posts/:id", (req, res) => {
     db.prepare(
       `INSERT INTO post_approvals (id, workspace_id, post_id, actor_name, action, comment) VALUES (?, ?, ?, ?, ?, ?)`
     ).run(
-      `pa_${crypto10.randomUUID()}`,
+      `pa_${crypto14.randomUUID()}`,
       workspaceId,
       postId,
       fullName,
@@ -8426,7 +10374,7 @@ router4.post("/posts/:id/duplicate", requirePermission("createPosts"), (req, res
     res.status(404).json({ error: "Post not found." });
     return;
   }
-  const newId = `post_${crypto10.randomUUID()}`;
+  const newId = `post_${crypto14.randomUUID()}`;
   db.prepare(
     `INSERT INTO posts (
       id, workspace_id, author_id, assignee_id, title, caption, description, platform,
@@ -8457,7 +10405,7 @@ router4.post("/posts/:id/duplicate", requirePermission("createPosts"), (req, res
       `INSERT INTO scheduled_posts (id, workspace_id, post_id, social_account_id, scheduled_date, scheduled_time, scheduled_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`
     ).run(
-      `sched_${crypto10.randomUUID()}`,
+      `sched_${crypto14.randomUUID()}`,
       workspaceId,
       newId,
       source.social_account_id,
@@ -8494,16 +10442,16 @@ router4.get("/posts/:id/history", (req, res) => {
 });
 router4.post("/posts/:id/comment", (req, res) => {
   const { workspaceId, fullName } = req.auth;
-  const schema = z5.object({
-    comment: z5.string().min(1).max(1e3),
-    action: z5.string().optional().default("Feedback Note")
+  const schema = z6.object({
+    comment: z6.string().min(1).max(1e3),
+    action: z6.string().optional().default("Feedback Note")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Feedback comment cannot be empty." });
     return;
   }
-  const id = `pa_${crypto10.randomUUID()}`;
+  const id = `pa_${crypto14.randomUUID()}`;
   db.prepare(
     `INSERT INTO post_approvals (id, workspace_id, post_id, actor_name, action, comment) VALUES (?, ?, ?, ?, ?, ?)`
   ).run(id, workspaceId, String(req.params.id), fullName, parsed.data.action, parsed.data.comment);
@@ -8512,7 +10460,7 @@ router4.post("/posts/:id/comment", (req, res) => {
 });
 router4.post("/posts/grid-reorder", requirePermission("createPosts"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z5.object({ orderedIds: z5.array(z5.string()) });
+  const schema = z6.object({ orderedIds: z6.array(z6.string()) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid grid order payload." });
@@ -8563,7 +10511,7 @@ router4.post("/publishing-logs/:id/retry", requirePermission("createPosts"), (re
     res.status(404).json({ error: "Publishing log entry not found." });
     return;
   }
-  const newId = `plog_${crypto10.randomUUID()}`;
+  const newId = `plog_${crypto14.randomUUID()}`;
   db.prepare(
     `INSERT INTO publishing_logs (id, workspace_id, post_id, platform, account_handle, status, message)
      VALUES (?, ?, ?, ?, ?, 'Internal Record Only', 'Retry verified: no live OAuth token connected; kept as internal schedule.')`
@@ -8573,17 +10521,17 @@ router4.post("/publishing-logs/:id/retry", requirePermission("createPosts"), (re
 });
 router4.post("/posts/bulk-import", requirePermission("createPosts"), (req, res) => {
   const { workspaceId, userId, fullName } = req.auth;
-  const rowSchema = z5.object({
-    title: z5.string().optional().default(""),
-    caption: z5.string().optional().default(""),
-    platform: z5.string().optional().default("Instagram"),
-    scheduledDate: z5.string().optional().default(""),
-    scheduledTime: z5.string().optional().default("10:00"),
-    category: z5.string().optional().default("Educational"),
-    hashtags: z5.array(z5.string()).optional().default([]),
-    socialAccountId: z5.string().nullable().optional()
+  const rowSchema = z6.object({
+    title: z6.string().optional().default(""),
+    caption: z6.string().optional().default(""),
+    platform: z6.string().optional().default("Instagram"),
+    scheduledDate: z6.string().optional().default(""),
+    scheduledTime: z6.string().optional().default("10:00"),
+    category: z6.string().optional().default("Educational"),
+    hashtags: z6.array(z6.string()).optional().default([]),
+    socialAccountId: z6.string().nullable().optional()
   });
-  const bodySchema = z5.object({ rows: z5.array(rowSchema).min(1).max(200) });
+  const bodySchema = z6.object({ rows: z6.array(rowSchema).min(1).max(200) });
   const parsed = bodySchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Please provide valid CSV rows to import." });
@@ -8616,7 +10564,7 @@ router4.post("/posts/bulk-import", requirePermission("createPosts"), (req, res) 
       return;
     }
     existingTitles.add(title.toLowerCase());
-    const postId = `post_${crypto10.randomUUID()}`;
+    const postId = `post_${crypto14.randomUUID()}`;
     const hasDate = /^\d{4}-\d{2}-\d{2}$/.test(r.scheduledDate.trim());
     const status = hasDate ? "Scheduled" : "Draft";
     db.prepare(
@@ -8641,7 +10589,7 @@ router4.post("/posts/bulk-import", requirePermission("createPosts"), (req, res) 
         `INSERT INTO scheduled_posts (id, workspace_id, post_id, social_account_id, scheduled_date, scheduled_time, scheduled_at, queue_category)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       ).run(
-        `sched_${crypto10.randomUUID()}`,
+        `sched_${crypto14.randomUUID()}`,
         workspaceId,
         postId,
         r.socialAccountId || null,
@@ -8672,22 +10620,22 @@ router4.get("/ai/saved", (req, res) => {
 });
 router4.post("/ai/saved", requirePermission("createPosts"), (req, res) => {
   const { workspaceId, userId } = req.auth;
-  const schema = z5.object({
-    contentType: z5.string().min(1),
-    platform: z5.string().min(1),
-    topic: z5.string().min(1),
-    tone: z5.string().min(1),
-    language: z5.string().min(1),
-    outputText: z5.string().min(1),
-    provider: z5.string().optional().default("template-fallback"),
-    inputs: z5.record(z5.unknown()).optional().default({})
+  const schema = z6.object({
+    contentType: z6.string().min(1),
+    platform: z6.string().min(1),
+    topic: z6.string().min(1),
+    tone: z6.string().min(1),
+    language: z6.string().min(1),
+    outputText: z6.string().min(1),
+    provider: z6.string().optional().default("template-fallback"),
+    inputs: z6.record(z6.unknown()).optional().default({})
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid AI save payload." });
     return;
   }
-  const id = `ai_${crypto10.randomUUID()}`;
+  const id = `ai_${crypto14.randomUUID()}`;
   const d = parsed.data;
   db.prepare(
     `INSERT INTO ai_generations (id, workspace_id, user_id, content_type, platform, topic, tone, language, prompt_inputs_json, output_text, provider)
@@ -8720,11 +10668,11 @@ var contentRoutes_default = router4;
 
 // server/routes/workspaceRoutes.ts
 import { Router as Router5 } from "express";
-import crypto11 from "node:crypto";
-import fs3 from "node:fs";
+import crypto15 from "node:crypto";
+import fs4 from "node:fs";
 import path4 from "node:path";
 import multer2 from "multer";
-import { z as z6 } from "zod";
+import { z as z7 } from "zod";
 var router5 = Router5();
 router5.use(requireAuth);
 var storage2 = multer2.diskStorage({
@@ -8733,7 +10681,7 @@ var storage2 = multer2.diskStorage({
   },
   filename: (_req, file, cb) => {
     const ext = path4.extname(file.originalname).toLowerCase();
-    cb(null, `${Date.now()}_${crypto11.randomUUID().slice(0, 8)}${ext}`);
+    cb(null, `${Date.now()}_${crypto15.randomUUID().slice(0, 8)}${ext}`);
   }
 });
 var upload2 = multer2({
@@ -8889,13 +10837,13 @@ router5.get("/hashtags", (req, res) => {
 });
 router5.post("/categories", requirePermission("createPosts"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z6.object({ name: z6.string().min(1).max(60), description: z6.string().max(200).optional().default("") });
+  const schema = z7.object({ name: z7.string().min(1).max(60), description: z7.string().max(200).optional().default("") });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Category name is required." });
     return;
   }
-  const id = `cat_${crypto11.randomUUID().slice(0, 8)}`;
+  const id = `cat_${crypto15.randomUUID().slice(0, 8)}`;
   db.prepare(`INSERT INTO content_categories (id, workspace_id, name, description) VALUES (?, ?, ?, ?)`).run(
     id,
     workspaceId,
@@ -8913,18 +10861,18 @@ router5.delete("/categories/:id", requirePermission("createPosts"), (req, res) =
 });
 router5.post("/hashtags/groups", requirePermission("createPosts"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z6.object({
-    name: z6.string().min(1).max(80),
-    category: z6.string().min(1).max(60),
-    description: z6.string().max(300).optional().default(""),
-    tags: z6.array(z6.string()).optional().default([])
+  const schema = z7.object({
+    name: z7.string().min(1).max(80),
+    category: z7.string().min(1).max(60),
+    description: z7.string().max(300).optional().default(""),
+    tags: z7.array(z7.string()).optional().default([])
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid hashtag group." });
     return;
   }
-  const groupId = `hg_${crypto11.randomUUID()}`;
+  const groupId = `hg_${crypto15.randomUUID()}`;
   db.prepare(
     `INSERT INTO hashtag_groups (id, workspace_id, name, category, description) VALUES (?, ?, ?, ?, ?)`
   ).run(groupId, workspaceId, parsed.data.name.trim(), parsed.data.category.trim(), parsed.data.description);
@@ -8934,7 +10882,7 @@ router5.post("/hashtags/groups", requirePermission("createPosts"), (req, res) =>
     const formatted = clean.startsWith("#") ? clean : `#${clean.replace(/\s+/g, "")}`;
     db.prepare(
       `INSERT INTO hashtags (id, workspace_id, group_id, tag, category, usage_count) VALUES (?, ?, ?, ?, ?, 0)`
-    ).run(`ht_${crypto11.randomUUID()}`, workspaceId, groupId, formatted, parsed.data.category.trim());
+    ).run(`ht_${crypto15.randomUUID()}`, workspaceId, groupId, formatted, parsed.data.category.trim());
   }
   const group = db.prepare(`SELECT * FROM hashtag_groups WHERE id = ?`).get(groupId);
   res.status(201).json({ group });
@@ -8948,10 +10896,10 @@ router5.delete("/hashtags/groups/:id", requirePermission("createPosts"), (req, r
 });
 router5.post("/hashtags", requirePermission("createPosts"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z6.object({
-    tag: z6.string().min(1).max(60),
-    category: z6.string().min(1).max(60),
-    groupId: z6.string().nullable().optional()
+  const schema = z7.object({
+    tag: z7.string().min(1).max(60),
+    category: z7.string().min(1).max(60),
+    groupId: z7.string().nullable().optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -8960,7 +10908,7 @@ router5.post("/hashtags", requirePermission("createPosts"), (req, res) => {
   }
   const clean = parsed.data.tag.trim().replace(/\s+/g, "");
   const formatted = clean.startsWith("#") ? clean : `#${clean}`;
-  const id = `ht_${crypto11.randomUUID()}`;
+  const id = `ht_${crypto15.randomUUID()}`;
   db.prepare(
     `INSERT INTO hashtags (id, workspace_id, group_id, tag, category, usage_count) VALUES (?, ?, ?, ?, ?, 0)`
   ).run(id, workspaceId, parsed.data.groupId || null, formatted, parsed.data.category.trim());
@@ -9053,20 +11001,20 @@ router5.get("/accounts", (req, res) => {
 });
 router5.post("/accounts", requirePermission("manageAccounts"), (req, res) => {
   const { workspaceId, fullName } = req.auth;
-  const schema = z6.object({
-    platform: z6.enum(ALL_PLATFORMS),
-    accountName: z6.string().min(1).max(100),
-    handle: z6.string().min(1).max(120),
-    bio: z6.string().max(300).optional().default(""),
-    followersCount: z6.number().int().min(0).optional().default(0),
-    permissionsNote: z6.string().max(200).optional().default("")
+  const schema = z7.object({
+    platform: z7.enum(ALL_PLATFORMS),
+    accountName: z7.string().min(1).max(100),
+    handle: z7.string().min(1).max(120),
+    bio: z7.string().max(300).optional().default(""),
+    followersCount: z7.number().int().min(0).optional().default(0),
+    permissionsNote: z7.string().max(200).optional().default("")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid account data." });
     return;
   }
-  const id = `acc_${crypto11.randomUUID()}`;
+  const id = `acc_${crypto15.randomUUID()}`;
   const d = parsed.data;
   db.prepare(
     `INSERT INTO social_accounts (id, workspace_id, platform, account_name, handle, bio, followers_count, connection_mode, status, permissions_note)
@@ -9106,7 +11054,7 @@ router5.post("/oauth/:platform/connect", requirePermission("manageAccounts"), (r
     return;
   }
   const appUrl = process.env.APP_URL || "http://localhost:4000";
-  const state = crypto11.randomBytes(16).toString("hex");
+  const state = crypto15.randomBytes(16).toString("hex");
   const redirectUri = `${appUrl}/api/oauth/${encodeURIComponent(platform)}/callback`;
   const url = `${spec.authBaseUrl}?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(
     redirectUri
@@ -9166,7 +11114,7 @@ router5.post(
     if (typeof req.body.tags === "string" && req.body.tags.trim()) {
       tags = req.body.tags.split(",").map((t) => t.trim()).filter(Boolean);
     }
-    const id = `med_${crypto11.randomUUID()}`;
+    const id = `med_${crypto15.randomUUID()}`;
     const mediaKind = req.file.mimetype === "image/gif" ? "gif" : req.file.mimetype.startsWith("video/") ? "video" : "image";
     const url = `/uploads/${req.file.filename}`;
     db.prepare(
@@ -9193,12 +11141,12 @@ router5.post(
 );
 router5.patch("/media/:id", requirePermission("createPosts"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z6.object({
-    originalName: z6.string().min(1).max(160).optional(),
-    folder: z6.string().min(1).max(60).optional(),
-    description: z6.string().max(400).optional(),
-    isFavorite: z6.boolean().optional(),
-    tags: z6.array(z6.string()).optional()
+  const schema = z7.object({
+    originalName: z7.string().min(1).max(160).optional(),
+    folder: z7.string().min(1).max(60).optional(),
+    description: z7.string().max(400).optional(),
+    isFavorite: z7.boolean().optional(),
+    tags: z7.array(z7.string()).optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -9235,8 +11183,8 @@ router5.delete("/media/:id", requirePermission("createPosts"), (req, res) => {
     return;
   }
   const filePath = path4.join(UPLOADS_DIR, existing.file_name);
-  if (fs3.existsSync(filePath)) {
-    fs3.unlinkSync(filePath);
+  if (fs4.existsSync(filePath)) {
+    fs4.unlinkSync(filePath);
   }
   db.prepare(`DELETE FROM media_assets WHERE id = ? AND workspace_id = ?`).run(mediaId, workspaceId);
   res.json({ success: true });
@@ -9402,10 +11350,10 @@ router5.get("/team", (req, res) => {
 });
 router5.post("/team/invite", requirePermission("manageTeam"), (req, res) => {
   const { workspaceId, userId, fullName } = req.auth;
-  const schema = z6.object({
-    fullName: z6.string().min(2).max(100),
-    email: z6.string().email().max(150),
-    role: z6.enum(ALL_ROLES)
+  const schema = z7.object({
+    fullName: z7.string().min(2).max(100),
+    email: z7.string().email().max(150),
+    role: z7.enum(ALL_ROLES)
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -9418,7 +11366,7 @@ router5.post("/team/invite", requirePermission("manageTeam"), (req, res) => {
     res.status(409).json({ error: "This email is already part of the workspace." });
     return;
   }
-  const id = `tm_${crypto11.randomUUID()}`;
+  const id = `tm_${crypto15.randomUUID()}`;
   const perms = DEFAULT_ROLE_PERMISSIONS[parsed.data.role] || DEFAULT_ROLE_PERMISSIONS.Viewer;
   db.prepare(
     `INSERT INTO team_members (id, workspace_id, email, full_name, role, status, permissions_json)
@@ -9437,10 +11385,10 @@ router5.post("/team/invite", requirePermission("manageTeam"), (req, res) => {
 });
 router5.patch("/team/:id", requirePermission("manageTeam"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z6.object({
-    role: z6.enum(ALL_ROLES).optional(),
-    assignedTasks: z6.number().int().min(0).max(500).optional(),
-    permissions: z6.record(z6.boolean()).optional()
+  const schema = z7.object({
+    role: z7.enum(ALL_ROLES).optional(),
+    assignedTasks: z7.number().int().min(0).max(500).optional(),
+    permissions: z7.record(z7.boolean()).optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -9478,20 +11426,20 @@ router5.delete("/team/:id", requirePermission("manageTeam"), (req, res) => {
 });
 router5.post("/tasks", requirePermission("createPosts"), (req, res) => {
   const { workspaceId, fullName } = req.auth;
-  const schema = z6.object({
-    title: z6.string().min(2).max(200),
-    postId: z6.string().optional().default(""),
-    assigneeId: z6.string().optional().default(""),
-    assigneeName: z6.string().optional().default(""),
-    dueDate: z6.string().optional().default(""),
-    priority: z6.enum(["Low", "Medium", "High"]).optional().default("Medium")
+  const schema = z7.object({
+    title: z7.string().min(2).max(200),
+    postId: z7.string().optional().default(""),
+    assigneeId: z7.string().optional().default(""),
+    assigneeName: z7.string().optional().default(""),
+    dueDate: z7.string().optional().default(""),
+    priority: z7.enum(["Low", "Medium", "High"]).optional().default("Medium")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Task title is required." });
     return;
   }
-  const id = `tsk_${crypto11.randomUUID().slice(0, 8)}`;
+  const id = `tsk_${crypto15.randomUUID().slice(0, 8)}`;
   const d = parsed.data;
   db.prepare(
     `INSERT INTO team_tasks (id, workspace_id, post_id, assignee_id, assignee_name, title, due_date, priority, status)
@@ -9502,7 +11450,7 @@ router5.post("/tasks", requirePermission("createPosts"), (req, res) => {
 });
 router5.patch("/tasks/:id", (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z6.object({ status: z6.enum(["Open", "In Progress", "Completed"]) });
+  const schema = z7.object({ status: z7.enum(["Open", "In Progress", "Completed"]) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid task status." });
@@ -9517,7 +11465,7 @@ router5.patch("/tasks/:id", (req, res) => {
 });
 router5.patch("/workflows", requirePermission("manageWorkspace"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z6.object({ stages: z6.array(z6.string()).min(2), requireManagerApproval: z6.boolean() });
+  const schema = z7.object({ stages: z7.array(z7.string()).min(2), requireManagerApproval: z7.boolean() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid approval workflow configuration." });
@@ -9530,14 +11478,14 @@ router5.patch("/workflows", requirePermission("manageWorkspace"), (req, res) => 
 });
 router5.patch("/workspace", requirePermission("manageWorkspace"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z6.object({
-    name: z6.string().min(2).max(100).optional(),
-    industry: z6.string().max(100).optional(),
-    monthlyGoal: z6.number().int().min(1).max(1e3).optional(),
-    weeklyGoal: z6.number().int().min(1).max(200).optional(),
-    timezone: z6.string().max(80).optional(),
-    defaultTone: z6.string().max(40).optional(),
-    planTier: z6.string().max(60).optional()
+  const schema = z7.object({
+    name: z7.string().min(2).max(100).optional(),
+    industry: z7.string().max(100).optional(),
+    monthlyGoal: z7.number().int().min(1).max(1e3).optional(),
+    weeklyGoal: z7.number().int().min(1).max(200).optional(),
+    timezone: z7.string().max(80).optional(),
+    defaultTone: z7.string().max(40).optional(),
+    planTier: z7.string().max(60).optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -9564,11 +11512,11 @@ router5.patch("/workspace", requirePermission("manageWorkspace"), (req, res) => 
 });
 router5.patch("/profile", (req, res) => {
   const { userId } = req.auth;
-  const schema = z6.object({
-    fullName: z6.string().min(2).max(100).optional(),
-    jobTitle: z6.string().max(100).optional(),
-    themePreference: z6.enum(["light", "dark"]).optional(),
-    twoFactorEnabled: z6.boolean().optional()
+  const schema = z7.object({
+    fullName: z7.string().min(2).max(100).optional(),
+    jobTitle: z7.string().max(100).optional(),
+    themePreference: z7.enum(["light", "dark"]).optional(),
+    twoFactorEnabled: z7.boolean().optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -9601,7 +11549,7 @@ router5.post("/profile/avatar", upload2.single("avatar"), (req, res) => {
     return;
   }
   if (!req.file.mimetype.startsWith("image/")) {
-    fs3.unlink(req.file.path, () => {
+    fs4.unlink(req.file.path, () => {
     });
     res.status(400).json({ error: "Profile picture must be an image (PNG, JPG, WebP, or GIF)." });
     return;
@@ -9623,10 +11571,10 @@ router5.delete("/profile/avatar", (req, res) => {
 });
 router5.patch("/profile/password", (req, res) => {
   const { userId, sessionJti } = req.auth;
-  const schema = z6.object({
-    currentPassword: z6.string().min(1, "Current password is required."),
-    newPassword: z6.string().min(8, "New password must be at least 8 characters long.").max(128).refine((pw) => /[A-Za-z]/.test(pw) && /\d/.test(pw), "New password must include both letters and numbers."),
-    confirmPassword: z6.string()
+  const schema = z7.object({
+    currentPassword: z7.string().min(1, "Current password is required."),
+    newPassword: z7.string().min(8, "New password must be at least 8 characters long.").max(128).refine((pw) => /[A-Za-z]/.test(pw) && /\d/.test(pw), "New password must include both letters and numbers."),
+    confirmPassword: z7.string()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -9651,9 +11599,9 @@ router5.patch("/profile/password", (req, res) => {
 });
 router5.post("/profile/email-change/request", (req, res) => {
   const { userId } = req.auth;
-  const schema = z6.object({
-    newEmail: z6.string().trim().email("Please enter a valid new email address.").max(150),
-    currentPassword: z6.string().min(1, "Current password is required to change your email.")
+  const schema = z7.object({
+    newEmail: z7.string().trim().email("Please enter a valid new email address.").max(150),
+    currentPassword: z7.string().min(1, "Current password is required to change your email.")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -9678,14 +11626,14 @@ router5.post("/profile/email-change/request", (req, res) => {
   db.prepare(
     `UPDATE auth_tokens SET used_at = datetime('now') WHERE user_id = ? AND purpose = 'email_change' AND used_at = ''`
   ).run(userId);
-  const rawToken = crypto11.randomBytes(24).toString("hex");
-  const code = String(crypto11.randomInt(1e5, 1e6));
-  const hash = (v) => crypto11.createHash("sha256").update(v).digest("hex");
+  const rawToken = crypto15.randomBytes(24).toString("hex");
+  const code = String(crypto15.randomInt(1e5, 1e6));
+  const hash = (v) => crypto15.createHash("sha256").update(v).digest("hex");
   db.prepare(
     `INSERT INTO auth_tokens (id, user_id, purpose, target_email, token_hash, code_hash, expires_at)
      VALUES (?, ?, 'email_change', ?, ?, ?, ?)`
   ).run(
-    `tok_${crypto11.randomUUID()}`,
+    `tok_${crypto15.randomUUID()}`,
     userId,
     nextEmail,
     hash(rawToken),
@@ -9702,13 +11650,13 @@ router5.post("/profile/email-change/request", (req, res) => {
 });
 router5.post("/profile/email-change/confirm", (req, res) => {
   const { userId, workspaceId, sessionJti, rememberMe } = req.auth;
-  const schema = z6.object({ code: z6.string().trim().min(4, "Verification code is required.") });
+  const schema = z7.object({ code: z7.string().trim().min(4, "Verification code is required.") });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Verification code is required." });
     return;
   }
-  const hash = (v) => crypto11.createHash("sha256").update(v).digest("hex");
+  const hash = (v) => crypto15.createHash("sha256").update(v).digest("hex");
   const tok = db.prepare(
     `SELECT id, target_email, code_hash, expires_at, attempts
        FROM auth_tokens
@@ -9816,13 +11764,13 @@ router5.patch("/settings/notifications", (req, res) => {
 });
 router5.patch("/settings/brand", requirePermission("manageWorkspace"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z6.object({
-    brandVoice: z6.string().max(1e3).optional(),
-    targetAudience: z6.string().max(1e3).optional(),
-    pillars: z6.array(z6.string()).optional(),
-    competitors: z6.array(z6.string()).optional(),
-    whiteLabelName: z6.string().max(120).optional(),
-    reportFooter: z6.string().max(300).optional()
+  const schema = z7.object({
+    brandVoice: z7.string().max(1e3).optional(),
+    targetAudience: z7.string().max(1e3).optional(),
+    pillars: z7.array(z7.string()).optional(),
+    competitors: z7.array(z7.string()).optional(),
+    whiteLabelName: z7.string().max(120).optional(),
+    reportFooter: z7.string().max(300).optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -9864,8 +11812,8 @@ var workspaceRoutes_default = router5;
 
 // server/routes/platformRoutes.ts
 import { Router as Router6 } from "express";
-import crypto12 from "node:crypto";
-import { z as z7 } from "zod";
+import crypto16 from "node:crypto";
+import { z as z8 } from "zod";
 var router6 = Router6();
 router6.use(requireAuth);
 router6.get("/campaigns", (req, res) => {
@@ -9882,14 +11830,14 @@ router6.get("/campaigns", (req, res) => {
 });
 router6.post("/campaigns", requirePermission("manageCampaigns"), (req, res) => {
   const { workspaceId, fullName } = req.auth;
-  const schema = z7.object({
-    name: z7.string().min(2).max(120),
-    objective: z7.string().min(2).max(60),
-    description: z7.string().max(1e3).optional().default(""),
-    startDate: z7.string().min(8),
-    endDate: z7.string().min(8),
-    budget: z7.number().min(0).optional().default(0),
-    status: z7.enum(["Planned", "Active", "Paused", "Completed"]).optional().default("Active")
+  const schema = z8.object({
+    name: z8.string().min(2).max(120),
+    objective: z8.string().min(2).max(60),
+    description: z8.string().max(1e3).optional().default(""),
+    startDate: z8.string().min(8),
+    endDate: z8.string().min(8),
+    budget: z8.number().min(0).optional().default(0),
+    status: z8.enum(["Planned", "Active", "Paused", "Completed"]).optional().default("Active")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -9897,7 +11845,7 @@ router6.post("/campaigns", requirePermission("manageCampaigns"), (req, res) => {
     return;
   }
   const d = parsed.data;
-  const id = `camp_${crypto12.randomUUID().slice(0, 8)}`;
+  const id = `camp_${crypto16.randomUUID().slice(0, 8)}`;
   db.prepare(
     `INSERT INTO campaigns (id, workspace_id, name, objective, description, status, start_date, end_date, budget, is_sample_metrics)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`
@@ -9908,10 +11856,10 @@ router6.post("/campaigns", requirePermission("manageCampaigns"), (req, res) => {
 });
 router6.patch("/campaigns/:id", requirePermission("manageCampaigns"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z7.object({
-    status: z7.enum(["Planned", "Active", "Paused", "Completed"]).optional(),
-    budget: z7.number().min(0).optional(),
-    name: z7.string().min(2).max(120).optional()
+  const schema = z8.object({
+    status: z8.enum(["Planned", "Active", "Paused", "Completed"]).optional(),
+    budget: z8.number().min(0).optional(),
+    name: z8.string().min(2).max(120).optional()
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -9991,13 +11939,13 @@ router6.post("/inbox/:id/reply", (req, res) => {
     res.status(404).json({ error: "Conversation not found." });
     return;
   }
-  const schema = z7.object({ body: z7.string().min(1).max(2e3) });
+  const schema = z8.object({ body: z8.string().min(1).max(2e3) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Reply cannot be empty." });
     return;
   }
-  const msgId = `msg_${crypto12.randomUUID().slice(0, 8)}`;
+  const msgId = `msg_${crypto16.randomUUID().slice(0, 8)}`;
   db.prepare(
     `INSERT INTO inbox_messages (id, conversation_id, sender_type, sender_name, body) VALUES (?, ?, 'team', ?, ?)`
   ).run(msgId, convId, fullName, parsed.data.body.trim());
@@ -10034,13 +11982,13 @@ router6.patch("/inbox/:id", (req, res) => {
 });
 router6.post("/inbox/saved-replies", requirePermission("createPosts"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z7.object({ title: z7.string().min(1).max(80), body: z7.string().min(1).max(1e3), category: z7.string().optional().default("General") });
+  const schema = z8.object({ title: z8.string().min(1).max(80), body: z8.string().min(1).max(1e3), category: z8.string().optional().default("General") });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid saved reply." });
     return;
   }
-  const id = `sr_${crypto12.randomUUID().slice(0, 8)}`;
+  const id = `sr_${crypto16.randomUUID().slice(0, 8)}`;
   db.prepare(`INSERT INTO saved_replies (id, workspace_id, title, category, body) VALUES (?, ?, ?, ?, ?)`).run(
     id,
     workspaceId,
@@ -10077,13 +12025,13 @@ router6.get("/listening", (req, res) => {
 });
 router6.post("/listening/monitors", requirePermission("createPosts"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z7.object({ keyword: z7.string().min(2).max(100), kind: z7.enum(["Brand", "Competitor", "Hashtag", "Keyword"]) });
+  const schema = z8.object({ keyword: z8.string().min(2).max(100), kind: z8.enum(["Brand", "Competitor", "Hashtag", "Keyword"]) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Monitor keyword is required." });
     return;
   }
-  const id = `mon_${crypto12.randomUUID().slice(0, 8)}`;
+  const id = `mon_${crypto16.randomUUID().slice(0, 8)}`;
   db.prepare(`INSERT INTO listening_monitors (id, workspace_id, keyword, kind) VALUES (?, ?, ?, ?)`).run(
     id,
     workspaceId,
@@ -10114,24 +12062,24 @@ router6.get("/strategy", (req, res) => {
 });
 router6.post("/strategy/plans", requirePermission("createPosts"), (req, res) => {
   const { workspaceId, userId, fullName } = req.auth;
-  const schema = z7.object({
-    title: z7.string().min(2).max(150),
-    businessName: z7.string().min(1),
-    industry: z7.string().min(1),
-    goal: z7.string().min(1),
-    platforms: z7.array(z7.string()),
-    planItems: z7.array(
-      z7.object({
-        dayOffset: z7.number().int().min(1),
-        title: z7.string().min(1),
-        platform: z7.string().min(1),
-        category: z7.string().min(1),
-        format: z7.string().default("Single Image"),
-        caption: z7.string().default(""),
-        hashtags: z7.array(z7.string()).default([])
+  const schema = z8.object({
+    title: z8.string().min(2).max(150),
+    businessName: z8.string().min(1),
+    industry: z8.string().min(1),
+    goal: z8.string().min(1),
+    platforms: z8.array(z8.string()),
+    planItems: z8.array(
+      z8.object({
+        dayOffset: z8.number().int().min(1),
+        title: z8.string().min(1),
+        platform: z8.string().min(1),
+        category: z8.string().min(1),
+        format: z8.string().default("Single Image"),
+        caption: z8.string().default(""),
+        hashtags: z8.array(z8.string()).default([])
       })
     ),
-    saveToCalendar: z7.boolean().optional().default(false)
+    saveToCalendar: z8.boolean().optional().default(false)
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -10139,7 +12087,7 @@ router6.post("/strategy/plans", requirePermission("createPosts"), (req, res) => 
     return;
   }
   const d = parsed.data;
-  const planId = `strat_${crypto12.randomUUID().slice(0, 8)}`;
+  const planId = `strat_${crypto16.randomUUID().slice(0, 8)}`;
   db.prepare(
     `INSERT INTO strategy_plans (id, workspace_id, title, business_name, industry, goal, platforms_json, plan_items_json)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
@@ -10160,7 +12108,7 @@ router6.post("/strategy/plans", requirePermission("createPosts"), (req, res) => 
       const targetDate = new Date(baseDate);
       targetDate.setDate(targetDate.getDate() + item.dayOffset);
       const dateStr = targetDate.toISOString().slice(0, 10);
-      const postId = `post_${crypto12.randomUUID()}`;
+      const postId = `post_${crypto16.randomUUID()}`;
       db.prepare(
         `INSERT INTO posts (id, workspace_id, author_id, title, caption, platform, status, category, hashtags_json, content_format)
          VALUES (?, ?, ?, ?, ?, ?, 'Scheduled', ?, ?, ?)`
@@ -10178,7 +12126,7 @@ router6.post("/strategy/plans", requirePermission("createPosts"), (req, res) => 
       db.prepare(
         `INSERT INTO scheduled_posts (id, workspace_id, post_id, scheduled_date, scheduled_time, scheduled_at)
          VALUES (?, ?, ?, ?, '10:00', ?)`
-      ).run(`sched_${crypto12.randomUUID()}`, workspaceId, postId, dateStr, `${dateStr}T10:00:00`);
+      ).run(`sched_${crypto16.randomUUID()}`, workspaceId, postId, dateStr, `${dateStr}T10:00:00`);
       createdPostsCount++;
     }
     createNotification(
@@ -10199,18 +12147,18 @@ router6.get("/automations", (req, res) => {
 });
 router6.post("/automations", requirePermission("manageAutomations"), (req, res) => {
   const { workspaceId, fullName } = req.auth;
-  const schema = z7.object({
-    name: z7.string().min(2).max(120),
-    triggerEvent: z7.string().min(2).max(120),
-    conditionExpr: z7.string().max(200).optional().default("Always"),
-    actionType: z7.string().min(2).max(120)
+  const schema = z8.object({
+    name: z8.string().min(2).max(120),
+    triggerEvent: z8.string().min(2).max(120),
+    conditionExpr: z8.string().max(200).optional().default("Always"),
+    actionType: z8.string().min(2).max(120)
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid automation rule." });
     return;
   }
-  const id = `auto_${crypto12.randomUUID().slice(0, 8)}`;
+  const id = `auto_${crypto16.randomUUID().slice(0, 8)}`;
   const d = parsed.data;
   db.prepare(
     `INSERT INTO automations (id, workspace_id, name, trigger_event, condition_expr, action_type, is_enabled)
@@ -10221,7 +12169,7 @@ router6.post("/automations", requirePermission("manageAutomations"), (req, res) 
 });
 router6.patch("/automations/:id", requirePermission("manageAutomations"), (req, res) => {
   const { workspaceId } = req.auth;
-  const schema = z7.object({ isEnabled: z7.boolean() });
+  const schema = z8.object({ isEnabled: z8.boolean() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid toggle payload." });
@@ -10249,20 +12197,20 @@ router6.get("/reports", (req, res) => {
 });
 router6.post("/reports", (req, res) => {
   const { workspaceId, fullName } = req.auth;
-  const schema = z7.object({
-    title: z7.string().min(2).max(150),
-    reportType: z7.enum(["Weekly", "Monthly", "Campaign", "Account Performance", "Follower Growth", "Engagement"]),
-    startDate: z7.string().min(8),
-    endDate: z7.string().min(8),
-    brandLabel: z7.string().max(120).optional().default("SocialFlow AI"),
-    summaryNotes: z7.string().max(2e3).optional().default("")
+  const schema = z8.object({
+    title: z8.string().min(2).max(150),
+    reportType: z8.enum(["Weekly", "Monthly", "Campaign", "Account Performance", "Follower Growth", "Engagement"]),
+    startDate: z8.string().min(8),
+    endDate: z8.string().min(8),
+    brandLabel: z8.string().max(120).optional().default("SocialFlow AI"),
+    summaryNotes: z8.string().max(2e3).optional().default("")
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid report parameters." });
     return;
   }
-  const id = `rep_${crypto12.randomUUID().slice(0, 8)}`;
+  const id = `rep_${crypto16.randomUUID().slice(0, 8)}`;
   const d = parsed.data;
   db.prepare(
     `INSERT INTO reports (id, workspace_id, title, report_type, start_date, end_date, brand_label, summary_notes)
@@ -10281,1539 +12229,13 @@ router6.delete("/reports/:id", (req, res) => {
 var platformRoutes_default = router6;
 
 // server/zenvio/routes/zenvioRoutes.ts
-import crypto19 from "node:crypto";
+import crypto20 from "node:crypto";
 import path6 from "node:path";
 import { Router as Router7 } from "express";
 import multer3 from "multer";
 
-// server/zenvio/middleware/zenvioAuth.ts
-import crypto13 from "node:crypto";
-var ZENVIO_COOKIE_NAME = "zenvio_session";
-function getJwtSecret() {
-  return process.env.JWT_SECRET?.trim() || process.env.SESSION_SECRET?.trim() || "zenvio-dev-secret-change-in-production-2026";
-}
-function parseJwtTtlMs(rememberMe) {
-  if (!rememberMe) return 12 * 60 * 60 * 1e3;
-  const raw = (process.env.JWT_EXPIRES_IN || "30d").trim().toLowerCase();
-  const match = raw.match(/^(\d+)([dhm])$/);
-  if (!match) return 30 * 24 * 60 * 60 * 1e3;
-  const val = Number(match[1]);
-  const unit = match[2];
-  if (unit === "d") return val * 24 * 60 * 60 * 1e3;
-  if (unit === "h") return val * 60 * 60 * 1e3;
-  return val * 60 * 1e3;
-}
-function b64UrlEncode2(input) {
-  return Buffer.from(input).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
-}
-function b64UrlDecode2(input) {
-  const padded = input.replace(/-/g, "+").replace(/_/g, "/");
-  const padLen = (4 - padded.length % 4) % 4;
-  return Buffer.from(padded + "=".repeat(padLen), "base64").toString("utf8");
-}
-function signZenvioJwt(payload) {
-  const header = b64UrlEncode2(JSON.stringify({ alg: "HS256", typ: "JWT" }));
-  const body = b64UrlEncode2(JSON.stringify(payload));
-  const sig = b64UrlEncode2(
-    crypto13.createHmac("sha256", getJwtSecret()).update(`${header}.${body}`).digest()
-  );
-  return `${header}.${body}.${sig}`;
-}
-function verifyZenvioJwt(token) {
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return null;
-    const [header, body, sig] = parts;
-    const expected = b64UrlEncode2(
-      crypto13.createHmac("sha256", getJwtSecret()).update(`${header}.${body}`).digest()
-    );
-    const sigBuf = Buffer.from(sig);
-    const expBuf = Buffer.from(expected);
-    if (sigBuf.length !== expBuf.length || !crypto13.timingSafeEqual(sigBuf, expBuf)) {
-      return null;
-    }
-    const parsed = JSON.parse(b64UrlDecode2(body));
-    if (!parsed.exp || Date.now() > parsed.exp || !parsed.sub) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-function setZenvioSessionCookie(res, payload, rememberMe = true) {
-  const ttlMs = parseJwtTtlMs(rememberMe);
-  const jwt = signZenvioJwt({ ...payload, exp: Date.now() + ttlMs });
-  res.cookie(ZENVIO_COOKIE_NAME, jwt, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    ...rememberMe ? { maxAge: ttlMs } : {}
-  });
-  return jwt;
-}
-function clearZenvioSessionCookie(res) {
-  res.clearCookie(ZENVIO_COOKIE_NAME, { path: "/" });
-}
-function mapDbUserRow(row) {
-  const parseArr = (raw) => {
-    try {
-      return JSON.parse(String(raw || "[]"));
-    } catch {
-      return [];
-    }
-  };
-  const parsePerms = (raw) => {
-    try {
-      return JSON.parse(String(raw || "{}"));
-    } catch {
-      return {};
-    }
-  };
-  return {
-    id: String(row.id),
-    fullName: String(row.full_name),
-    email: String(row.email),
-    avatarUrl: String(row.avatar_url || ""),
-    role: String(row.role),
-    jobTitle: String(row.job_title || ""),
-    isPermanentOwner: Boolean(row.is_permanent_owner),
-    invitationStatus: String(row.invitation_status || "Accepted"),
-    accountStatus: String(row.account_status || "Active"),
-    assignedClientIds: parseArr(row.assigned_client_ids_json),
-    assignedProjectIds: parseArr(row.assigned_project_ids_json),
-    permissions: parsePerms(row.permissions_json),
-    joinedAt: String(row.joined_at),
-    lastLoginAt: String(row.last_login_at || "Never"),
-    mustChangePassword: Boolean(row.must_change_password),
-    tempPasswordExpiresAt: String(row.temp_password_expires_at || "") || void 0
-  };
-}
-var authRateBuckets = /* @__PURE__ */ new Map();
-function zenvioRateLimit(maxAttempts = 30, windowMs = 6e4) {
-  return (req, res, next) => {
-    if (process.env.VITEST === "true" && req.headers["x-enforce-ratelimit"] !== "true") {
-      next();
-      return;
-    }
-    const key = `${req.ip || "local"}:${req.path}`;
-    const now = Date.now();
-    const bucket = authRateBuckets.get(key);
-    if (!bucket || now > bucket.resetAt) {
-      authRateBuckets.set(key, { count: 1, resetAt: now + windowMs });
-      next();
-      return;
-    }
-    bucket.count += 1;
-    if (bucket.count > maxAttempts) {
-      res.status(429).json({
-        error: "Too many authentication requests. Please wait a minute before retrying."
-      });
-      return;
-    }
-    next();
-  };
-}
-function resolveSessionFromRequest(req) {
-  const authHeader = String(req.headers.authorization || "");
-  const bearerToken = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
-  const token = req.cookies?.[ZENVIO_COOKIE_NAME] || bearerToken;
-  if (!token) return null;
-  const payload = verifyZenvioJwt(token);
-  if (!payload) return null;
-  if (payload.portalType === "super-admin") {
-    const adminRow = db.prepare(`SELECT * FROM z_platform_admins WHERE id = ?`).get(payload.sub);
-    if (!adminRow) return null;
-    const st = String(adminRow.status);
-    if (st === "Suspended" || st === "Deactivated") return null;
-    const ownerRow = db.prepare(`SELECT * FROM z_users WHERE LOWER(email) = ? LIMIT 1`).get(PERMANENT_OWNER_EMAIL);
-    if (!ownerRow) return null;
-    return {
-      portalType: "super-admin",
-      user: mapDbUserRow(ownerRow),
-      platformAdmin: {
-        id: String(adminRow.id),
-        fullName: String(adminRow.full_name),
-        email: String(adminRow.email),
-        role: String(adminRow.role),
-        isPermanentPlatformOwner: Boolean(adminRow.is_permanent_platform_owner),
-        status: st,
-        lastLoginAt: String(adminRow.last_login_at || "Never"),
-        mustChangePassword: Boolean(adminRow.must_change_password)
-      }
-    };
-  }
-  const userRow = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(payload.sub);
-  if (!userRow) return null;
-  const user = mapDbUserRow(userRow);
-  if (user.accountStatus === "Suspended" || user.accountStatus === "Deactivated") {
-    return null;
-  }
-  return { portalType: payload.portalType, user };
-}
-function requireZenvioAuth(req, res, next) {
-  const resolved = resolveSessionFromRequest(req);
-  if (!resolved) {
-    res.status(401).json({ error: "Authentication required. Please sign in." });
-    return;
-  }
-  req.zAuth = resolved;
-  next();
-}
-function requirePasswordReady(req, res, next) {
-  const auth = req.zAuth;
-  if (!auth) {
-    res.status(401).json({ error: "Authentication required." });
-    return;
-  }
-  const mustChange = auth.platformAdmin ? auth.platformAdmin.mustChangePassword : auth.user.mustChangePassword;
-  if (mustChange) {
-    res.status(403).json({
-      error: "Password update required on first login before accessing workspace endpoints.",
-      mustChangePassword: true
-    });
-    return;
-  }
-  next();
-}
-function requireSuperAdminClearance(req, res, next) {
-  const auth = req.zAuth;
-  if (!auth) {
-    res.status(401).json({ error: "Authentication required." });
-    return;
-  }
-  const allowed = Boolean(auth.platformAdmin && isPlatformAdminRole(auth.platformAdmin.role)) || isPermanentSuperAdminOwner({
-    ...auth.user,
-    isPermanentOwner: auth.user.isPermanentOwner
-  });
-  if (!allowed) {
-    res.status(403).json({ error: "Forbidden: Platform Super Admin clearance required." });
-    return;
-  }
-  next();
-}
-function requireZenvioPermission(perm) {
-  return (req, res, next) => {
-    const auth = req.zAuth;
-    if (!auth) {
-      res.status(401).json({ error: "Authentication required." });
-      return;
-    }
-    if (auth.user.isPermanentOwner || auth.platformAdmin?.isPermanentPlatformOwner) {
-      next();
-      return;
-    }
-    if (!auth.user.permissions?.[perm]) {
-      res.status(403).json({ error: `Permission denied: missing "${perm}" capability.` });
-      return;
-    }
-    next();
-  };
-}
-function getAccessibleClientIds(auth) {
-  if (auth.platformAdmin || auth.user.isPermanentOwner || auth.user.role === "Agency Owner") {
-    const rows = db.prepare(`SELECT id FROM z_clients`).all();
-    return rows.map((r) => r.id);
-  }
-  return auth.user.assignedClientIds || [];
-}
-function canAccessClientId(auth, clientId) {
-  if (!clientId) return false;
-  if (auth.platformAdmin || auth.user.isPermanentOwner || auth.user.role === "Agency Owner") {
-    return true;
-  }
-  if (isClientRole(auth.user.role)) {
-    return auth.user.assignedClientIds[0] === clientId;
-  }
-  return auth.user.assignedClientIds.includes(clientId);
-}
-function assertClientScope(req, res, clientId) {
-  if (!req.zAuth || !canAccessClientId(req.zAuth, clientId)) {
-    res.status(403).json({ error: "Forbidden: you are not assigned to this client workspace." });
-    return false;
-  }
-  return true;
-}
-function forbidClientRole(req, res, next) {
-  if (!req.zAuth) {
-    res.status(401).json({ error: "Authentication required." });
-    return;
-  }
-  if (isClientRole(req.zAuth.user.role)) {
-    res.status(403).json({ error: "Forbidden: Client accounts cannot access agency operations." });
-    return;
-  }
-  next();
-}
-
-// server/zenvio/controllers/authController.ts
-import crypto15 from "node:crypto";
-
-// server/zenvio/services/firebaseService.ts
-import crypto14 from "node:crypto";
-import fs4 from "node:fs";
-var RUNTIME_APP_NAME = "zenvio-firebase-runtime";
-function nowMinute2() {
-  return (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " ");
-}
-function safeJson2(raw, fallback) {
-  try {
-    return JSON.parse(String(raw || ""));
-  } catch {
-    return fallback;
-  }
-}
-function maskEmail(email) {
-  if (!email || !email.includes("@")) return "";
-  const [left, right] = email.split("@");
-  return `${left.slice(0, 4)}***@${right}`;
-}
-function readEnvServiceAccount() {
-  const webConfig = {
-    apiKey: process.env.VITE_FIREBASE_API_KEY?.trim() || process.env.FIREBASE_WEB_API_KEY?.trim() || "",
-    authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() || process.env.FIREBASE_AUTH_DOMAIN?.trim() || "",
-    projectId: process.env.VITE_FIREBASE_PROJECT_ID?.trim() || process.env.FIREBASE_PROJECT_ID?.trim() || "",
-    storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET?.trim() || process.env.FIREBASE_STORAGE_BUCKET?.trim() || "",
-    appId: process.env.VITE_FIREBASE_APP_ID?.trim() || process.env.FIREBASE_WEB_APP_ID?.trim() || ""
-  };
-  const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
-  if (rawJson) {
-    try {
-      const parsed = JSON.parse(rawJson);
-      if (parsed.client_email && parsed.private_key) {
-        const pid = String(parsed.project_id || webConfig.projectId || "");
-        return {
-          projectId: pid,
-          storageBucket: webConfig.storageBucket || (pid ? `${pid}.appspot.com` : ""),
-          sa: parsed,
-          webConfig: { ...webConfig, projectId: webConfig.projectId || pid }
-        };
-      }
-    } catch {
-    }
-  }
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim() || "";
-  const privateKey = (process.env.FIREBASE_PRIVATE_KEY || "").replace(/\\n/g, "\n").trim();
-  const projectId = process.env.FIREBASE_PROJECT_ID?.trim() || webConfig.projectId || "";
-  if (projectId && clientEmail && privateKey) {
-    return {
-      projectId,
-      storageBucket: webConfig.storageBucket || `${projectId}.appspot.com`,
-      sa: {
-        projectId,
-        clientEmail,
-        privateKey,
-        project_id: projectId,
-        client_email: clientEmail,
-        private_key: privateKey
-      },
-      webConfig: { ...webConfig, projectId: webConfig.projectId || projectId }
-    };
-  }
-  return {
-    projectId: webConfig.projectId,
-    storageBucket: webConfig.storageBucket,
-    sa: null,
-    webConfig
-  };
-}
-function readDbFirebaseRow() {
-  return db.prepare(`SELECT * FROM z_integrations WHERE provider = 'firebase'`).get();
-}
-function parseServiceAccountInput(raw) {
-  let parsed;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    throw new Error("Service Account JSON must be valid JSON from Firebase Console.");
-  }
-  const projectId = String(parsed.project_id || parsed.projectId || "").trim();
-  const clientEmail = String(parsed.client_email || parsed.clientEmail || "").trim();
-  const privateKey = String(parsed.private_key || parsed.privateKey || "").replace(/\\n/g, "\n").trim();
-  if (!projectId || !clientEmail || !privateKey.includes("BEGIN PRIVATE KEY")) {
-    throw new Error(
-      "Service Account JSON is missing required fields (project_id, client_email, or private_key)."
-    );
-  }
-  return {
-    ...parsed,
-    projectId,
-    clientEmail,
-    privateKey,
-    project_id: projectId,
-    client_email: clientEmail,
-    private_key: privateKey
-  };
-}
-async function getOrInitFirebaseApp(appName, sa, storageBucket) {
-  const { cert, deleteApp, getApps, initializeApp } = await import("firebase-admin/app");
-  const existing = getApps().find((a) => a.name === appName);
-  if (existing) {
-    await deleteApp(existing);
-  }
-  return initializeApp(
-    {
-      credential: cert(sa),
-      ...storageBucket ? { storageBucket } : {}
-    },
-    appName
-  );
-}
-async function fetchGoogleAccessTokenFromServiceAccount(sa) {
-  const nowSec = Math.floor(Date.now() / 1e3);
-  const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
-  const header = b64({ alg: "RS256", typ: "JWT" });
-  const claim = b64({
-    iss: sa.client_email,
-    scope: "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/identitytoolkit",
-    aud: "https://oauth2.googleapis.com/token",
-    iat: nowSec,
-    exp: nowSec + 3600
-  });
-  const signingInput = `${header}.${claim}`;
-  const sig = crypto14.createSign("RSA-SHA256").update(signingInput).sign(String(sa.private_key || "")).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
-  const res = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion: `${signingInput}.${sig}`
-    })
-  });
-  const json = await res.json();
-  if (!res.ok || !json.access_token) {
-    throw new Error(json.error_description || json.error || `Google OAuth token exchange failed (${res.status}).`);
-  }
-  return json.access_token;
-}
-async function verifyAdminAppConnectivity(app2, storageBucket, sa) {
-  let authUsersChecked = 0;
-  try {
-    const { getAuth } = await import("firebase-admin/auth");
-    const listRes = await getAuth(app2).listUsers(1);
-    authUsersChecked = listRes.users.length;
-  } catch (err) {
-    const code = err?.code || "";
-    const msg = err instanceof Error ? err.message : "";
-    if ((code === "ERR_REQUIRE_ESM" || msg.includes("ERR_REQUIRE_ESM")) && sa?.client_email && sa?.private_key) {
-      const token = await fetchGoogleAccessTokenFromServiceAccount(sa);
-      const pid = String(sa.project_id || sa.projectId || "");
-      const queryRes = await fetch(
-        `https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(pid)}/accounts:query`,
-        {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ limit: "1" })
-        }
-      );
-      if (!queryRes.ok) {
-        const errText = await queryRes.text();
-        throw new Error(`Firebase Identity Toolkit check failed (${queryRes.status}): ${errText}`);
-      }
-      const qJson = await queryRes.json();
-      authUsersChecked = Array.isArray(qJson.userInfo) ? qJson.userInfo.length : 0;
-      return {
-        authUsersChecked,
-        bucketChecked: false,
-        bucketNote: storageBucket ? `Firebase Auth verified via Google OAuth2; Storage bucket "${storageBucket}" check skipped on serverless runtime.` : ""
-      };
-    }
-    throw err;
-  }
-  let bucketChecked = false;
-  let bucketNote = "";
-  if (storageBucket) {
-    try {
-      const { getStorage } = await import("firebase-admin/storage");
-      const [exists] = await getStorage(app2).bucket(storageBucket).exists();
-      if (exists) {
-        bucketChecked = true;
-      } else {
-        bucketNote = `Storage bucket "${storageBucket}" is not provisioned yet in Firebase Console; local disk storage remains active.`;
-      }
-    } catch {
-      bucketNote = `Storage bucket "${storageBucket}" is not accessible yet; local disk storage remains active.`;
-    }
-  }
-  return { authUsersChecked, bucketChecked, bucketNote };
-}
-function resolveActiveFirebaseCredentials() {
-  const row = readDbFirebaseRow();
-  if (row) {
-    const cfg = safeJson2(row.config_json, {});
-    const secretsEnc = String(row.secrets_enc || "");
-    const saRaw = secretsEnc ? decryptOAuthToken(secretsEnc) : "";
-    let sa = null;
-    if (saRaw) {
-      try {
-        sa = parseServiceAccountInput(saRaw);
-      } catch {
-        sa = null;
-      }
-    }
-    const pid = cfg.projectId || sa?.project_id || "";
-    const bucket = cfg.storageBucket || (pid ? `${pid}.appspot.com` : "");
-    const web = {
-      apiKey: cfg.webConfig?.apiKey || "",
-      authDomain: cfg.webConfig?.authDomain || (pid ? `${pid}.firebaseapp.com` : ""),
-      projectId: cfg.webConfig?.projectId || pid,
-      storageBucket: cfg.webConfig?.storageBucket || bucket,
-      appId: cfg.webConfig?.appId || ""
-    };
-    const status = String(row.status || "disconnected");
-    if (status !== "disconnected" || pid || sa) {
-      return {
-        source: sa ? "workspace_encrypted" : "none",
-        projectId: pid,
-        storageBucket: bucket,
-        webConfig: web,
-        sa,
-        status,
-        lastVerifiedAt: String(row.last_verified_at || ""),
-        lastError: String(row.last_error || "")
-      };
-    }
-  }
-  const envCfg = readEnvServiceAccount();
-  if (envCfg.sa || envCfg.projectId) {
-    return {
-      source: envCfg.sa ? "env" : "none",
-      projectId: envCfg.projectId,
-      storageBucket: envCfg.storageBucket,
-      webConfig: envCfg.webConfig,
-      sa: envCfg.sa,
-      status: envCfg.sa ? "connected" : "disconnected",
-      lastVerifiedAt: "",
-      lastError: ""
-    };
-  }
-  return {
-    source: "none",
-    projectId: "",
-    storageBucket: "",
-    webConfig: { apiKey: "", authDomain: "", projectId: "", storageBucket: "", appId: "" },
-    sa: null,
-    status: "disconnected",
-    lastVerifiedAt: "",
-    lastError: ""
-  };
-}
-function getFirebaseIntegrationStatus() {
-  const resolved = resolveActiveFirebaseCredentials();
-  const googleSignInReady = Boolean(
-    resolved.status === "connected" && resolved.sa && resolved.webConfig.apiKey && resolved.webConfig.authDomain && resolved.webConfig.projectId
-  );
-  return {
-    connected: resolved.status === "connected" && Boolean(resolved.sa),
-    status: resolved.status,
-    source: resolved.source,
-    projectId: resolved.projectId,
-    storageBucket: resolved.storageBucket,
-    hasServiceAccount: Boolean(resolved.sa),
-    clientEmailMasked: maskEmail(resolved.sa?.client_email || ""),
-    googleSignInReady,
-    webConfig: resolved.webConfig,
-    lastVerifiedAt: resolved.lastVerifiedAt,
-    lastError: resolved.lastError
-  };
-}
-function getPublicFirebaseClientConfig() {
-  const st = getFirebaseIntegrationStatus();
-  if (!st.connected || !st.googleSignInReady) {
-    return { enabled: st.connected, googleSignInReady: false, webConfig: null };
-  }
-  return { enabled: true, googleSignInReady: true, webConfig: st.webConfig };
-}
-async function connectAndVerifyFirebase(input) {
-  const now = nowMinute2();
-  const pid = input.projectId.trim();
-  const bucket = (input.storageBucket || "").trim();
-  let sa;
-  try {
-    sa = parseServiceAccountInput(input.serviceAccountJson);
-    if (pid && sa.project_id && sa.project_id !== pid) {
-      return {
-        ok: false,
-        error: `Project ID mismatch: entered "${pid}", but Service Account belongs to "${sa.project_id}".`
-      };
-    }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Invalid Service Account JSON." };
-  }
-  const effectivePid = pid || String(sa.project_id || "");
-  const web = {
-    apiKey: (input.webConfig?.apiKey || "").trim(),
-    authDomain: (input.webConfig?.authDomain || "").trim() || `${effectivePid}.firebaseapp.com`,
-    projectId: effectivePid,
-    storageBucket: bucket || `${effectivePid}.appspot.com`,
-    appId: (input.webConfig?.appId || "").trim()
-  };
-  try {
-    const app2 = await getOrInitFirebaseApp(RUNTIME_APP_NAME, sa, bucket);
-    await verifyAdminAppConnectivity(app2, bucket, sa);
-    const encSecrets = encryptOAuthToken(JSON.stringify(sa));
-    db.prepare(
-      `INSERT INTO z_integrations (provider, enabled, status, config_json, secrets_enc, last_verified_at, last_error, updated_at)
-       VALUES ('firebase', 1, 'connected', ?, ?, ?, '', ?)
-       ON CONFLICT(provider) DO UPDATE SET
-         enabled = 1,
-         status = 'connected',
-         config_json = excluded.config_json,
-         secrets_enc = excluded.secrets_enc,
-         last_verified_at = excluded.last_verified_at,
-         last_error = '',
-         updated_at = excluded.updated_at`
-    ).run(
-      JSON.stringify({ projectId: effectivePid, storageBucket: bucket, webConfig: web }),
-      encSecrets,
-      now,
-      now
-    );
-    db.prepare(
-      `INSERT INTO z_account_audit_logs (id, scope, actor_email, actor_role, action, target_email, target_role, detail, timestamp)
-       VALUES (?, 'agency', ?, ?, 'STATUS_CHANGED', ?, 'Firebase Admin', ?, ?)`
-    ).run(
-      `aac_${crypto14.randomUUID().slice(0, 8)}`,
-      input.actorEmail,
-      input.actorRole,
-      effectivePid,
-      `Connected and verified Firebase project "${effectivePid}" (encrypted service account stored server-side).`,
-      now
-    );
-    return { ok: true, status: getFirebaseIntegrationStatus() };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Firebase project verification failed.";
-    db.prepare(
-      `INSERT INTO z_integrations (provider, enabled, status, config_json, secrets_enc, last_verified_at, last_error, updated_at)
-       VALUES ('firebase', 0, 'error', ?, '', '', ?, ?)
-       ON CONFLICT(provider) DO UPDATE SET
-         enabled = 0,
-         status = 'error',
-         last_error = excluded.last_error,
-         updated_at = excluded.updated_at`
-    ).run(JSON.stringify({ projectId: effectivePid, storageBucket: bucket, webConfig: web }), msg, now);
-    return { ok: false, error: msg };
-  }
-}
-async function testExistingFirebaseConnection() {
-  const resolved = resolveActiveFirebaseCredentials();
-  if (!resolved.sa) {
-    return {
-      ok: false,
-      message: "No Firebase Service Account configured. Add credentials or set FIREBASE_SERVICE_ACCOUNT_JSON in .env.",
-      status: getFirebaseIntegrationStatus()
-    };
-  }
-  const now = nowMinute2();
-  try {
-    const app2 = await getOrInitFirebaseApp(RUNTIME_APP_NAME, resolved.sa, resolved.storageBucket);
-    const check = await verifyAdminAppConnectivity(app2, resolved.storageBucket, resolved.sa);
-    db.prepare(
-      `INSERT INTO z_integrations (provider, enabled, status, config_json, secrets_enc, last_verified_at, last_error, updated_at)
-       VALUES ('firebase', 1, 'connected', ?, ?, ?, '', ?)
-       ON CONFLICT(provider) DO UPDATE SET
-         enabled = 1,
-         status = 'connected',
-         last_verified_at = excluded.last_verified_at,
-         last_error = '',
-         updated_at = excluded.updated_at`
-    ).run(
-      JSON.stringify({
-        projectId: resolved.projectId,
-        storageBucket: resolved.storageBucket,
-        webConfig: resolved.webConfig
-      }),
-      encryptOAuthToken(JSON.stringify(resolved.sa)),
-      now,
-      now
-    );
-    return {
-      ok: true,
-      message: `Verified Firebase Auth (${check.authUsersChecked} user sample)${check.bucketChecked ? ` & Storage bucket "${resolved.storageBucket}"` : check.bucketNote ? `. ${check.bucketNote}` : ""}.`,
-      status: getFirebaseIntegrationStatus()
-    };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Firebase connection check failed.";
-    db.prepare(
-      `UPDATE z_integrations SET enabled = 0, status = 'error', last_error = ?, updated_at = ? WHERE provider = 'firebase'`
-    ).run(msg, now);
-    return { ok: false, message: msg, status: getFirebaseIntegrationStatus() };
-  }
-}
-async function disconnectFirebaseIntegration(actorEmail, actorRole) {
-  try {
-    const { deleteApp, getApps } = await import("firebase-admin/app");
-    const existing = getApps().find((a) => a.name === RUNTIME_APP_NAME);
-    if (existing) {
-      await deleteApp(existing);
-    }
-  } catch {
-  }
-  const now = nowMinute2();
-  db.prepare(
-    `INSERT INTO z_integrations (provider, enabled, status, config_json, secrets_enc, last_verified_at, last_error, updated_at)
-     VALUES ('firebase', 0, 'disconnected', '{}', '', '', '', ?)
-     ON CONFLICT(provider) DO UPDATE SET
-       enabled = 0,
-       status = 'disconnected',
-       config_json = '{}',
-       secrets_enc = '',
-       last_verified_at = '',
-       last_error = '',
-       updated_at = excluded.updated_at`
-  ).run(now);
-  db.prepare(
-    `INSERT INTO z_account_audit_logs (id, scope, actor_email, actor_role, action, target_email, target_role, detail, timestamp)
-     VALUES (?, 'agency', ?, ?, 'STATUS_CHANGED', 'firebase', 'Firebase Admin', 'Disconnected Firebase integration and cleared encrypted service account credentials.', ?)`
-  ).run(`aac_${crypto14.randomUUID().slice(0, 8)}`, actorEmail, actorRole, now);
-}
-async function verifyFirebaseGoogleIdToken(idToken) {
-  const resolved = resolveActiveFirebaseCredentials();
-  if (resolved.status !== "connected" || !resolved.sa) {
-    throw new Error("Firebase Authentication is not connected on this workspace.");
-  }
-  try {
-    const { getApps } = await import("firebase-admin/app");
-    const { getAuth } = await import("firebase-admin/auth");
-    const app2 = getApps().find((a) => a.name === RUNTIME_APP_NAME) || await getOrInitFirebaseApp(RUNTIME_APP_NAME, resolved.sa, resolved.storageBucket);
-    const decoded = await getAuth(app2).verifyIdToken(idToken);
-    return {
-      email: String(decoded.email || "").toLowerCase().trim(),
-      emailVerified: Boolean(decoded.email_verified),
-      uid: decoded.uid,
-      name: String(decoded.name || "")
-    };
-  } catch (err) {
-    const code = err?.code || "";
-    const msg = err instanceof Error ? err.message : "";
-    if (code !== "ERR_REQUIRE_ESM" && !msg.includes("ERR_REQUIRE_ESM")) {
-      throw err;
-    }
-    const { createRemoteJWKSet, jwtVerify } = await import("jose");
-    const jwks = createRemoteJWKSet(
-      new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
-    );
-    const projectId = resolved.projectId || String(resolved.sa.project_id || "");
-    const { payload } = await jwtVerify(idToken, jwks, {
-      issuer: `https://securetoken.google.com/${projectId}`,
-      audience: projectId
-    });
-    return {
-      email: String(payload.email || "").toLowerCase().trim(),
-      emailVerified: Boolean(payload.email_verified),
-      uid: String(payload.sub || payload.user_id || ""),
-      name: String(payload.name || "")
-    };
-  }
-}
-async function uploadFileToFirebaseStorageIfReady(input) {
-  const resolved = resolveActiveFirebaseCredentials();
-  if (resolved.status !== "connected" || !resolved.sa || !resolved.storageBucket) {
-    return null;
-  }
-  const { getApps } = await import("firebase-admin/app");
-  const { getStorage } = await import("firebase-admin/storage");
-  const app2 = getApps().find((a) => a.name === RUNTIME_APP_NAME) || await getOrInitFirebaseApp(RUNTIME_APP_NAME, resolved.sa, resolved.storageBucket);
-  const bucket = getStorage(app2).bucket(resolved.storageBucket);
-  await bucket.upload(input.localFilePath, {
-    destination: input.destinationPath,
-    metadata: { contentType: input.mimeType }
-  });
-  const [signedUrl] = await bucket.file(input.destinationPath).getSignedUrl({
-    action: "read",
-    expires: Date.now() + 7 * 24 * 3600 * 1e3
-  });
-  try {
-    if (fs4.existsSync(input.localFilePath)) fs4.unlinkSync(input.localFilePath);
-  } catch {
-  }
-  return { url: signedUrl, storageObjectPath: `firebase://${input.destinationPath}` };
-}
-
-// server/zenvio/validators/zenvioValidators.ts
-import { z as z8 } from "zod";
-var STRONG_PW_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,128}$/;
-var zenvioLoginSchema = z8.object({
-  portalType: z8.enum(["super-admin", "agency", "employee", "client"]),
-  email: z8.string().trim().email("Valid email address required."),
-  password: z8.string().min(1, "Password is required."),
-  rememberMe: z8.boolean().optional().default(true)
-});
-var zenvioFirstLoginChangeSchema = z8.object({
-  currentTempPassword: z8.string().min(1, "Current temporary password is required."),
-  newPassword: z8.string().regex(STRONG_PW_REGEX, "New password must be 8+ chars with letters and numbers.")
-});
-var zenvioResetRequestSchema = z8.object({
-  portalScope: z8.enum(["super-admin", "agency", "employee", "client"]),
-  email: z8.string().trim().email("Valid email address required.")
-});
-var zenvioResetCompleteSchema = z8.object({
-  email: z8.string().trim().email(),
-  rawToken: z8.string().trim().min(4, "Verification token is required."),
-  newPassword: z8.string().regex(STRONG_PW_REGEX, "New password must be 8+ chars with letters and numbers.")
-});
-var zenvioCreateUserSchema = z8.object({
-  fullName: z8.string().trim().min(2).max(100),
-  email: z8.string().trim().email().max(150),
-  role: z8.string().trim().min(2),
-  jobTitle: z8.string().max(120).optional().default(""),
-  avatarUrl: z8.string().optional().default(""),
-  assignedClientIds: z8.array(z8.string()).optional().default([]),
-  assignedProjectIds: z8.array(z8.string()).optional().default([]),
-  permissions: z8.record(z8.boolean()).optional().default({}),
-  temporaryPassword: z8.string().regex(STRONG_PW_REGEX, "Temporary password must be 8+ chars with letters and numbers."),
-  tempExpiryHours: z8.number().int().min(1).max(720).optional().default(48),
-  accountStatus: z8.enum(["Active", "Pending Activation", "Suspended"]).optional().default("Pending Activation"),
-  agencyName: z8.string().max(120).optional()
-});
-var zenvioClientSaveSchema = z8.object({
-  id: z8.string().optional(),
-  status: z8.enum(["Active", "Archived"]).optional().default("Active"),
-  crmStage: z8.enum(["Onboarding", "Active Retainer", "Expansion", "Paused", "Archived"]).optional().default("Onboarding"),
-  monthlyRetainer: z8.number().min(0).optional().default(35e3),
-  monthlyPostGoal: z8.number().int().min(1).max(500).optional().default(20),
-  businessName: z8.string().trim().min(2).max(160),
-  businessLogo: z8.string().optional().default(""),
-  industry: z8.string().trim().min(1).max(120),
-  businessWebsite: z8.string().max(300).optional().default(""),
-  contactPerson: z8.string().max(120).optional().default(""),
-  email: z8.string().max(160).optional().default(""),
-  phoneNumber: z8.string().max(40).optional().default(""),
-  businessAddress: z8.string().max(300).optional().default(""),
-  targetAudience: z8.string().max(500).optional().default(""),
-  targetLocation: z8.string().max(200).optional().default(""),
-  businessDescription: z8.string().max(1e3).optional().default(""),
-  brandVoice: z8.string().max(300).optional().default(""),
-  primaryMarketingGoal: z8.string().max(300).optional().default(""),
-  competitors: z8.string().max(400).optional().default(""),
-  mainServices: z8.string().max(500).optional().default(""),
-  products: z8.string().max(500).optional().default(""),
-  primaryKeywords: z8.string().max(400).optional().default(""),
-  socialPlatforms: z8.array(z8.string()).optional().default(["Instagram"]),
-  brandColours: z8.array(z8.string()).optional().default(["#A98558", "#252525"]),
-  preferredFonts: z8.string().max(150).optional().default("Inter, Manrope"),
-  contentTone: z8.string().max(120).optional().default("Professional"),
-  wordsToAvoid: z8.string().max(300).optional().default(""),
-  brandInstructions: z8.string().max(1e3).optional().default(""),
-  assignedMemberIds: z8.array(z8.string()).optional().default([]),
-  subscriptionPlan: z8.enum(["Free", "Starter", "Professional", "Agency", "Enterprise"]).optional().default("Starter"),
-  socialAccounts: z8.array(z8.record(z8.unknown())).optional()
-});
-var zenvioPostUpsertSchema = z8.object({
-  id: z8.string().optional(),
-  clientId: z8.string().min(1),
-  title: z8.string().trim().min(1).max(200),
-  caption: z8.string().trim().min(1).max(1e4),
-  hashtags: z8.array(z8.string()).optional().default([]),
-  platform: z8.enum([
-    "Instagram",
-    "Facebook",
-    "LinkedIn",
-    "YouTube",
-    "Twitter/X",
-    "Threads",
-    "Pinterest",
-    "TikTok"
-  ]),
-  contentType: z8.string().min(1),
-  category: z8.string().default("Educational"),
-  status: z8.enum([
-    "Draft",
-    "Internal Review",
-    "Pending Approval",
-    "Changes Requested",
-    "Approved",
-    "Ready to Publish",
-    "Scheduled",
-    "Published",
-    "Rejected"
-  ]),
-  scheduledDate: z8.string().optional().default(""),
-  scheduledTime: z8.string().optional().default("10:00"),
-  timezone: z8.string().optional().default("Asia/Kolkata"),
-  assignedMemberId: z8.string().optional().default(""),
-  mediaUrl: z8.string().optional().default(""),
-  notes: z8.string().max(2e3).optional().default(""),
-  campaignId: z8.string().optional().default("")
-});
-var zenvioPostReviewSchema = z8.object({
-  decision: z8.enum([
-    "Internal Review",
-    "Pending Approval",
-    "Approved",
-    "Changes Requested",
-    "Rejected",
-    "Ready to Publish"
-  ]),
-  comment: z8.string().max(1e3).optional().default("")
-});
-
-// server/zenvio/controllers/authController.ts
-function nowMinute3() {
-  return (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " ");
-}
-function addHoursMinute(hours) {
-  return new Date(Date.now() + hours * 3600 * 1e3).toISOString().slice(0, 16).replace("T", " ");
-}
-function isExpired(ts) {
-  if (!ts) return false;
-  const parsed = Date.parse(`${ts.replace(" ", "T")}:00Z`);
-  return !Number.isNaN(parsed) && Date.now() > parsed;
-}
-function insertAccountAudit(entry) {
-  db.prepare(
-    `INSERT INTO z_account_audit_logs (id, scope, actor_email, actor_role, action, target_email, target_role, detail, timestamp)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(
-    `aac_${crypto15.randomUUID().slice(0, 8)}`,
-    entry.scope,
-    entry.actorEmail,
-    entry.actorRole,
-    entry.action,
-    entry.targetEmail,
-    entry.targetRole || "",
-    entry.detail,
-    nowMinute3()
-  );
-}
-function getAuthSession(req, res) {
-  if (!req.zAuth) {
-    res.json({ authenticated: false });
-    return;
-  }
-  res.json({
-    authenticated: true,
-    portalType: req.zAuth.portalType,
-    user: req.zAuth.user,
-    platformAdmin: req.zAuth.platformAdmin || null
-  });
-}
-function loginToPortal(req, res) {
-  const parsed = zenvioLoginSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid credentials." });
-    return;
-  }
-  const { portalType, password, rememberMe } = parsed.data;
-  const email = parsed.data.email.toLowerCase().trim();
-  const now = nowMinute3();
-  if (portalType === "super-admin") {
-    const admin = db.prepare(`SELECT * FROM z_platform_admins WHERE LOWER(email) = ?`).get(email);
-    if (!admin || !verifyPasswordScrypt(password, String(admin.password_hash || ""))) {
-      res.status(401).json({ error: "Invalid Platform Super Admin email or password." });
-      return;
-    }
-    const status = String(admin.status);
-    if (status === "Suspended" || status === "Deactivated") {
-      res.status(403).json({ error: `This platform administrator account is ${status}.` });
-      return;
-    }
-    if (Boolean(admin.must_change_password) && isExpired(String(admin.temp_password_expires_at || ""))) {
-      res.status(403).json({
-        error: "Temporary password has expired. Contact the Platform Owner to issue a new reset."
-      });
-      return;
-    }
-    if (!isBcryptHash(String(admin.password_hash || ""))) {
-      db.prepare(`UPDATE z_platform_admins SET password_hash = ?, last_login_at = ? WHERE id = ?`).run(
-        hashPasswordBcrypt(password),
-        now,
-        String(admin.id)
-      );
-    } else {
-      db.prepare(`UPDATE z_platform_admins SET last_login_at = ? WHERE id = ?`).run(now, String(admin.id));
-    }
-    db.prepare(
-      `INSERT INTO z_platform_audit_logs (id, actor_email, actor_role, action, target, severity, timestamp)
-       VALUES (?, ?, ?, 'Authenticated to Platform Super Admin Portal', '/super-admin/dashboard', 'Info', ?)`
-    ).run(`aud_${crypto15.randomUUID().slice(0, 8)}`, email, String(admin.role), now);
-    setZenvioSessionCookie(
-      res,
-      { sub: String(admin.id), portalType: "super-admin", role: String(admin.role) },
-      rememberMe
-    );
-    const ownerRow = db.prepare(`SELECT * FROM z_users WHERE LOWER(email) = ? LIMIT 1`).get(PERMANENT_OWNER_EMAIL);
-    res.json({
-      authenticated: true,
-      portalType: "super-admin",
-      user: ownerRow ? mapDbUserRow(ownerRow) : null,
-      platformAdmin: {
-        id: String(admin.id),
-        fullName: String(admin.full_name),
-        email: String(admin.email),
-        role: String(admin.role),
-        isPermanentPlatformOwner: Boolean(admin.is_permanent_platform_owner),
-        status,
-        lastLoginAt: now,
-        mustChangePassword: Boolean(admin.must_change_password)
-      }
-    });
-    return;
-  }
-  const userRow = db.prepare(`SELECT * FROM z_users WHERE LOWER(email) = ?`).get(email);
-  if (!userRow || !verifyPasswordScrypt(password, String(userRow.password_hash || ""))) {
-    res.status(401).json({ error: "Incorrect email address or password." });
-    return;
-  }
-  const user = mapDbUserRow(userRow);
-  if (user.accountStatus === "Suspended" || user.accountStatus === "Deactivated") {
-    res.status(403).json({
-      error: `Account is ${user.accountStatus}. Contact your Agency Owner (${PERMANENT_OWNER_EMAIL}).`
-    });
-    return;
-  }
-  if (user.mustChangePassword && isExpired(user.tempPasswordExpiresAt)) {
-    res.status(403).json({
-      error: "Your temporary password has expired. Ask your administrator to reset or resend setup."
-    });
-    return;
-  }
-  const allowedPortal = getAllowedPortalForRole(user.role);
-  const canOwnerUseAgency = isPermanentSuperAdminOwner({
-    ...user,
-    role: user.role,
-    invitationStatus: user.invitationStatus
-  }) && portalType === "agency";
-  if (allowedPortal !== portalType && !canOwnerUseAgency) {
-    res.status(403).json({
-      error: `Role mismatch: "${user.role}" accounts must sign in through the ${allowedPortal} login route.`
-    });
-    return;
-  }
-  if (!isBcryptHash(String(userRow.password_hash || ""))) {
-    db.prepare(`UPDATE z_users SET password_hash = ?, last_login_at = ? WHERE id = ?`).run(
-      hashPasswordBcrypt(password),
-      now,
-      user.id
-    );
-  } else {
-    db.prepare(`UPDATE z_users SET last_login_at = ? WHERE id = ?`).run(now, user.id);
-  }
-  scheduleMongoSync();
-  db.prepare(
-    `INSERT INTO z_activity_logs (id, client_id, actor_name, actor_role, action, target, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
-  ).run(
-    `act_${crypto15.randomUUID().slice(0, 8)}`,
-    user.assignedClientIds[0] || "",
-    user.fullName,
-    user.role,
-    `Signed in via /${portalType}/login`,
-    user.role,
-    now
-  );
-  setZenvioSessionCookie(res, { sub: user.id, portalType, role: user.role }, rememberMe);
-  res.json({
-    authenticated: true,
-    portalType,
-    user: { ...user, lastLoginAt: now }
-  });
-}
-async function firebaseGoogleLoginHandler(req, res) {
-  const { idToken, portalType = "agency" } = req.body;
-  if (!idToken || typeof idToken !== "string") {
-    res.status(400).json({ error: "Firebase ID token is required." });
-    return;
-  }
-  try {
-    const verified = await verifyFirebaseGoogleIdToken(idToken);
-    if (!verified.email || !verified.emailVerified) {
-      res.status(401).json({ error: "Google account must have a verified email address." });
-      return;
-    }
-    const userRow = db.prepare(`SELECT * FROM z_users WHERE LOWER(email) = ?`).get(verified.email);
-    if (!userRow) {
-      res.status(403).json({
-        error: `No ZENVIO account found for ${verified.email}. Ask your Agency Owner to provision your account first.`
-      });
-      return;
-    }
-    const user = mapDbUserRow(userRow);
-    if (user.accountStatus === "Suspended" || user.accountStatus === "Deactivated") {
-      res.status(403).json({ error: `Account is ${user.accountStatus}.` });
-      return;
-    }
-    const allowedPortal = getAllowedPortalForRole(user.role);
-    const canOwnerUseAgency = isPermanentSuperAdminOwner({
-      ...user,
-      role: user.role,
-      invitationStatus: user.invitationStatus
-    }) && portalType === "agency";
-    if (allowedPortal !== portalType && !canOwnerUseAgency) {
-      res.status(403).json({
-        error: `Role mismatch: "${user.role}" accounts must sign in through /${allowedPortal}/login.`
-      });
-      return;
-    }
-    const now = nowMinute3();
-    db.prepare(`UPDATE z_users SET last_login_at = ? WHERE id = ?`).run(now, user.id);
-    setZenvioSessionCookie(res, { sub: user.id, portalType, role: user.role }, true);
-    res.json({
-      authenticated: true,
-      portalType,
-      user: { ...user, lastLoginAt: now }
-    });
-  } catch (err) {
-    res.status(401).json({
-      error: err instanceof Error ? err.message : "Firebase Google sign-in verification failed."
-    });
-  }
-}
-function logoutPortal(_req, res) {
-  clearZenvioSessionCookie(res);
-  res.json({ success: true });
-}
-function completeFirstLoginPassword(req, res) {
-  const parsed = zenvioFirstLoginChangeSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid password payload." });
-    return;
-  }
-  const auth = req.zAuth;
-  const { currentTempPassword, newPassword } = parsed.data;
-  if (currentTempPassword === newPassword) {
-    res.status(400).json({ error: "New password must differ from your temporary password." });
-    return;
-  }
-  const now = nowMinute3();
-  const nextHash = hashPasswordScrypt(newPassword);
-  if (auth.portalType === "super-admin" && auth.platformAdmin) {
-    const adminRow = db.prepare(`SELECT password_hash, status FROM z_platform_admins WHERE id = ?`).get(auth.platformAdmin.id);
-    if (!adminRow || !verifyPasswordScrypt(currentTempPassword, adminRow.password_hash)) {
-      res.status(400).json({ error: "Current temporary password is incorrect." });
-      return;
-    }
-    const nextStatus = adminRow.status === "Pending Activation" ? "Active" : adminRow.status;
-    db.prepare(
-      `UPDATE z_platform_admins SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', status = ?, last_login_at = ? WHERE id = ?`
-    ).run(nextHash, nextStatus, now, auth.platformAdmin.id);
-    insertAccountAudit({
-      scope: "platform",
-      actorEmail: auth.platformAdmin.email,
-      actorRole: auth.platformAdmin.role,
-      action: "PASSWORD_CHANGED",
-      targetEmail: auth.platformAdmin.email,
-      targetRole: auth.platformAdmin.role,
-      detail: "Completed first-login temporary password replacement via Express auth."
-    });
-    res.json({ success: true });
-    return;
-  }
-  const userRow = db.prepare(`SELECT password_hash FROM z_users WHERE id = ?`).get(auth.user.id);
-  if (!userRow || !verifyPasswordScrypt(currentTempPassword, userRow.password_hash)) {
-    res.status(400).json({ error: "Current temporary password is incorrect." });
-    return;
-  }
-  db.prepare(
-    `UPDATE z_users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', account_status = 'Active', invitation_status = 'Accepted', last_login_at = ? WHERE id = ?`
-  ).run(nextHash, now, auth.user.id);
-  insertAccountAudit({
-    scope: "agency",
-    actorEmail: auth.user.email,
-    actorRole: auth.user.role,
-    action: "PASSWORD_CHANGED",
-    targetEmail: auth.user.email,
-    targetRole: auth.user.role,
-    detail: "Completed mandatory first-login password change and activated account."
-  });
-  res.json({ success: true });
-}
-function requestPasswordResetHandler(req, res) {
-  const parsed = zenvioResetRequestSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message || "Valid email required." });
-    return;
-  }
-  const email = parsed.data.email.toLowerCase().trim();
-  const { portalScope } = parsed.data;
-  if (portalScope === "super-admin") {
-    const admin = db.prepare(`SELECT id, status FROM z_platform_admins WHERE LOWER(email) = ?`).get(email);
-    if (!admin) {
-      res.status(404).json({ error: "No platform administrator found for that email." });
-      return;
-    }
-    if (admin.status === "Suspended" || admin.status === "Deactivated") {
-      res.status(403).json({ error: `Cannot reset password while account is ${admin.status}.` });
-      return;
-    }
-  } else {
-    const user = db.prepare(`SELECT id, account_status FROM z_users WHERE LOWER(email) = ?`).get(email);
-    if (!user) {
-      res.status(404).json({ error: "No workspace account found for that email." });
-      return;
-    }
-    if (user.account_status === "Suspended" || user.account_status === "Deactivated") {
-      res.status(403).json({ error: `Cannot reset password while account is ${user.account_status}.` });
-      return;
-    }
-  }
-  const rawToken = generateSecureResetToken();
-  const tokenHash = hashSha256(rawToken);
-  const expiresAt = addHoursMinute(0.5);
-  const now = nowMinute3();
-  db.prepare(
-    `INSERT INTO z_password_reset_tokens (id, email, portal_scope, token_hash, expires_at, used, created_at)
-     VALUES (?, ?, ?, ?, ?, 0, ?)`
-  ).run(`prt_${crypto15.randomUUID().slice(0, 8)}`, email, portalScope, tokenHash, expiresAt, now);
-  insertAccountAudit({
-    scope: portalScope === "super-admin" ? "platform" : "agency",
-    actorEmail: email,
-    actorRole: portalScope,
-    action: "PASSWORD_RESET_REQUESTED",
-    targetEmail: email,
-    detail: `Issued SHA-256 hashed single-use reset token (expires ${expiresAt}).`
-  });
-  const smtpConfigured = Boolean(process.env.SMTP_HOST?.trim());
-  res.json({
-    ok: true,
-    expiresAt,
-    ...smtpConfigured ? {} : { previewToken: rawToken }
-  });
-}
-function completePasswordResetHandler(req, res) {
-  const parsed = zenvioResetCompleteSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid reset request." });
-    return;
-  }
-  const email = parsed.data.email.toLowerCase().trim();
-  const tokenHash = hashSha256(parsed.data.rawToken.trim().toUpperCase());
-  const tok = db.prepare(
-    `SELECT * FROM z_password_reset_tokens WHERE LOWER(email) = ? AND token_hash = ? AND used = 0 ORDER BY created_at DESC LIMIT 1`
-  ).get(email, tokenHash);
-  if (!tok) {
-    res.status(400).json({ error: "Invalid or already used password reset token." });
-    return;
-  }
-  if (isExpired(tok.expires_at)) {
-    res.status(400).json({ error: "Reset token has expired. Request a new token." });
-    return;
-  }
-  const nextHash = hashPasswordScrypt(parsed.data.newPassword);
-  db.prepare(`UPDATE z_password_reset_tokens SET used = 1 WHERE id = ?`).run(tok.id);
-  if (tok.portal_scope === "super-admin") {
-    db.prepare(
-      `UPDATE z_platform_admins SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', status = CASE WHEN status = 'Pending Activation' THEN 'Active' ELSE status END WHERE LOWER(email) = ?`
-    ).run(nextHash, email);
-  } else {
-    db.prepare(
-      `UPDATE z_users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = '', account_status = CASE WHEN account_status = 'Pending Activation' THEN 'Active' ELSE account_status END, invitation_status = CASE WHEN invitation_status = 'Pending' THEN 'Accepted' ELSE invitation_status END WHERE LOWER(email) = ?`
-    ).run(nextHash, email);
-  }
-  insertAccountAudit({
-    scope: tok.portal_scope === "super-admin" ? "platform" : "agency",
-    actorEmail: email,
-    actorRole: tok.portal_scope,
-    action: "PASSWORD_CHANGED",
-    targetEmail: email,
-    detail: "Password updated via verified single-use backend reset token."
-  });
-  res.json({ ok: true });
-}
-function createManagedUserHandler(req, res) {
-  const parsed = zenvioCreateUserSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid user payload." });
-    return;
-  }
-  const auth = req.zAuth;
-  const d = parsed.data;
-  const email = d.email.toLowerCase().trim();
-  const isSuperAdmin = Boolean(auth.platformAdmin) || auth.user.isPermanentOwner;
-  if (d.role === "Platform Support Admin") {
-    if (!isSuperAdmin) {
-      res.status(403).json({ error: "Platform Super Admin clearance required." });
-      return;
-    }
-    const dup = db.prepare(`SELECT id FROM z_platform_admins WHERE LOWER(email) = ?`).get(email);
-    if (dup) {
-      res.status(409).json({ error: "Duplicate identity prevented: platform email already exists." });
-      return;
-    }
-    const id2 = `pa_${crypto15.randomUUID().slice(0, 8)}`;
-    const hash2 = hashPasswordScrypt(d.temporaryPassword);
-    const expiresAt2 = addHoursMinute(d.tempExpiryHours);
-    const now2 = nowMinute3();
-    db.prepare(
-      `INSERT INTO z_platform_admins (id, full_name, email, password_hash, role, is_permanent_platform_owner, status, last_login_at, must_change_password, temp_password_expires_at, invite_sent_at)
-       VALUES (?, ?, ?, ?, 'Platform Support Admin', 0, ?, 'Never', 1, ?, ?)`
-    ).run(id2, d.fullName, email, hash2, d.accountStatus, expiresAt2, now2);
-    insertAccountAudit({
-      scope: "platform",
-      actorEmail: auth.platformAdmin?.email || auth.user.email,
-      actorRole: auth.platformAdmin?.role || auth.user.role,
-      action: "USER_CREATED",
-      targetEmail: email,
-      targetRole: "Platform Support Admin",
-      detail: `Created Platform Support Admin (${d.accountStatus}); temporary password hashed (expires ${expiresAt2}).`
-    });
-    res.status(201).json({ ok: true, id: id2 });
-    return;
-  }
-  const allowedRoles = getCreatableAgencyRoles({
-    ...auth.user,
-    isPermanentOwner: auth.user.isPermanentOwner
-  });
-  const allowOwnerCreate = isSuperAdmin && d.role === "Agency Owner";
-  if (!allowOwnerCreate && !allowedRoles.includes(d.role)) {
-    res.status(403).json({
-      error: `Privilege denied: "${auth.user.role}" cannot provision role "${d.role}".`
-    });
-    return;
-  }
-  const dupUser = db.prepare(`SELECT id FROM z_users WHERE LOWER(email) = ?`).get(email);
-  if (dupUser) {
-    res.status(409).json({ error: "Duplicate email: an account with this email already exists." });
-    return;
-  }
-  const id = `tm_${crypto15.randomUUID().slice(0, 8)}`;
-  const hash = hashPasswordScrypt(d.temporaryPassword);
-  const expiresAt = addHoursMinute(d.tempExpiryHours);
-  const now = nowMinute3();
-  const invStatus = d.accountStatus === "Active" ? "Accepted" : d.accountStatus === "Pending Activation" ? "Pending" : "Revoked";
-  const preset = ROLE_PERMISSION_PRESETS[d.role] || ROLE_PERMISSION_PRESETS["Content Creator"];
-  const mergedPerms = { ...preset, ...d.permissions || {} };
-  if (!isSuperAdmin && auth.user.role !== "Agency Owner" && auth.user.role !== "Agency Admin") {
-    mergedPerms.manageTeamMembers = false;
-  }
-  db.prepare(
-    `INSERT INTO z_users (id, full_name, email, password_hash, avatar_url, role, job_title, is_permanent_owner, invitation_status, account_status, assigned_client_ids_json, assigned_project_ids_json, permissions_json, joined_at, last_login_at, must_change_password, temp_password_expires_at, invite_sent_at, created_by_email)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, 'Never', 1, ?, ?, ?)`
-  ).run(
-    id,
-    d.fullName,
-    email,
-    hash,
-    d.avatarUrl || "",
-    d.role,
-    d.jobTitle || d.role,
-    invStatus,
-    d.accountStatus,
-    JSON.stringify(d.assignedClientIds),
-    JSON.stringify(d.assignedProjectIds),
-    JSON.stringify(mergedPerms),
-    now.slice(0, 10),
-    expiresAt,
-    now,
-    auth.platformAdmin?.email || auth.user.email
-  );
-  if (d.agencyName?.trim() && isSuperAdmin) {
-    db.prepare(
-      `INSERT INTO z_platform_agencies (id, name, owner_name, owner_email, plan, status, monthly_price, clients_count, team_count, registered_at)
-       VALUES (?, ?, ?, ?, 'Starter', ?, 3999, ?, 1, ?)`
-    ).run(
-      `ag_${crypto15.randomUUID().slice(0, 8)}`,
-      d.agencyName.trim(),
-      d.fullName,
-      email,
-      d.accountStatus === "Active" ? "Active" : "Suspended",
-      d.assignedClientIds.length || 1,
-      now.slice(0, 10)
-    );
-  }
-  insertAccountAudit({
-    scope: isSuperAdmin && d.role === "Agency Owner" ? "platform" : "agency",
-    actorEmail: auth.platformAdmin?.email || auth.user.email,
-    actorRole: auth.platformAdmin?.role || auth.user.role,
-    action: "USER_CREATED",
-    targetEmail: email,
-    targetRole: d.role,
-    detail: `Admin-created account (${d.accountStatus}); scrypt hashed temp password (expires ${expiresAt}).`
-  });
-  const createdRow = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(id);
-  scheduleMongoSync();
-  res.status(201).json({ ok: true, user: mapDbUserRow(createdRow) });
-}
-function changeAccountStatusHandler(req, res) {
-  const auth = req.zAuth;
-  const { scope, id } = req.params;
-  const status = String(req.body?.status || "");
-  if (!["Active", "Pending Activation", "Suspended", "Deactivated"].includes(status)) {
-    res.status(400).json({ error: "Invalid account status." });
-    return;
-  }
-  if (scope === "platform") {
-    const admin = db.prepare(`SELECT * FROM z_platform_admins WHERE id = ?`).get(id);
-    if (!admin || Boolean(admin.is_permanent_platform_owner)) {
-      res.status(403).json({ error: "Permanent platform owner status cannot be altered." });
-      return;
-    }
-    db.prepare(`UPDATE z_platform_admins SET status = ? WHERE id = ?`).run(status, id);
-    insertAccountAudit({
-      scope: "platform",
-      actorEmail: auth.platformAdmin?.email || auth.user.email,
-      actorRole: auth.platformAdmin?.role || auth.user.role,
-      action: "STATUS_CHANGED",
-      targetEmail: String(admin.email),
-      targetRole: String(admin.role),
-      detail: `Changed platform admin status to ${status}.`
-    });
-    res.json({ ok: true });
-    return;
-  }
-  const targetRow = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(id);
-  if (!targetRow || Boolean(targetRow.is_permanent_owner)) {
-    res.status(403).json({ error: "Permanent agency owner cannot be suspended or deactivated." });
-    return;
-  }
-  const invStatus = status === "Active" ? "Accepted" : status === "Pending Activation" ? "Pending" : "Revoked";
-  db.prepare(`UPDATE z_users SET account_status = ?, invitation_status = ? WHERE id = ?`).run(
-    status,
-    invStatus,
-    id
-  );
-  insertAccountAudit({
-    scope: "agency",
-    actorEmail: auth.user.email,
-    actorRole: auth.user.role,
-    action: "STATUS_CHANGED",
-    targetEmail: String(targetRow.email),
-    targetRole: String(targetRow.role),
-    detail: `Account status changed to ${status}.`
-  });
-  scheduleMongoSync();
-  res.json({ ok: true });
-}
-function issueTempPasswordHandler(req, res) {
-  const auth = req.zAuth;
-  const { scope, id } = req.params;
-  const tempPassword = String(req.body?.temporaryPassword || "");
-  const expiryHours = Number(req.body?.expiryHours || 48);
-  if (!/^(?=.*[A-Za-z])(?=.*\d).{8,128}$/.test(tempPassword)) {
-    res.status(400).json({ error: "Temporary password must be 8+ chars with letters and numbers." });
-    return;
-  }
-  const hash = hashPasswordScrypt(tempPassword);
-  const expiresAt = addHoursMinute(expiryHours);
-  if (scope === "platform") {
-    const admin = db.prepare(`SELECT * FROM z_platform_admins WHERE id = ?`).get(id);
-    if (!admin) {
-      res.status(404).json({ error: "Platform admin not found." });
-      return;
-    }
-    db.prepare(
-      `UPDATE z_platform_admins SET password_hash = ?, must_change_password = 1, temp_password_expires_at = ? WHERE id = ?`
-    ).run(hash, expiresAt, id);
-    insertAccountAudit({
-      scope: "platform",
-      actorEmail: auth.platformAdmin?.email || auth.user.email,
-      actorRole: auth.platformAdmin?.role || auth.user.role,
-      action: "TEMP_PASSWORD_ISSUED",
-      targetEmail: String(admin.email),
-      targetRole: String(admin.role),
-      detail: `Issued temporary password (scrypt hashed; expires ${expiresAt}); first-login reset enforced.`
-    });
-    res.json({ ok: true });
-    return;
-  }
-  const target = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(id);
-  if (!target) {
-    res.status(404).json({ error: "User not found." });
-    return;
-  }
-  if (Boolean(target.is_permanent_owner) && !auth.user.isPermanentOwner) {
-    res.status(403).json({ error: "Only permanent owner can rotate their own credentials." });
-    return;
-  }
-  db.prepare(
-    `UPDATE z_users SET password_hash = ?, must_change_password = 1, temp_password_expires_at = ? WHERE id = ?`
-  ).run(hash, expiresAt, id);
-  insertAccountAudit({
-    scope: "agency",
-    actorEmail: auth.user.email,
-    actorRole: auth.user.role,
-    action: "TEMP_PASSWORD_ISSUED",
-    targetEmail: String(target.email),
-    targetRole: String(target.role),
-    detail: `Issued expiring temporary password (expires ${expiresAt}); forced change on next login.`
-  });
-  scheduleMongoSync();
-  res.json({ ok: true });
-}
-function updateMemberHandler(req, res) {
-  const auth = req.zAuth;
-  const id = String(req.params.id);
-  const existing = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(id);
-  if (!existing || Boolean(existing.is_permanent_owner)) {
-    res.status(403).json({ error: "Permanent owner role and access cannot be modified." });
-    return;
-  }
-  const body = req.body;
-  const nextRole = body.role && body.role !== "Super Admin" && body.role !== "Agency Owner" ? body.role : String(existing.role);
-  const nextPerms = body.permissions ? JSON.stringify(body.permissions) : String(existing.permissions_json);
-  const nextClients = body.assignedClientIds ? JSON.stringify(body.assignedClientIds) : String(existing.assigned_client_ids_json);
-  const nextProjects = body.assignedProjectIds ? JSON.stringify(body.assignedProjectIds) : String(existing.assigned_project_ids_json);
-  db.prepare(
-    `UPDATE z_users SET role = ?, permissions_json = ?, assigned_client_ids_json = ?, assigned_project_ids_json = ?, job_title = ? WHERE id = ?`
-  ).run(
-    nextRole,
-    nextPerms,
-    nextClients,
-    nextProjects,
-    body.jobTitle ?? String(existing.job_title),
-    id
-  );
-  if (body.role && body.role !== String(existing.role)) {
-    insertAccountAudit({
-      scope: "agency",
-      actorEmail: auth.user.email,
-      actorRole: auth.user.role,
-      action: "ROLE_UPDATED",
-      targetEmail: String(existing.email),
-      targetRole: nextRole,
-      detail: `Changed role from ${String(existing.role)} to ${nextRole}.`
-    });
-  }
-  scheduleMongoSync();
-  res.json({ ok: true });
-}
-function resendAccountSetupHandler(req, res) {
-  const auth = req.zAuth;
-  const { scope, id } = req.params;
-  const now = nowMinute3();
-  const extended = addHoursMinute(48);
-  if (scope === "platform") {
-    const admin = db.prepare(`SELECT * FROM z_platform_admins WHERE id = ?`).get(id);
-    if (!admin) {
-      res.status(404).json({ error: "Platform administrator not found." });
-      return;
-    }
-    db.prepare(
-      `UPDATE z_platform_admins SET invite_sent_at = ?, temp_password_expires_at = CASE WHEN must_change_password = 1 THEN ? ELSE temp_password_expires_at END WHERE id = ?`
-    ).run(now, extended, id);
-    insertAccountAudit({
-      scope: "platform",
-      actorEmail: auth.platformAdmin?.email || auth.user.email,
-      actorRole: auth.platformAdmin?.role || auth.user.role,
-      action: "INVITATION_RESENT",
-      targetEmail: String(admin.email),
-      targetRole: String(admin.role),
-      detail: "Resent platform onboarding setup instructions."
-    });
-    res.json({ ok: true });
-    return;
-  }
-  const user = db.prepare(`SELECT * FROM z_users WHERE id = ?`).get(id);
-  if (!user) {
-    res.status(404).json({ error: "User account not found." });
-    return;
-  }
-  db.prepare(
-    `UPDATE z_users SET invite_sent_at = ?, temp_password_expires_at = CASE WHEN must_change_password = 1 THEN ? ELSE temp_password_expires_at END WHERE id = ?`
-  ).run(now, extended, id);
-  insertAccountAudit({
-    scope: "agency",
-    actorEmail: auth.user.email,
-    actorRole: auth.user.role,
-    action: "INVITATION_RESENT",
-    targetEmail: String(user.email),
-    targetRole: String(user.role),
-    detail: "Resent invitation & onboarding setup notice (no secrets logged)."
-  });
-  res.json({ ok: true });
-}
-
 // server/zenvio/controllers/clientController.ts
-import crypto17 from "node:crypto";
+import crypto18 from "node:crypto";
 
 // server/zenvio/services/socialAnalyticsService.ts
 async function fetchRealClientAnalytics(clientId, range = "30d") {
@@ -12125,7 +12547,7 @@ var ZENVIO_MONGOOSE_BLUEPRINTS = {
 };
 
 // server/zenvio/services/renderService.ts
-import crypto16 from "node:crypto";
+import crypto17 from "node:crypto";
 var RENDER_API_BASE = "https://api.render.com/v1";
 function nowMinute4() {
   return (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " ");
@@ -12299,7 +12721,7 @@ async function connectAndVerifyRender(input) {
       `INSERT INTO z_account_audit_logs (id, scope, actor_email, actor_role, action, target_email, target_role, detail, timestamp)
        VALUES (?, 'agency', ?, ?, 'STATUS_CHANGED', ?, 'Render Cloud', ?, ?)`
     ).run(
-      `aac_${crypto16.randomUUID().slice(0, 8)}`,
+      `aac_${crypto17.randomUUID().slice(0, 8)}`,
       input.actorEmail,
       input.actorRole,
       info.ownerName,
@@ -12399,7 +12821,7 @@ async function triggerRenderServiceDeploy(input) {
       `INSERT INTO z_account_audit_logs (id, scope, actor_email, actor_role, action, target_email, target_role, detail, timestamp)
        VALUES (?, 'agency', ?, ?, 'STATUS_CHANGED', ?, 'Render Deploy', ?, ?)`
     ).run(
-      `aac_${crypto16.randomUUID().slice(0, 8)}`,
+      `aac_${crypto17.randomUUID().slice(0, 8)}`,
       input.actorEmail,
       input.actorRole,
       input.serviceId,
@@ -12428,7 +12850,7 @@ function disconnectRenderIntegration(actorEmail, actorRole) {
   db.prepare(
     `INSERT INTO z_account_audit_logs (id, scope, actor_email, actor_role, action, target_email, target_role, detail, timestamp)
      VALUES (?, 'agency', ?, ?, 'STATUS_CHANGED', 'render', 'Render Cloud', 'Disconnected Render integration and cleared encrypted API key.', ?)`
-  ).run(`aac_${crypto16.randomUUID().slice(0, 8)}`, actorEmail, actorRole, now);
+  ).run(`aac_${crypto17.randomUUID().slice(0, 8)}`, actorEmail, actorRole, now);
 }
 
 // server/zenvio/adapters/queueAdapter.ts
@@ -12919,7 +13341,7 @@ function saveClientHandler(req, res) {
     res.status(403).json({ error: "Missing addClients permission." });
     return;
   }
-  const newId = `cli_${crypto17.randomUUID().slice(0, 8)}`;
+  const newId = `cli_${crypto18.randomUUID().slice(0, 8)}`;
   const createdAt = now.slice(0, 10);
   const memberIds = Array.from(
     /* @__PURE__ */ new Set([PERMANENT_OWNER_ID, auth.user.id, ...d.assignedMemberIds || []])
@@ -12951,7 +13373,7 @@ function saveClientHandler(req, res) {
     `INSERT INTO z_activity_logs (id, client_id, actor_name, actor_role, action, target, created_at)
      VALUES (?, ?, ?, ?, 'Added Client Workspace', ?, ?)`
   ).run(
-    `act_${crypto17.randomUUID().slice(0, 8)}`,
+    `act_${crypto18.randomUUID().slice(0, 8)}`,
     newId,
     auth.user.fullName,
     auth.user.role,
@@ -12987,7 +13409,7 @@ function addSocialAccountHandler(req, res) {
     res.status(400).json({ error: "Platform, account name, and handle are required." });
     return;
   }
-  const id = `sa_${crypto17.randomUUID().slice(0, 8)}`;
+  const id = `sa_${crypto18.randomUUID().slice(0, 8)}`;
   db.prepare(
     `INSERT INTO z_social_accounts (id, client_id, platform, account_name, handle, status, followers_count, connection_mode)
      VALUES (?, ?, ?, ?, ?, 'Planning Profile', ?, 'planning_profile')`
@@ -13198,7 +13620,7 @@ function createAgencyHandler(req, res) {
     res.status(400).json({ error: "Agency name, owner name, and email are required." });
     return;
   }
-  const id = `ag_${crypto17.randomUUID().slice(0, 8)}`;
+  const id = `ag_${crypto18.randomUUID().slice(0, 8)}`;
   const monthlyPrice = plan === "Enterprise" ? 24999 : plan === "Growth" ? 9999 : 3999;
   const now = nowMinute5();
   db.prepare(
@@ -13233,7 +13655,7 @@ function submitSupportTicketHandler(req, res) {
   const clientId = auth.user.assignedClientIds[0] || "";
   const clientRow = clientId ? db.prepare(`SELECT data_json FROM z_clients WHERE id = ?`).get(clientId) : void 0;
   const clientData = clientRow ? safeJson4(clientRow.data_json, {}) : {};
-  const id = `tkt_${crypto17.randomUUID().slice(0, 8)}`;
+  const id = `tkt_${crypto18.randomUUID().slice(0, 8)}`;
   const now = nowMinute5();
   db.prepare(
     `INSERT INTO z_support_tickets (id, agency_id, agency_name, subject, requester_email, priority, status, created_at)
@@ -13253,7 +13675,7 @@ function replySupportTicketHandler(req, res) {
 }
 
 // server/zenvio/controllers/contentController.ts
-import crypto18 from "node:crypto";
+import crypto19 from "node:crypto";
 function nowMinute6() {
   return (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " ");
 }
@@ -13268,7 +13690,7 @@ function addActivity(clientId, actorName, actorRole, action, target) {
   db.prepare(
     `INSERT INTO z_activity_logs (id, client_id, actor_name, actor_role, action, target, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
-  ).run(`act_${crypto18.randomUUID().slice(0, 8)}`, clientId, actorName, actorRole, action, target, nowMinute6());
+  ).run(`act_${crypto19.randomUUID().slice(0, 8)}`, clientId, actorName, actorRole, action, target, nowMinute6());
 }
 function upsertPostHandler(req, res) {
   const parsed = zenvioPostUpsertSchema.safeParse(req.body);
@@ -13346,7 +13768,7 @@ function upsertPostHandler(req, res) {
     res.json({ ok: true, id: d.id, status: effectiveStatus });
     return;
   }
-  const newId = `pst_${crypto18.randomUUID().slice(0, 8)}`;
+  const newId = `pst_${crypto19.randomUUID().slice(0, 8)}`;
   db.prepare(
     `INSERT INTO z_posts (id, client_id, title, caption, hashtags_json, platform, content_type, category, status, scheduled_date, scheduled_time, timezone, assigned_member_id, media_url, notes, campaign_id, comments_json, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?)`
@@ -13391,7 +13813,7 @@ function duplicatePostHandler(req, res) {
   }
   const clientId = String(src.client_id);
   if (!assertClientScope(req, res, clientId)) return;
-  const newId = `pst_${crypto18.randomUUID().slice(0, 8)}`;
+  const newId = `pst_${crypto19.randomUUID().slice(0, 8)}`;
   const now = nowMinute6();
   db.prepare(
     `INSERT INTO z_posts (id, client_id, title, caption, hashtags_json, platform, content_type, category, status, scheduled_date, scheduled_time, timezone, assigned_member_id, media_url, notes, campaign_id, comments_json, updated_at)
@@ -13460,7 +13882,7 @@ function reviewPostHandler(req, res) {
   const comments = safeJson5(row.comments_json, []);
   const now = nowMinute6();
   comments.push({
-    id: `rev_${crypto18.randomUUID().slice(0, 6)}`,
+    id: `rev_${crypto19.randomUUID().slice(0, 6)}`,
     authorName: auth.user.fullName,
     authorRole: auth.user.role,
     decision: parsed.data.decision,
@@ -13496,7 +13918,7 @@ function createProjectHandler(req, res) {
     res.status(400).json({ error: "Project name is required." });
     return;
   }
-  const id = `prj_${crypto18.randomUUID().slice(0, 8)}`;
+  const id = `prj_${crypto19.randomUUID().slice(0, 8)}`;
   const createdAt = nowMinute6().slice(0, 10);
   db.prepare(
     `INSERT INTO z_projects (id, client_id, name, description, lead_member_id, assigned_member_ids_json, status, start_date, due_date, milestones_json, created_at)
@@ -13539,7 +13961,7 @@ function createTaskHandler(req, res) {
     res.status(400).json({ error: "Task title is required." });
     return;
   }
-  const id = `tsk_${crypto18.randomUUID().slice(0, 8)}`;
+  const id = `tsk_${crypto19.randomUUID().slice(0, 8)}`;
   const now = nowMinute6();
   const history = [{ id: `th_${Date.now()}`, summary: `Created by ${auth.user.fullName}`, timestamp: now }];
   db.prepare(
@@ -13613,7 +14035,7 @@ function addTaskCommentHandler(req, res) {
 function createCampaignHandler(req, res) {
   const d = req.body;
   if (!assertClientScope(req, res, d.clientId)) return;
-  const id = `cmp_${crypto18.randomUUID().slice(0, 8)}`;
+  const id = `cmp_${crypto19.randomUUID().slice(0, 8)}`;
   db.prepare(
     `INSERT INTO z_campaigns (id, client_id, name, objective, status, start_date, end_date, platforms_json, budget_label)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -13660,7 +14082,7 @@ async function zenvioAiStudioHandler(req, res) {
 function saveAIOutputHandler(req, res) {
   const d = req.body;
   if (!assertClientScope(req, res, d.clientId)) return;
-  const id = `ai_${crypto18.randomUUID().slice(0, 8)}`;
+  const id = `ai_${crypto19.randomUUID().slice(0, 8)}`;
   db.prepare(
     `INSERT INTO z_saved_ai (id, client_id, workflow, platform, language, tone, title, content, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -13677,7 +14099,7 @@ async function uploadMediaHandler(req, res) {
   }
   const folder = String(req.body?.folder || "Campaigns").trim() || "Campaigns";
   const kind = req.file.mimetype === "application/pdf" ? "pdf" : req.file.mimetype.startsWith("video/") ? "video" : "image";
-  const id = `med_${crypto18.randomUUID().slice(0, 8)}`;
+  const id = `med_${crypto19.randomUUID().slice(0, 8)}`;
   const downloadEndpoint = `/api/zenvio/media/${id}/download`;
   const sizeLabel = `${Math.max(1, Math.round(req.file.size / 1024))} KB`;
   const createdAt = nowMinute6().slice(0, 10);
@@ -13790,7 +14212,7 @@ function createThreadHandler(req, res) {
   if (!assertClientScope(req, res, clientId)) return;
   const safeChannel = isClientRole(auth.user.role) ? "Client Thread" : channelType || "Client Thread";
   const now = nowMinute6();
-  const threadId = `thr_${crypto18.randomUUID().slice(0, 8)}`;
+  const threadId = `thr_${crypto19.randomUUID().slice(0, 8)}`;
   db.prepare(
     `INSERT INTO z_threads (id, client_id, title, channel_type, project_id, participant_ids_json, updated_at)
      VALUES (?, ?, ?, ?, '', ?, ?)`
@@ -13799,7 +14221,7 @@ function createThreadHandler(req, res) {
     `INSERT INTO z_thread_messages (id, thread_id, sender_id, sender_name, sender_role, visibility, body, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
-    `msg_${crypto18.randomUUID().slice(0, 8)}`,
+    `msg_${crypto19.randomUUID().slice(0, 8)}`,
     threadId,
     auth.user.id,
     auth.user.fullName,
@@ -13826,7 +14248,7 @@ function sendThreadMessageHandler(req, res) {
     `INSERT INTO z_thread_messages (id, thread_id, sender_id, sender_name, sender_role, visibility, body, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
-    `msg_${crypto18.randomUUID().slice(0, 8)}`,
+    `msg_${crypto19.randomUUID().slice(0, 8)}`,
     threadId,
     auth.user.id,
     auth.user.fullName,
@@ -13841,7 +14263,7 @@ function sendThreadMessageHandler(req, res) {
 function createInvoiceHandler(req, res) {
   const inv = req.body;
   if (!assertClientScope(req, res, inv.clientId)) return;
-  const id = `inv_${crypto18.randomUUID().slice(0, 8)}`;
+  const id = `inv_${crypto19.randomUUID().slice(0, 8)}`;
   db.prepare(
     `INSERT INTO z_invoices (id, invoice_number, client_id, retainer_label, issue_date, due_date, status, items_json, tax_pct, total_amount, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -13873,7 +14295,7 @@ function markInvoicePaidHandler(req, res) {
     `INSERT INTO z_payments (id, invoice_id, client_id, amount, method, paid_at, reference)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).run(
-    `pay_${crypto18.randomUUID().slice(0, 8)}`,
+    `pay_${crypto19.randomUUID().slice(0, 8)}`,
     id,
     inv.client_id,
     inv.total_amount,
@@ -13885,7 +14307,7 @@ function markInvoicePaidHandler(req, res) {
 }
 function addExpenseHandler(req, res) {
   const d = req.body;
-  const id = `exp_${crypto18.randomUUID().slice(0, 8)}`;
+  const id = `exp_${crypto19.randomUUID().slice(0, 8)}`;
   db.prepare(
     `INSERT INTO z_expenses (id, client_id, category, description, amount, date, billable)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
@@ -13928,7 +14350,7 @@ var mediaStorage = multer3.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
   filename: (_req, file, cb) => {
     const ext = path6.extname(file.originalname).toLowerCase();
-    cb(null, `zenvio_${Date.now()}_${crypto19.randomUUID().slice(0, 8)}${ext}`);
+    cb(null, `zenvio_${Date.now()}_${crypto20.randomUUID().slice(0, 8)}${ext}`);
   }
 });
 var mediaUpload = multer3({
@@ -13943,6 +14365,7 @@ var mediaUpload = multer3({
   }
 });
 var router7 = Router7();
+router7.get("/auth/config", getAuthConfigHandler);
 router7.get("/auth/me", (req, res) => {
   req.zAuth = resolveSessionFromRequest(req) || void 0;
   getAuthSession(req, res);
@@ -13950,12 +14373,14 @@ router7.get("/auth/me", (req, res) => {
 router7.post("/auth/login", zenvioRateLimit(25, 6e4), loginToPortal);
 router7.post("/auth/firebase-google", zenvioRateLimit(25, 6e4), firebaseGoogleLoginHandler);
 router7.post("/auth/logout", logoutPortal);
-router7.get("/integrations/firebase/public", getFirebasePublicConfigHandler);
+router7.get("/integrations/firebase/public", requireZenvioAuth, requireAdminOnlyAccess, getFirebasePublicConfigHandler);
 router7.post("/auth/reset-request", zenvioRateLimit(15, 6e4), requestPasswordResetHandler);
 router7.post("/auth/reset-complete", zenvioRateLimit(15, 6e4), completePasswordResetHandler);
-router7.post("/auth/first-login-password", requireZenvioAuth, completeFirstLoginPassword);
+router7.post("/auth/first-login-password", requireZenvioAuth, requireAdminOnlyAccess, completeFirstLoginPassword);
+router7.post("/auth/change-password", requireZenvioAuth, requireAdminOnlyAccess, requirePasswordReady, changePasswordHandler);
 router7.get("/oauth/:platform/callback", oauthCallbackHandler);
 router7.use(requireZenvioAuth);
+router7.use(requireAdminOnlyAccess);
 router7.use(requirePasswordReady);
 router7.get("/workspace/bootstrap", getWorkspaceBootstrap);
 router7.get("/infrastructure/status", getInfrastructureStatusHandler);
@@ -14121,7 +14546,13 @@ function createServerApp() {
   );
   app2.use(express.json({ limit: "10mb" }));
   app2.use(cookieParser());
-  app2.use(["/uploads", "/api/uploads"], express.static(UPLOADS_DIR));
+  app2.use(
+    ["/uploads", "/api/uploads"],
+    requireZenvioAuth,
+    requireAdminOnlyAccess,
+    requirePasswordReady,
+    express.static(UPLOADS_DIR)
+  );
   app2.use("/api", (req, res, next) => {
     const start = Date.now();
     res.on("finish", () => {

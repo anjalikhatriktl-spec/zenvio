@@ -309,6 +309,15 @@ interface AgencyContextValue {
     currentTempPassword: string,
     newPassword: string
   ) => Promise<{ ok: boolean; error?: string }>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  authConfig: {
+    adminOnlyMode: boolean;
+    passwordRecoveryConfigured: boolean;
+  };
   resetDemoWorkspace: () => void;
 }
 
@@ -321,6 +330,13 @@ export function AgencyProvider({ children }: { children: React.ReactNode }) {
   const [authedAdmin, setAuthedAdmin] = useState<PlatformAdminAccount | null>(null);
   const [oauthReadiness, setOAuthReadiness] = useState<OAuthReadinessItem[]>([]);
   const [aiConfigured, setAiConfigured] = useState(false);
+  const [authConfig, setAuthConfig] = useState<{
+    adminOnlyMode: boolean;
+    passwordRecoveryConfigured: boolean;
+  }>({
+    adminOnlyMode: true,
+    passwordRecoveryConfigured: false,
+  });
 
   const refreshWorkspace = useCallback(async () => {
     try {
@@ -370,11 +386,17 @@ export function AgencyProvider({ children }: { children: React.ReactNode }) {
       try {
         const me = await zenvioApi<{
           authenticated: boolean;
+          adminOnlyMode?: boolean;
+          passwordRecoveryConfigured?: boolean;
           portalType?: PortalLoginKind;
           user?: TeamMemberProfile;
           platformAdmin?: PlatformAdminAccount | null;
         }>('/auth/me');
         if (!active) return;
+        setAuthConfig({
+          adminOnlyMode: me.adminOnlyMode ?? true,
+          passwordRecoveryConfigured: Boolean(me.passwordRecoveryConfigured),
+        });
         if (!me.authenticated || !me.user) {
           setAuthedUser(null);
           setAuthedAdmin(null);
@@ -1075,6 +1097,20 @@ export function AgencyProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: err instanceof Error ? err.message : 'Update failed.' };
       }
     },
+
+    changePassword: async (currentPassword, newPassword, confirmPassword) => {
+      try {
+        await zenvioApi('/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+        });
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : 'Password change failed.' };
+      }
+    },
+
+    authConfig,
 
     resetDemoWorkspace: () => {
       void refreshWorkspace();

@@ -19,7 +19,6 @@ import { ProjectsTasksPage } from './pages/agency/ProjectsTasksPage';
 import { CommunicationHubPage } from './pages/agency/CommunicationHubPage';
 import { FinanceBillingPage } from './pages/agency/FinanceBillingPage';
 import { EmployeeDashboardPage } from './pages/agency/EmployeeDashboardPage';
-import { SuperAdminPortal } from './pages/admin/SuperAdminPortal';
 import { PortalLoginScreen } from './pages/portals/PortalLoginPages';
 import { ForcePasswordChangeScreen } from './pages/portals/ForcePasswordChangeScreen';
 import { SuperAdminDashboardShell } from './pages/portals/SuperAdminDashboardShell';
@@ -117,6 +116,7 @@ function AgencyShell({
   const {
     state,
     authBootstrapping,
+    authConfig,
     currentUser,
     currentPlatformAdmin,
     userExperience,
@@ -184,6 +184,18 @@ function AgencyShell({
     },
     [currentUser, isSuperAdminOwner, notify, pushPath, userExperience]
   );
+
+  // Redirect unauthenticated direct route accesses cleanly to the Admin login route
+  useEffect(() => {
+    if (authBootstrapping || state.session.isAuthenticated) return;
+    if (pathname === '/super-admin/login') return;
+    if (pathname !== '/agency/login') {
+      setPathname('/agency/login');
+      if (normalizePath(window.location.pathname) !== '/agency/login') {
+        window.history.replaceState(null, '', '/agency/login');
+      }
+    }
+  }, [authBootstrapping, pathname, state.session.isAuthenticated]);
 
   // Enforce strict role-to-portal route isolation whenever URL or auth state changes
   useEffect(() => {
@@ -360,18 +372,15 @@ function AgencyShell({
     );
   }
 
-  // 1. UNAUTHENTICATED: route directly to requested portal login (/super-admin/login, /agency/login, /employee/login, /client/login)
+  // 1. UNAUTHENTICATED: route directly to Admin login (/agency/login, or /super-admin/login)
   if (!state.session.isAuthenticated) {
     const explicitPortal = getLoginPortalFromPath(pathname);
     const resolvedPortal: PortalLoginKind =
-      explicitPortal ||
-      (pathname.startsWith('/super-admin')
+      explicitPortal === 'super-admin'
         ? 'super-admin'
-        : pathname.startsWith('/employee')
-          ? 'employee'
-          : pathname.startsWith('/client')
-            ? 'client'
-            : 'agency');
+        : authConfig.adminOnlyMode
+          ? 'agency'
+          : explicitPortal || 'agency';
 
     return (
       <PortalLoginScreen
@@ -627,7 +636,7 @@ export function App() {
   }, []);
 
   if (internalAdminMode) {
-    return <SuperAdminPortal />;
+    window.history.replaceState(null, '', '/super-admin/login');
   }
 
   return (

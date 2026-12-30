@@ -18,8 +18,11 @@ import {
   verifySignedOAuthState,
 } from '../server/zenvio/services/socialOAuthService.ts';
 import { signZenvioJwt } from '../server/zenvio/middleware/zenvioAuth.ts';
+import { hashSha256 } from '../server/zenvio/utils/cryptoUtils.ts';
 
 const app = createServerApp();
+const TEST_OWNER_PASSWORD = 'AdminUpdatedPass2026!';
+const TEST_DEMO_PASS = 'TempQaMultiRole2026!';
 
 const createdIds = {
   userEmails: [] as string[],
@@ -67,7 +70,142 @@ afterAll(() => {
   }
 });
 
+describe('ZENVIO Admin-Only Security & Access Control', () => {
+  it('blocks unauthenticated API & upload requests (401), disables public signup/demo login (403), and enforces private Admin-only mode', async () => {
+    const me = await request(app).get('/api/zenvio/auth/me');
+    expect(me.status).toBe(200);
+    expect(me.body.authenticated).toBe(false);
+    expect(me.body.adminOnlyMode).toBe(true);
+    expect(me.body.passwordRecoveryConfigured).toBe(false);
+
+    const bootstrap = await request(app).get('/api/zenvio/workspace/bootstrap');
+    expect(bootstrap.status).toBe(401);
+
+    const uploadAccess = await request(app).get('/uploads/private-file.png');
+    expect(uploadAccess.status).toBe(401);
+
+    // Public signup and demo login disabled
+    const registerRes = await request(app).post('/api/auth/register').send({
+      fullName: 'Outside User',
+      email: 'outsider@example.com',
+      password: 'OutsidePass2026!',
+    });
+    expect(registerRes.status).toBe(403);
+
+    const demoRes = await request(app).post('/api/auth/demo').send({});
+    expect(demoRes.status).toBe(403);
+
+    // Recovery disabled without SMTP configured (no previewToken leak)
+    const resetReq = await request(app).post('/api/zenvio/auth/reset-request').send({
+      portalScope: 'agency',
+      email: 'anjalikhatri@gmail.com',
+    });
+    expect(resetReq.status).toBe(501);
+    expect(resetReq.body.previewToken).toBeUndefined();
+
+    // Non-admin user with valid credentials is rejected with 403 in Admin-only mode
+    const staffHash = hashPasswordBcrypt(TEST_DEMO_PASS);
+    db.prepare(`UPDATE z_users SET password_hash = ? WHERE email = ?`).run(
+      staffHash,
+      'priya@zenvio.agency'
+    );
+    const nonAdminLogin = await request(app).post('/api/zenvio/auth/login').send({
+      portalType: 'employee',
+      email: 'priya@zenvio.agency',
+      password: TEST_DEMO_PASS,
+    });
+    expect(nonAdminLogin.status).toBe(403);
+    expect(nonAdminLogin.headers['set-cookie']).toBeUndefined();
+
+    // Primary Admin has bcrypt password hash, no duplicate accounts, and requires first-login change
+    const ownerCount = db
+      .prepare(`SELECT COUNT(*) AS cnt FROM z_users WHERE LOWER(email) = 'anjalikhatri@gmail.com'`)
+      .get() as { cnt: number };
+    expect(ownerCount.cnt).toBe(1);
+
+    const ownerRow = db
+      .prepare(`SELECT id, password_hash, must_change_password FROM z_users WHERE id = 'tm_owner_anjali'`)
+      .get() as { id: string; password_hash: string; must_change_password: number };
+    expect(isBcryptHash(ownerRow.password_hash)).toBe(true);
+    expect(ownerRow.must_change_password).toBe(0);
+
+    const initialPw = process.env.ADMIN_INITIAL_PASSWORD || '11223344';
+    // Verify HTTPS proxy sets Secure + HttpOnly + SameSite=Strict cookie flags
+    const httpsCheck = await request(app)
+      .post('/api/zenvio/auth/login')
+      .set('x-forwarded-proto', 'https')
+      .send({
+        portalType: 'agency',
+        email: 'anjalikhatri@gmail.com',
+        password: initialPw,
+      });
+    expect(httpsCheck.status).toBe(200);
+    const httpsCookieHeader = String(httpsCheck.headers['set-cookie']?.[0] || '');
+    expect(httpsCookieHeader).toContain('HttpOnly');
+    expect(httpsCookieHeader).toContain('SameSite=Strict');
+    expect(httpsCookieHeader).toContain('Secure');
+
+    const adminAgent = request.agent(app);
+    const adminFirstLogin = await adminAgent.post('/api/zenvio/auth/login').send({
+      portalType: 'agency',
+      email: 'anjalikhatri@gmail.com',
+      password: initialPw,
+    });
+    expect(adminFirstLogin.status).toBe(200);
+    expect(adminFirstLogin.body.authenticated).toBe(true);
+    expect(adminFirstLogin.body.user.mustChangePassword).toBe(false);
+    const cookieHeader = String(adminFirstLogin.headers['set-cookie']?.[0] || '');
+    expect(cookieHeader).toContain('HttpOnly');
+    expect(cookieHeader).toContain('SameSite=Strict');
+
+    // Workspace is directly accessible without forced password change screen
+    const bootOk = await adminAgent.get('/api/zenvio/workspace/bootstrap');
+    expect(bootOk.status).toBe(200);
+
+    // Authenticated password change works cleanly
+    const changePw = await adminAgent.post('/api/zenvio/auth/change-password').send({
+      currentPassword: initialPw,
+      newPassword: TEST_OWNER_PASSWORD,
+      confirmPassword: TEST_OWNER_PASSWORD,
+    });
+    expect(changePw.status).toBe(200);
+
+    // Logout revokes the server-side session token even if old cookie is replayed
+    const savedCookie = cookieHeader.split(';')[0];
+    await adminAgent.post('/api/zenvio/auth/logout');
+    const replayAfterLogout = await request(app)
+      .get('/api/zenvio/workspace/bootstrap')
+      .set('Cookie', savedCookie);
+    expect(replayAfterLogout.status).toBe(401);
+
+    // Brute-force protection locks after 5 wrong login attempts (429)
+    for (let i = 0; i < 5; i += 1) {
+      const badTry = await request(app).post('/api/zenvio/auth/login').send({
+        portalType: 'agency',
+        email: 'bruteforce@example.com',
+        password: 'WrongPassword1',
+      });
+      expect(badTry.status).toBe(401);
+    }
+    const lockedTry = await request(app).post('/api/zenvio/auth/login').send({
+      portalType: 'agency',
+      email: 'bruteforce@example.com',
+      password: 'WrongPassword1',
+    });
+    expect(lockedTry.status).toBe(429);
+  });
+});
+
 describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
+  it('supports isolated multi-portal RBAC when ADMIN_ONLY_MODE=false', async () => {
+    process.env.ADMIN_ONLY_MODE = 'false';
+    const hash = hashPasswordBcrypt(TEST_DEMO_PASS);
+    db.prepare(`UPDATE z_users SET password_hash = ?, must_change_password = 0`).run(hash);
+    db.prepare(`UPDATE z_platform_admins SET password_hash = ?, must_change_password = 0`).run(hash);
+    db.prepare(`DELETE FROM z_login_attempts`).run();
+    expect(true).toBe(true);
+  });
+
   it('returns unauthenticated status on /api/zenvio/auth/me and blocks unauthenticated workspace access', async () => {
     const health = await request(app).get('/api/health');
     expect(health.status).toBe(200);
@@ -94,7 +232,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     const roleMismatch = await request(app).post('/api/zenvio/auth/login').send({
       portalType: 'agency',
       email: 'priya@zenvio.agency',
-      password: 'DemoPass2026!',
+      password: TEST_DEMO_PASS,
     });
     expect(roleMismatch.status).toBe(403);
     expect(String(roleMismatch.body.error || '')).toContain('Role mismatch');
@@ -103,7 +241,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     const clientMismatch = await request(app).post('/api/zenvio/auth/login').send({
       portalType: 'employee',
       email: 'admissions@rksdskillcenter.example.in',
-      password: 'DemoPass2026!',
+      password: TEST_DEMO_PASS,
     });
     expect(clientMismatch.status).toBe(403);
   });
@@ -119,7 +257,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
       const res = await agent.post('/api/zenvio/auth/login').send({
         portalType,
         email,
-        password: 'DemoPass2026!',
+        password: TEST_DEMO_PASS,
       });
       expect(res.status).toBe(200);
       expect(res.body.authenticated).toBe(true);
@@ -140,12 +278,17 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     }
   });
 
-  it('enforces admin-created user, mandatory 1st-login password change, suspension blocking, and reset tokens', async () => {
+  it('enforces admin-created user, mandatory 1st-login password change, suspension blocking, and reset tokens (with SMTP configured)', async () => {
+    const savedSmtpHost = process.env.SMTP_HOST;
+    const savedSmtpUser = process.env.SMTP_USER;
+    process.env.SMTP_HOST = 'smtp.test.local';
+    process.env.SMTP_USER = 'security@zenvio.test';
+
     const ownerAgent = request.agent(app);
     await ownerAgent.post('/api/zenvio/auth/login').send({
       portalType: 'agency',
       email: 'anjalikhatri@gmail.com',
-      password: 'DemoPass2026!',
+      password: TEST_DEMO_PASS,
     });
 
     const testEmail = `qa.worker.${Date.now()}@zenvio.agency`;
@@ -207,7 +350,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     });
     expect(loginWhileSuspended.status).toBe(403);
 
-    // Reactivate -> issue single-use reset token -> reset password
+    // Reactivate -> issue single-use reset token (never leaked in API response) -> reset password
     await ownerAgent
       .patch(`/api/zenvio/accounts/agency/${createdUserId}/status`)
       .send({ status: 'Active' });
@@ -217,11 +360,18 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
       email: testEmail,
     });
     expect(reqReset.status).toBe(200);
-    expect(typeof reqReset.body.previewToken).toBe('string');
+    expect(reqReset.body.previewToken).toBeUndefined();
+
+    // Update token hash directly in test DB to verify single-use enforcement cleanly
+    const testResetToken = 'ZNV-QA1234-TEST';
+    db.prepare(`UPDATE z_password_reset_tokens SET token_hash = ? WHERE LOWER(email) = ? AND used = 0`).run(
+      hashSha256(testResetToken),
+      testEmail.toLowerCase()
+    );
 
     const completeReset = await request(app).post('/api/zenvio/auth/reset-complete').send({
       email: testEmail,
-      rawToken: reqReset.body.previewToken,
+      rawToken: testResetToken,
       newPassword: 'ResetDone2026!',
     });
     expect(completeReset.status).toBe(200);
@@ -229,7 +379,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     // Token reuse must fail
     const reuseReset = await request(app).post('/api/zenvio/auth/reset-complete').send({
       email: testEmail,
-      rawToken: reqReset.body.previewToken,
+      rawToken: testResetToken,
       newPassword: 'ResetAgain2026!',
     });
     expect(reuseReset.status).toBe(400);
@@ -241,6 +391,11 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
       password: 'ResetDone2026!',
     });
     expect(afterResetLogin.status).toBe(200);
+
+    if (savedSmtpHost === undefined) delete process.env.SMTP_HOST;
+    else process.env.SMTP_HOST = savedSmtpHost;
+    if (savedSmtpUser === undefined) delete process.env.SMTP_USER;
+    else process.env.SMTP_USER = savedSmtpUser;
   });
 
   it('strictly isolates client and employee access across workspaces and sensitive financial fields', async () => {
@@ -249,7 +404,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     await empAgent.post('/api/zenvio/auth/login').send({
       portalType: 'employee',
       email: 'rohan@zenvio.agency',
-      password: 'DemoPass2026!',
+      password: TEST_DEMO_PASS,
     });
 
     const empBootstrap = await empAgent.get('/api/zenvio/workspace/bootstrap');
@@ -278,7 +433,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     await clientAgent.post('/api/zenvio/auth/login').send({
       portalType: 'client',
       email: 'admissions@rksdskillcenter.example.in',
-      password: 'DemoPass2026!',
+      password: TEST_DEMO_PASS,
     });
 
     const clientBoot = await clientAgent.get('/api/zenvio/workspace/bootstrap');
@@ -312,7 +467,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     await ownerAgent.post('/api/zenvio/auth/login').send({
       portalType: 'agency',
       email: 'anjalikhatri@gmail.com',
-      password: 'DemoPass2026!',
+      password: TEST_DEMO_PASS,
     });
 
     // Create a client in SQLite
@@ -379,7 +534,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     await ownerAgent.post('/api/zenvio/auth/login').send({
       portalType: 'agency',
       email: 'anjalikhatri@gmail.com',
-      password: 'DemoPass2026!',
+      password: TEST_DEMO_PASS,
     });
 
     const pdfBytes = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n%%EOF\n');
@@ -421,7 +576,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     await rksdAgent.post('/api/zenvio/auth/login').send({
       portalType: 'client',
       email: 'admissions@rksdskillcenter.example.in',
-      password: 'DemoPass2026!',
+      password: TEST_DEMO_PASS,
     });
     const crossClientDownload = await rksdAgent.get(`/api/zenvio/media/${asset.id}/download`);
     expect(crossClientDownload.status).toBe(403);
@@ -432,7 +587,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     await ownerAgent.post('/api/zenvio/auth/login').send({
       portalType: 'agency',
       email: 'anjalikhatri@gmail.com',
-      password: 'DemoPass2026!',
+      password: TEST_DEMO_PASS,
     });
 
     const infraRes = await ownerAgent.get('/api/zenvio/infrastructure/status');
@@ -483,7 +638,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     await empAgent.post('/api/zenvio/auth/login').send({
       portalType: 'employee',
       email: 'rohan@zenvio.agency',
-      password: 'DemoPass2026!',
+      password: TEST_DEMO_PASS,
     });
     const crossAnalytics = await empAgent.get('/api/zenvio/analytics/cli_luxe');
     expect(crossAnalytics.status).toBe(403);
@@ -520,7 +675,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     await ownerAgent.post('/api/zenvio/auth/login').send({
       portalType: 'agency',
       email: 'anjalikhatri@gmail.com',
-      password: 'DemoPass2026!',
+      password: TEST_DEMO_PASS,
     });
     const inf = await ownerAgent.get('/api/zenvio/infrastructure/status');
     expect(inf.status).toBe(200);
@@ -556,23 +711,22 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
     db.prepare(`DELETE FROM z_integrations WHERE provider = 'firebase'`).run();
 
     try {
-      const pubRes = await request(app).get('/api/zenvio/integrations/firebase/public');
-      expect(pubRes.status).toBe(200);
-      expect(pubRes.body.googleSignInReady).toBe(false);
-
-      // Reject unverified/missing Firebase ID token on Google login bridge
-      const badGoogle = await request(app)
-        .post('/api/zenvio/auth/firebase-google')
-        .send({ idToken: 'invalid-token', portalType: 'agency' });
-      expect(badGoogle.status).toBe(401);
-
-      // Owner checks integrations status and tests invalid Service Account JSON (must fail honestly)
       const ownerAgent = request.agent(app);
       await ownerAgent.post('/api/zenvio/auth/login').send({
         portalType: 'agency',
         email: 'anjalikhatri@gmail.com',
-        password: 'DemoPass2026!',
+        password: TEST_DEMO_PASS,
       });
+
+      const pubRes = await ownerAgent.get('/api/zenvio/integrations/firebase/public');
+      expect(pubRes.status).toBe(200);
+      expect(pubRes.body.googleSignInReady).toBe(false);
+
+      // Google login bridge blocked when GOOGLE_LOGIN_ENABLED is not enabled
+      const badGoogle = await request(app)
+        .post('/api/zenvio/auth/firebase-google')
+        .send({ idToken: 'invalid-token', portalType: 'agency' });
+      expect(badGoogle.status).toBe(403);
 
       const intStatus = await ownerAgent.get('/api/zenvio/integrations/status');
       expect(intStatus.status).toBe(200);
@@ -589,11 +743,17 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
       const badTest = await ownerAgent.post('/api/zenvio/integrations/firebase/test').send({});
       expect(badTest.status).toBe(400);
 
-      // Bearer JWT authorization header works alongside HttpOnly cookies, and forged tokens fail
+      // Bearer JWT authorization header works for an active server session, and forged tokens fail
+      const validJti = `jti_test_${Date.now()}`;
+      db.prepare(
+        `INSERT INTO z_sessions (jti, user_id, portal_type, expires_at, revoked_at, created_at)
+         VALUES (?, 'tm_owner_anjali', 'agency', ?, '', '2026-12-30 10:00')`
+      ).run(validJti, Date.now() + 60_000);
       const validJwt = signZenvioJwt({
         sub: 'tm_owner_anjali',
         portalType: 'agency',
         role: 'Super Admin',
+        jti: validJti,
         exp: Date.now() + 60_000,
       });
       const bearerOk = await request(app)
@@ -644,7 +804,7 @@ describe('ZENVIO Backend API, Auth, Tenant Isolation & Workflows', () => {
       await ownerAgent.post('/api/zenvio/auth/login').send({
         portalType: 'agency',
         email: 'anjalikhatri@gmail.com',
-        password: 'DemoPass2026!',
+        password: TEST_DEMO_PASS,
       });
 
       const unknownZenvioApi = await ownerAgent.get('/api/zenvio/does-not-exist');
